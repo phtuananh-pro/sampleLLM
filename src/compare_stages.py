@@ -1,0 +1,113 @@
+"""Run held-out Part V prompts through base, SFT, and assistant checkpoints."""
+
+from __future__ import annotations
+
+import argparse
+import re
+from pathlib import Path
+from typing import Any
+
+from transformers import AutoTokenizer
+
+from .checkpoint_manifest import validate_checkpoint, validate_lineage
+from .data import load_jsonl
+from .infer import choose_device, generate_reply, resolve_inference_mode
+from .model import load_checkpoint
+
+
+STAGES = (("BASE", "01_base"), ("SFT", "02_sft"), ("DPO", "03_dpo"))
+
+
+def point_coverage(text: str, points: list[str]) -> str:
+    """Return a deliberately simple, non-authoritative word-overlap diagnostic."""
+
+    answer_words = set(re.findall(r"[a-z0-9]+", text.lower()))
+    covered = 0
+    for point in points:
+        words = {word for word in re.findall(r"[a-z0-9]+", point.lower()) if len(word) > 3}
+        if words and len(words & answer_words) / len(words) >= 0.5:
+            covered += 1
+    return f"{covered}/{len(points)} required-point phrases (word-overlap diagnostic only)"
+
+
+def run_comparison(
+    checkpoint_paths: list[str | Path],
+    eval_data: str | Path,
+    *,
+    max_prompts: int | None = None,
+    max_new_tokens: int = 100,
+    device: str = "auto",
+) -> list[dict[str, Any]]:
+    """Generate stage-by-stage outputs and return them for tests or other readers."""
+
+    validate_lineage(checkpoint_paths)
+    records = load_jsonl(eval_data)
+    if max_prompts is not None:
+        records = records[:max_prompts]
+    if any(record.get("training_use") is not False for record in records):
+        raise ValueError("Evaluation records must be explicitly held out with training_use=false")
+
+    results = [{"record": record, "outputs": {}} for record in records]
+    target_device = choose_device(device)
+    # Load one stage at a time so comparison remains practical on modest memory.
+    for (label, _), checkpoint in zip(STAGES, checkpoint_paths, strict=True):
+        manifest = validate_checkpoint(checkpoint)
+        mode = resolve_inference_mode("auto", manifest["stage"])
+        tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
+        model = load_checkpoint(checkpoint, trainable=False).to(target_device)
+        for result in results:
+            answer, stats = generate_reply(
+                model,
+                tokenizer,
+                result["record"]["prompt"],
+                mode=mode,
+                max_new_tokens=max_new_tokens,
+            )
+            result["outputs"][label] = {"text": answer, "stats": stats, "mode": mode}
+        del model
+
+    for result in results:
+        record = result["record"]
+        prompt = "\n".join(
+            f"{message['role'].upper()}: {message['content']}" for message in record["prompt"]
+        )
+        print("\n" + "=" * 80)
+        print(f"PROMPT\n{prompt}")
+        for label, _ in STAGES:
+            text = result["outputs"][label]["text"] or "(special-token-only output)"
+            mode = result["outputs"][label]["mode"]
+            print(f"\n{label} (mode={mode})\n{text}")
+            print(f"Diagnostic: {point_coverage(text, record.get('required_points', []))}")
+        print(f"\nREFERENCE\n{record.get('reference_answer', '')}")
+        print("\nREQUIRED CONCEPTUAL POINTS")
+        for point in record.get("required_points", []):
+            print(f"- {point}")
+    print("\nThis comparison is an educational diagnostic, not a benchmark or model-judge score.")
+    return results
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Compare sampleLLM's learned stages")
+    parser.add_argument("--base", default="checkpoints/01_base")
+    parser.add_argument("--sft", default="checkpoints/02_sft")
+    parser.add_argument("--assistant", default="checkpoints/03_dpo")
+    parser.add_argument("--eval-data", default="guide/dataset/data/eval/guide_eval.jsonl")
+    parser.add_argument("--max-prompts", type=int)
+    parser.add_argument("--max-new-tokens", type=int, default=100)
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    return parser
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    run_comparison(
+        [args.base, args.sft, args.assistant],
+        args.eval_data,
+        max_prompts=args.max_prompts,
+        max_new_tokens=args.max_new_tokens,
+        device=args.device,
+    )
+
+
+if __name__ == "__main__":
+    main()

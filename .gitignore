@@ -1,0 +1,49 @@
+# Private files
+instructions/*
+# Every file below data/ is generated.  There are deliberately no exceptions:
+# a clean clone reconstructs it from guide/fullguide.md and the public sources.
+data/
+
+# Model outputs
+# models/
+tokenizer/
+checkpoints/*
+!checkpoints/.gitkeep
+reports/
+artifacts/
+.trainer-*/
+**/.trainer-*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+.huggingface/
+
+# PyTorch checkpoints
+*.pt
+*.pth
+
+# Jupyter
+.ipynb_checkpoints/
