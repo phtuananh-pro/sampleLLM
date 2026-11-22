@@ -1,4 +1,4 @@
-"""Run held-out Part V prompts through base, SFT, and assistant checkpoints."""
+"""Compare geography answers from Base, SFT and DPO checkpoints."""
 
 from __future__ import annotations
 
@@ -77,11 +77,12 @@ def run_comparison(
             text = result["outputs"][label]["text"] or "(special-token-only output)"
             mode = result["outputs"][label]["mode"]
             print(f"\n{label} (mode={mode})\n{text}")
-            print(f"Diagnostic: {point_coverage(text, record.get('required_points', []))}")
+            expected = record.get("expected_answer", record.get("reference_answer", ""))
+            expected_names = record.get("expected_answers") or ([expected] if expected else [])
+            matched = any(name.casefold() in text.casefold() for name in expected_names if name)
+            print(f"Expected-answer string match (heuristic): {matched}")
         print(f"\nREFERENCE\n{record.get('reference_answer', '')}")
-        print("\nREQUIRED CONCEPTUAL POINTS")
-        for point in record.get("required_points", []):
-            print(f"- {point}")
+        print("Humor: requires independent human judgment")
     print("\nThis comparison is an educational diagnostic, not a benchmark or model-judge score.")
     return results
 
@@ -91,7 +92,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--base", default="checkpoints/01_base")
     parser.add_argument("--sft", default="checkpoints/02_sft")
     parser.add_argument("--assistant", default="checkpoints/03_dpo")
-    parser.add_argument("--eval-data", default="guide/dataset/data/eval/guide_eval.jsonl")
+    parser.add_argument("--eval-data", default="data/eval/geography_eval.jsonl")
     parser.add_argument("--max-prompts", type=int)
     parser.add_argument("--max-new-tokens", type=int, default=100)
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")

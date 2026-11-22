@@ -1,10 +1,4 @@
-"""Fixed-weight inference from any learned checkpoint stage.
-
-Pretraining checkpoints are raw continuation models. SFT and DPO checkpoints
-use the repository's explicit chat template. Inference changes conversation
-state, token IDs, activations, the KV cache, and the generated prefix; it does
-not create an optimizer or update learned weights.
-"""
+"""Fixed-weight direct inference for Base completion and SFT/DPO geography Q&A."""
 
 from __future__ import annotations
 
@@ -22,7 +16,6 @@ from .chat_template import validate_messages
 from .checkpoint_info import print_checkpoint_summary
 from .checkpoint_manifest import validate_checkpoint
 from .model import load_checkpoint
-from .runtime_core import HISTORY_MODES, bound_history, select_history
 
 
 INFERENCE_MODES = {"auto", "completion", "chat"}
@@ -89,7 +82,6 @@ def build_chat_turn(
     user_text: str,
     *,
     history: list[dict[str, str]] | None = None,
-    topic_context: str = "",
 ) -> list[dict[str, str]]:
     """Build a fresh chat input, optionally including explicit history.
 
@@ -109,11 +101,6 @@ def build_chat_turn(
     messages: list[dict[str, str]] = []
     if system_prompt.strip():
         system_text = system_prompt
-        if topic_context.strip():
-            system_text += (
-                "\n\nRecent user topic context (previous assistant answers are excluded):\n"
-                + topic_context.strip()
-            )
         messages.append({"role": "system", "content": system_text})
     if history:
         messages.extend(dict(message) for message in history)
@@ -257,11 +244,6 @@ def generate_reply(
 def print_context_debug(stats: dict[str, Any]) -> None:
     """Print the exact prepared request-time model input, never hidden reasoning."""
 
-    synthesis = stats.get("synthesis")
-    if isinstance(synthesis, dict) and synthesis.get("rendered_context_text"):
-        print("Synthesis pass:")
-        print_context_debug(synthesis)
-        print("Final answer pass:")
     print("Final model input (request context, not chain-of-thought):")
     messages = stats.get("context_messages")
     if messages is not None:
@@ -271,27 +253,7 @@ def print_context_debug(stats: dict[str, Any]) -> None:
     print(stats.get("rendered_context_text", "(no model input; generation was skipped)"))
     print("Actual tokenized input decoded from model input_ids:")
     print(stats.get("model_input_text", "(no model input; generation was skipped)"))
-    report = stats.get("context", {})
-    context_limit = report.get("context_limit", stats.get("context_limit", 0))
-    input_tokens = stats.get("input_tokens", report.get("input_tokens", 0))
-    reserve = report.get("reserved_generation_tokens", stats.get("max_new_tokens", 0))
-    remaining = max(0, int(context_limit or 0) - int(input_tokens or 0) - int(reserve or 0))
-    print(
-        "Token accounting: "
-        f"context_limit={context_limit} input_tokens={input_tokens} "
-        f"reserved_generation_tokens={reserve} remaining_capacity={remaining}"
-    )
-    if report:
-        print(
-            "Breakdown: "
-            f"instruction={report.get('instruction_tokens', 0)} "
-            f"conversation={report.get('conversation_tokens', 0)} "
-            f"user_context={report.get('topic_context_tokens', 0)} "
-            f"question={report.get('question_tokens', 0)} "
-            f"source_text={report.get('source_text_tokens', 0)} "
-            f"serialized_evidence={report.get('serialized_evidence_tokens', 0)} "
-            f"workspace={report.get('workspace_tokens', 0)}"
-        )
+    print(f"Token accounting: input={stats.get('input_tokens', 0)}, generation_limit={stats.get('max_new_tokens', 0)}, context_limit={stats.get('context_limit', 0)}")
     print(f"Token IDs: {stats.get('model_input_ids', [])}")
 
 
@@ -336,19 +298,8 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="auto resolves pretraining->completion and sft/dpo->chat",
     )
-    parser.add_argument("--system", default="You are a concise educational assistant.")
+    parser.add_argument("--system", default="You are a friendly geography chatbot. Answer accurately and keep humor gentle.")
     parser.add_argument("--prompt", help="Generate once instead of opening the interactive loop")
-    parser.add_argument(
-        "--history-mode",
-        choices=sorted(HISTORY_MODES),
-        default="none",
-        help="none (default), user-context without assistant replies, or full conversation history",
-    )
-    parser.add_argument(
-        "--conversation",
-        action="store_true",
-        help="deprecated compatibility alias for --history-mode full",
-    )
     parser.add_argument("--show-context-text", action="store_true")
     parser.add_argument("--max-new-tokens", type=int, default=100)
     parser.add_argument("--temperature", type=float, default=0.0)
@@ -360,11 +311,6 @@ def main() -> None:
     args = build_parser().parse_args()
     model, tokenizer, manifest = load_for_inference(args.checkpoint, args.device, runtime_validation=True)
     mode = resolve_inference_mode(args.mode, manifest["stage"])
-    if args.conversation and args.history_mode != "none":
-        raise ValueError("--conversation cannot be combined with --history-mode")
-    history_mode = "full" if args.conversation else args.history_mode
-    if mode == "completion":
-        history_mode = "none"
     for warning in manifest.get("runtime_warnings", []):
         print(f"[warning] {warning}")
     print("\nFIXED LEARNED CHECKPOINT + CHANGING REQUEST STATE => INFERENCE")
@@ -383,8 +329,6 @@ def main() -> None:
             "gradient_updates": "none",
         },
     )
-    history: list[dict[str, str]] = []
-
     def answer(user_text: str) -> None:
         if mode == "completion":
             # Raw continuation intentionally has no chat roles. Each prompt is
@@ -399,30 +343,9 @@ def main() -> None:
             )
             prefix = "Completion"
         else:
-            history_view = select_history(history, history_mode)
-            messages = build_chat_turn(
-                args.system,
-                user_text,
-                history=history_view.model_history,
-                topic_context=history_view.topic_context,
-            )
-            reply, stats = generate_reply(
-                model,
-                tokenizer,
-                messages,
-                mode=mode,
-                max_new_tokens=args.max_new_tokens,
-                temperature=args.temperature,
-            )
-            if history_mode != "none":
-                history.extend(
-                    [
-                        {"role": "user", "content": user_text},
-                        {"role": "assistant", "content": reply or "(special-token-only output)"},
-                    ]
-                )
-                history[:] = bound_history(history)
-            prefix = "Assistant"
+            messages = build_chat_turn(args.system, user_text)
+            reply, stats = generate_reply(model, tokenizer, messages, mode=mode, max_new_tokens=args.max_new_tokens, temperature=args.temperature)
+            prefix = "Geography bot"
         print(f"{prefix} > {reply or '(special-token-only output)'}")
         print(
             f"[{stats['input_tokens']} input tokens, {stats['generated_tokens']} generated, "
@@ -435,7 +358,7 @@ def main() -> None:
         answer(args.prompt)
         return
     prompt_label = "Prompt" if mode == "completion" else "User"
-    history_note = f"history_mode={history_mode}" if mode == "chat" else "independent turns"
+    history_note = "independent turns (no session runtime)"
     print(
         f"Mode: {mode} ({history_note}). Type 'exit' or 'quit' to stop. "
         "The model weights remain fixed."

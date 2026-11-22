@@ -15,24 +15,24 @@ from src.infer import (
 
 
 def test_direct_chat_builds_each_turn_from_the_current_user_prompt() -> None:
-    first = build_chat_turn("Be concise.", "what is Transformer?")
-    second = build_chat_turn("Be concise.", "Explain KV cache")
+    first = build_chat_turn("Be concise.", "What is the capital of Australia?")
+    second = build_chat_turn("Be concise.", "What is the capital of Brazil?")
 
     assert first == [
         {"role": "system", "content": "Be concise."},
-        {"role": "user", "content": "what is Transformer?"},
+        {"role": "user", "content": "What is the capital of Australia?"},
     ]
-    assert second[-1] == {"role": "user", "content": "Explain KV cache"}
-    assert all(message["content"] != "what is Transformer?" for message in second)
+    assert second[-1] == {"role": "user", "content": "What is the capital of Brazil?"}
+    assert all(message["content"] != "What is the capital of Australia?" for message in second)
 
 
 def test_chat_history_is_only_included_when_explicitly_supplied() -> None:
     history = [
-        {"role": "user", "content": "what is Transformer?"},
+        {"role": "user", "content": "What is the capital of Australia?"},
         {"role": "assistant", "content": "A previous answer."},
     ]
 
-    messages = build_chat_turn("Be concise.", "Explain KV cache", history=history)
+    messages = build_chat_turn("Be concise.", "What is the capital of Brazil?", history=history)
 
     assert [message["role"] for message in messages] == [
         "system",
@@ -40,18 +40,15 @@ def test_chat_history_is_only_included_when_explicitly_supplied() -> None:
         "assistant",
         "user",
     ]
-    assert messages[-1] == {"role": "user", "content": "Explain KV cache"}
+    assert messages[-1] == {"role": "user", "content": "What is the capital of Brazil?"}
     messages[1]["content"] = "changed copy"
-    assert history[0]["content"] == "what is Transformer?"
+    assert history[0]["content"] == "What is the capital of Australia?"
 
 
 def test_conversation_history_is_opt_in() -> None:
     parser = build_parser()
 
-    assert parser.parse_args([]).conversation is False
-    assert parser.parse_args(["--conversation"]).conversation is True
-    assert parser.parse_args([]).history_mode == "none"
-    assert parser.parse_args(["--history-mode", "user-context"]).history_mode == "user-context"
+    assert parser.parse_args([]).mode == "auto"
     assert parser.parse_args(["--show-context-text"]).show_context_text is True
 
 
@@ -124,7 +121,7 @@ def test_inference_has_no_optimizer_or_weight_update(complete_smoke_root) -> Non
     _, stats = generate_reply(
         model,
         tokenizer,
-        [{"role": "user", "content": "What stays fixed during inference?"}],
+        [{"role": "user", "content": "What is the capital of Japan?"}],
         max_new_tokens=1,
     )
     assert stats["generated_tokens"] >= 1

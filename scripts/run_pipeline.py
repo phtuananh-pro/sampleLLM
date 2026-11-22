@@ -348,7 +348,7 @@ def compare_stages(command_log: list[dict[str, Any]] | None = None) -> None:
         "--base", "checkpoints/01_base",
         "--sft", "checkpoints/02_sft",
         "--assistant", "checkpoints/03_dpo",
-        "--eval-data", "guide/dataset/data/eval/guide_eval.jsonl",
+        "--eval-data", "data/eval/geography_eval.jsonl",
         command_log=command_log, command_stage="compare",
     )
 
