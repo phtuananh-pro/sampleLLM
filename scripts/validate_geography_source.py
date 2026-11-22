@@ -49,6 +49,8 @@ def validate_record(record: Any, line: int) -> dict[str, Any]:
         raise ValueError(f"{where}: invalid ISO alpha-2 code {code!r}")
     if not nonblank(record["name"]):
         raise ValueError(f"{where}: name must be nonblank")
+    if record["name"].startswith("Q") and record["name"][1:].isdigit():
+        raise ValueError(f"{where}: unresolved country label; review Wikidata candidate")
     capitals = record["capitals"]
     if not isinstance(capitals, list):
         raise ValueError(f"{where}: capitals must be a list")
@@ -56,6 +58,8 @@ def validate_record(record: Any, line: int) -> dict[str, Any]:
         raise ValueError(f"{where}: no capital requires capital_note")
     if "capital_note" in record and not nonblank(record["capital_note"]):
         raise ValueError(f"{where}: capital_note must be nonblank when provided")
+    if "capital_note" in record and "REVIEW REQUIRED" in record["capital_note"].upper():
+        raise ValueError(f"{where}: unresolved capital_note candidate; review before freezing")
     seen_capitals: set[str] = set()
     for item in capitals:
         if not isinstance(item, dict) or set(item) != {"wikidata_id", "name"}:
@@ -63,12 +67,16 @@ def validate_record(record: Any, line: int) -> dict[str, Any]:
         qid = checked_qid(item["wikidata_id"], f"{where} capital")
         if not nonblank(item["name"]):
             raise ValueError(f"{where}: capital name must be nonblank")
+        if item["name"].startswith("Q") and item["name"][1:].isdigit():
+            raise ValueError(f"{where}: unresolved capital label")
         if qid in seen_capitals:
             raise ValueError(f"{where}: duplicate capital {qid}")
         seen_capitals.add(qid)
     continents = record["continents"]
     if not isinstance(continents, list) or not continents or any(not nonblank(v) for v in continents):
         raise ValueError(f"{where}: continents must be a nonempty list of names")
+    if any(label.startswith("Q") and label[1:].isdigit() for label in continents):
+        raise ValueError(f"{where}: unresolved continent label")
     if len(continents) != len(set(continents)):
         raise ValueError(f"{where}: duplicate continent")
     return record
@@ -117,6 +125,8 @@ def validate_provenance(path: Path, expected_hash: str) -> None:
     for field in ("dataset", "license", "retrieved_at_utc", "source_revision", "query", "scope", "scope_verification", "content_sha256", "notes"):
         if not nonblank(meta.get(field)):
             raise ValueError(f"Provenance requires nonblank {field}")
+    if any("REVIEW REQUIRED" in meta.get(field, "").upper() for field in ("source_revision", "scope_verification", "notes")):
+        raise ValueError("Provenance still contains unresolved candidate review markers")
     if meta["dataset"] != "Wikidata" or meta["license"] != "CC0-1.0":
         raise ValueError("Canonical source must declare Wikidata / CC0-1.0")
     if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", meta["retrieved_at_utc"]):

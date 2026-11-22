@@ -39,7 +39,7 @@ This is **not** a pretrained, production-grade factual assistant. Small from-scr
 Your next task is **one canonical source**:
 
 1. Read **[geography/source/README.md](geography/source/README.md)**, including its scope, schema, extraction guidance and tricky-country policy.
-2. Build `geography/source/countries.jsonl`, sorted by `iso_alpha2`. Use a documented, reviewed Wikidata extraction, not handwritten questions or several conflicting fact sources.
+2. Run `python scripts/fetch_geography_source.py` to create candidate files, then review and correct them using the source README. Promote the reviewed candidates to `geography/source/countries.jsonl`, sorted by `iso_alpha2`. Use one documented Wikidata extraction, not handwritten questions or conflicting fact sources.
 3. Run `python scripts/validate_geography_source.py --skip-provenance --print-sha256` and copy the printed SHA-256.
 4. Add `geography/source/provenance.json` using the exact SHA-256 and source/query/scope details.
 5. Run `python scripts/validate_geography_source.py`. Review the count and any country/capital/continent exceptions.
