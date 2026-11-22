@@ -5,17 +5,16 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from scripts.validate_geography_source import (
     DEFAULT_SOURCE, DEFAULT_PROVENANCE, validate_source, validate_provenance,
 )
 from src.constants import EOS_TOKEN
 from src.data import validate_dpo_record, validate_sft_record
-
-ROOT = Path(__file__).resolve().parents[1]
-import sys
-sys.path.insert(0, str(ROOT))
-
 
 def need(path):
     if not path.is_file():
