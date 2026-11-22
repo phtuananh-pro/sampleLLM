@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.constants import EOS_TOKEN
 
-MIXTURE_GENERATOR_VERSION = "guide-bundle-mix-v1"
-BASE_MIXTURE_GENERATOR_VERSION = "guide-bundle-base-eos-v1"
+MIXTURE_GENERATOR_VERSION = "geography-mix-v1"
+BASE_MIXTURE_GENERATOR_VERSION = "geography-base-eos-v1"
 
 
 def write_pretraining_document(handle: Any, text: str) -> bool:

@@ -1,4 +1,4 @@
-"""Deterministic, model-based diagnostics for the guide-only SFT probe.
+"""Deterministic, model-based diagnostics for the geography SFT probe.
 
 This evaluator deliberately keeps every example independent: each prompt is
 serialized with the checkpoint tokenizer, generated greedily, and discarded
@@ -398,7 +398,7 @@ def print_summary(report: dict[str, Any]) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Evaluate the guide-only SFT probe")
+    parser = argparse.ArgumentParser(description="Evaluate the geography SFT probe")
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--train-data", required=True)
     parser.add_argument("--validation-data", required=True)

@@ -1,7 +1,6 @@
 # Private files
 instructions/*
-# Every file below data/ is generated.  There are deliberately no exceptions:
-# a clean clone reconstructs it from guide/fullguide.md and the public sources.
+# Generated stage datasets (canonical source lives in geography/source/).
 data/
 
 # Model outputs

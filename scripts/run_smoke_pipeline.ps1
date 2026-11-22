@@ -93,7 +93,7 @@ Invoke-Python @(
 Invoke-Python @(
     "-m", "src.infer",
     "--checkpoint", $AssistantDir,
-    "--prompt", "What changes during inference?",
+    "--prompt", "What is the capital of Australia?",
     "--max-new-tokens", "1",
     "--device", "cpu"
 )

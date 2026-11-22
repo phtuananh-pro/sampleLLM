@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Mechanical validation only: tiny model, tiny guide-derived slices, one update
+# Mechanical validation only: tiny model, tiny geography-derived slices, one update
 # per learned stage, one generated token, and one held-out comparison prompt.
 PYTHON_BIN="${PYTHON_BIN:-python}"
 SMOKE_ROOT="${SMOKE_ROOT:-checkpoints/smoke}"
@@ -75,7 +75,7 @@ done
 
 "$PYTHON_BIN" -m src.infer \
   --checkpoint "$ASSISTANT_DIR" \
-  --prompt "What changes during inference?" \
+  --prompt "What is the capital of Australia?" \
   --max-new-tokens 1 \
   --device cpu
 

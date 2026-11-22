@@ -13,6 +13,8 @@ from src.constants import EOS_TOKEN
 from src.data import validate_dpo_record, validate_sft_record
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT))
 
 
 def need(path):
