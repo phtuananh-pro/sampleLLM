@@ -13,7 +13,31 @@
 
 ## 2. Extract candidate records from Wikidata
 
-Open https://query.wikidata.org/ and run this **starting-point query** (review the returned rows; it is intentionally not a turnkey 193-state export):
+**Recommended — create an audit-friendly draft automatically (no ML dependencies):**
+
+```powershell
+python scripts/fetch_geography_source.py
+```
+
+This saves `geography/source/countries.candidate.jsonl` and
+`geography/source/provenance.candidate.json`, plus a summary of missing
+capitals, missing continents and duplicate ISO codes. They are intentionally
+**uncommitted candidates**, not approved canonical facts.
+
+If the query endpoint is unavailable, download the exact query as SPARQL
+JSON in your browser and run:
+
+```powershell
+python scripts/fetch_geography_source.py --input-json path/to/wikidata-results.json
+```
+
+Review the candidate records, resolve the exceptions below, and verify that
+the curated membership set contains your intended 193 UN member states.
+Rename the reviewed candidate file to `countries.jsonl`, then create/update
+`provenance.json` with the canonical file's new SHA-256 and actual review
+details. **A draft should never be silently promoted to canonical.**
+
+**Manual alternative:** Open https://query.wikidata.org/ and run this **starting-point query** (review the returned rows; it is intentionally not a turnkey 193-state export):
 
 ```sparql
 SELECT ?country ?countryLabel ?iso ?capital ?capitalLabel ?continent ?continentLabel
@@ -29,7 +53,7 @@ ORDER BY ?iso
 
 The query may include historical, duplicated, multi-valued, or incomplete claims. **Review results against the chosen membership scope** and document any explicit exceptions. Wikidata P463 values may have qualifiers and historic memberships; the predicate above does not enforce current membership by itself. An authoritative UN membership list may be used to **verify membership**, but geographic fact values should remain traceable to the canonical Wikidata extraction; note the scope-verification source in provenance.
 
-Export the result to CSV/JSON for your own review. Normalize it into **one JSON object per country**, UTF-8, one line per row, sorted ascending by `iso_alpha2`, at:
+For the manual alternative, export the result to CSV/JSON for your own review. Normalize it into **one JSON object per country**, UTF-8, one line per row, sorted ascending by `iso_alpha2`, at:
 
 ```text
 geography/source/countries.jsonl

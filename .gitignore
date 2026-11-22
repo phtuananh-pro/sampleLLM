@@ -46,3 +46,7 @@ htmlcov/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Raw Wikidata extraction drafts must be reviewed, not accidentally committed
+geography/source/*.candidate.jsonl
+geography/source/*.candidate.json
