@@ -1,17 +1,30 @@
 #!/usr/bin/env python3
+"""Prepare the Base corpus from pinned FineWeb and generated geography prose."""
 from __future__ import annotations
-import argparse, subprocess, sys
+import argparse
+import subprocess
+import sys
 from pathlib import Path
 
-try:
- from guide_dataset import validate_bundle
-except ModuleNotFoundError:
- from scripts.guide_dataset import validate_bundle
+ROOT = Path(__file__).resolve().parents[1]
 
-ROOT=Path(__file__).resolve().parents[1]
-def run(script,*args):
- cmd=[sys.executable,str(ROOT/"scripts"/script),*args]; print("+", " ".join(cmd)); subprocess.run(cmd,cwd=ROOT,check=True)
+
 def main():
- p=argparse.ArgumentParser(); p.add_argument("--profile",choices=["full","test"],default="full"); p.add_argument("--force",action="store_true"); args=p.parse_args(); profile=args.profile; force=["--force"] if args.force else []
- validate_bundle(); run("prepare_base_public.py","--profile",profile,*force); run("build_base_dataset.py","--profile",profile,*force); run("validate_datasets.py","base")
-if __name__=="__main__": main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", choices=["full", "test"], default="full")
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    from scripts.validate_geography_source import validate_source, validate_provenance, DEFAULT_SOURCE, DEFAULT_PROVENANCE
+    _, digest = validate_source(DEFAULT_SOURCE)
+    validate_provenance(DEFAULT_PROVENANCE, digest)
+    missing = [str(ROOT / "data/base" / x) for x in ("geography_train.jsonl", "geography_validation.jsonl") if not (ROOT / "data/base" / x).is_file()]
+    if missing:
+        raise SystemExit("Geography prose has not been generated yet (planned next milestone): " + ", ".join(missing))
+    extra = ["--profile", args.profile] + (["--force"] if args.force else [])
+    for script in ("prepare_base_public.py", "build_base_dataset.py"):
+        subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "scripts/validate_datasets.py", "base"], cwd=ROOT, check=True)
+
+
+if __name__ == "__main__":
+    main()

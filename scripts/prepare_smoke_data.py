@@ -1,44 +1,46 @@
 #!/usr/bin/env python3
-"""Create tiny smoke slices from the new stage-specific generated datasets."""
-from pathlib import Path
-import json
-import sys
+"""Copy bounded prepared geography splits for the three-stage CPU smoke test."""
+from __future__ import annotations
 import argparse
-
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
+import json
+from pathlib import Path
 from src.constants import EOS_TOKEN
-try:
-    from guide_dataset import eval_path
-except ModuleNotFoundError:
-    from scripts.guide_dataset import eval_path
-OUT=ROOT/"data/smoke"
+
+ROOT = Path(__file__).resolve().parents[1]
+
 def read(path):
-    with path.open(encoding="utf-8") as h:
-        return [json.loads(x) for x in h if x.strip()]
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing {path}. Generate geography datasets first.")
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
 def slice_at_eos(text, limit):
-    """Keep only complete logical documents in a smoke corpus slice."""
     if len(text) <= limit:
         return text
     end = text.rfind(EOS_TOKEN, 0, limit)
-    return text[: end + len(EOS_TOKEN)] if end >= 0 else text[:limit]
+    if end < 0:
+        raise ValueError("Smoke corpus lacks a complete EOS-delimited document")
+    return text[:end + len(EOS_TOKEN)] + "\n"
+
 def main():
-    global OUT
-    parser = argparse.ArgumentParser(description="Create tiny smoke slices from prepared stage mixtures")
-    parser.add_argument("--output", default=str(OUT))
-    args = parser.parse_args()
-    OUT = Path(args.output)
-    required=[ROOT/"data/base/train.txt",ROOT/"data/base/validation.txt",ROOT/"data/sft/train.jsonl",ROOT/"data/dpo/train.jsonl",eval_path()]
-    missing=[str(p) for p in required if not p.is_file()]
-    if missing: raise SystemExit("Prepare base, SFT, and DPO test data first: "+", ".join(missing))
-    OUT.mkdir(parents=True,exist_ok=True)
-    for source,target,limit in [(ROOT/"data/base/train.txt",OUT/"pretrain_train.txt",60000),(ROOT/"data/base/validation.txt",OUT/"pretrain_validation.txt",12000)]:
-        target.write_text(slice_at_eos(source.read_text(encoding="utf-8"), limit),encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--output", default="data/smoke")
+    args = ap.parse_args()
+    output = Path(args.output)
+    names = ["data/base/train.txt","data/base/validation.txt","data/sft/train.jsonl","data/sft/validation.jsonl","data/dpo/train.jsonl","data/dpo/validation.jsonl","data/eval/geography_eval.jsonl"]
+    missing = [name for name in names if not (ROOT / name).is_file()]
+    if missing:
+        raise SystemExit("Generate and validate geography datasets before smoke tests: " + ", ".join(missing))
+    output.mkdir(parents=True, exist_ok=True)
+    for name, target, limit in [("train.txt","pretrain_train.txt",60000),("validation.txt","pretrain_validation.txt",12000)]:
+        text = (ROOT / "data/base" / name).read_text(encoding="utf-8")
+        (output / target).write_text(slice_at_eos(text, limit), encoding="utf-8")
     for stage in ("sft","dpo"):
-        rows=read(ROOT/f"data/{stage}/train.jsonl"); val=read(ROOT/f"data/{stage}/validation.jsonl")
-        (OUT/f"{stage}_train.jsonl").write_text("\n".join(json.dumps(r,ensure_ascii=False) for r in rows[:4])+"\n",encoding="utf-8")
-        (OUT/f"{stage}_validation.jsonl").write_text("\n".join(json.dumps(r,ensure_ascii=False) for r in val[:2])+"\n",encoding="utf-8")
-    (OUT/"eval.jsonl").write_text(json.dumps(read(eval_path())[0],ensure_ascii=False)+"\n",encoding="utf-8")
-    print(f"Smoke data prepared in {OUT.relative_to(ROOT)}")
-if __name__=="__main__": main()
+        for split, n in (("train",4),("validation",2)):
+            rows = read(ROOT / f"data/{stage}/{split}.jsonl")
+            (output / f"{stage}_{split}.jsonl").write_text("".join(json.dumps(row,ensure_ascii=False)+"\n" for row in rows[:n]),encoding="utf-8")
+    evaluation = read(ROOT / "data/eval/geography_eval.jsonl")
+    (output / "eval.jsonl").write_text(json.dumps(evaluation[0],ensure_ascii=False)+"\n",encoding="utf-8")
+    print(f"Prepared smoke data: {output}")
+
+if __name__=="__main__":
+    main()
