@@ -197,6 +197,7 @@ def run(args: argparse.Namespace) -> Path:
         extra={
             "training_examples": len(train_dataset),
             "training_steps": trainer.state.global_step,
+            "train_loss": metrics.get("train_train_loss"),
             "initial_eval_loss": metrics.get("initial_eval_loss"),
             "final_eval_loss": metrics.get("final_eval_loss"),
             "reference_trainable_parameters": 0,

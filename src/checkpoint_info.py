@@ -49,6 +49,14 @@ def print_checkpoint_summary(
     _print_field("vocabulary", architecture["vocab_size"])
     _print_field("total parameters", f"{total:,}")
     _print_field("trainable parameters", f"{trainable:,}")
+    # Saved model sizes complement parameter counts; never estimate bytes
+    # from dtype when the real checkpoint files are available.
+    weight_bytes = sum(
+        item.stat().st_size for item in checkpoint.glob("*")
+        if item.is_file() and item.name.endswith((".safetensors", ".bin"))
+    ) if checkpoint.is_dir() else 0
+    if weight_bytes:
+        _print_field("weights on disk", f"{weight_bytes / (1024 ** 2):.2f} MiB")
     if first_parameter is not None:
         _print_field("dtype", str(first_parameter.dtype).replace("torch.", ""))
         _print_field("device", first_parameter.device)

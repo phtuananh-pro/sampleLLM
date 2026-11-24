@@ -126,12 +126,12 @@ This only regenerates datasets; it does **not** overwrite existing learned check
 Base, SFT and DPO now use the same timestamped training-progress callback.
 The script announces the **local start time**, execution device, planned run
 configuration and checkpoint architecture (parameters, layers, attention heads,
-vocabulary and context). During training, each progress line shows
+vocabulary and context), and saved checkpoint weight size after export. During training, each progress line shows
 `current optimizer step / total optimizer steps`, epoch, loss, learning rate,
 elapsed training time and a **rough ETA**. The end includes training-only
 duration, then overall stage duration (which includes dataset packing, initial
 and final evaluation, and checkpoint export). Checkpoint manifests retain the
-exact training steps, architecture, dataset hash and initial/final evaluation
+exact training steps, architecture, dataset hash, training loss, and initial/final evaluation
 metrics. Progress reflects **optimizer updates**, not individual examples.
 
 Default logging cadence is every 25 optimizer steps, plus the first and final
