@@ -19,7 +19,7 @@ from transformers import AutoTokenizer
 from .model import architecture_metadata
 
 MANIFEST_NAME = "stage_manifest.json"
-LINEAGE = {"pretraining": None, "sft": "pretraining", "dpo": "sft"}
+LINEAGE = {"pretrained": None, "cpt": "pretrained", "sft": "cpt", "dpo": "sft"}
 
 
 def _json_safe(value: Any) -> Any:
@@ -64,6 +64,7 @@ def library_versions() -> dict[str, str]:
 
     names = [
         "torch",
+        "peft",
         "transformers",
         "datasets",
         "tokenizers",
@@ -153,12 +154,13 @@ def validate_checkpoint(checkpoint: str | Path, *, check_context: bool = True) -
     actual = tokenizer_identity(path)["fingerprint"]
     if stored and stored != actual:
         raise ValueError(f"Tokenizer identity differs from the manifest at {path}")
-    context = manifest.get("context_length")
-    tokenizer_length = manifest.get("tokenizer_model_max_length")
-    if check_context and context and tokenizer_length and int(tokenizer_length) != int(context):
-        raise ValueError(
-            f"Tokenizer/model context mismatch at {path}: tokenizer={tokenizer_length}, model={context}"
-        )
+    # Qwen tokenizer metadata is NOT required to equal the architecture context:
+    # the actual training sequence limit is a separately configured experiment choice.
+    if manifest["stage"] != "pretrained":
+        from .model import base_checkpoint_for
+        base_checkpoint_for(path)
+        if not (path / "adapter_config.json").is_file():
+            raise FileNotFoundError(f"LoRA adapter missing: {path}")
     return manifest
 
 
@@ -192,13 +194,14 @@ def write_manifest(
     model: Any,
     tokenizer: Any,
     training_arguments: dict[str, Any],
+    base_checkpoint: str | Path | None = None,
 ) -> dict[str, Any]:
     """Write complete provenance after a conceptual checkpoint is saved."""
 
     if stage not in LINEAGE:
         raise ValueError(f"Unknown checkpoint stage: {stage}")
     if LINEAGE[stage] is None and parent is not None:
-        raise ValueError("The pretraining checkpoint must not have a parent")
+        raise ValueError("The pretrained model checkpoint must not have a parent")
     if LINEAGE[stage] is not None:
         if parent is None:
             raise ValueError(f"The {stage} checkpoint requires a parent")
@@ -208,6 +211,7 @@ def write_manifest(
     manifest = {
         "stage": stage,
         "parent_checkpoint": relative_parent(destination, parent),
+        "base_checkpoint": relative_parent(destination, base_checkpoint),
         "dataset": dataset_provenance(dataset),
         "seed": seed,
         "training_examples": training_examples,
@@ -227,32 +231,48 @@ def write_manifest(
 
 
 def validate_lineage(checkpoints: list[str | Path]) -> None:
-    """Validate stage order, parent links, architecture, and tokenizer identity."""
-
-    if len(checkpoints) != 3:
-        raise ValueError("Lineage validation expects base, SFT, and assistant checkpoints")
-    paths = [Path(path).resolve() for path in checkpoints]
-    manifests = [read_manifest(path) for path in paths]
-    expected = ["pretraining", "sft", "dpo"]
-    if [item["stage"] for item in manifests] != expected:
+    """Validate pretrained -> CPT -> SFT -> DPO parent links and shared base."""
+    if len(checkpoints) != 4:
+        raise ValueError("Lineage requires four checkpoints: pretrained, CPT, SFT, DPO")
+    paths = [Path(p).resolve() for p in checkpoints]
+    info = [validate_checkpoint(p) for p in paths]
+    expected = list(LINEAGE)
+    if [m["stage"] for m in info] != expected:
         raise ValueError(f"Expected checkpoint stages {expected}")
-    if manifests[0]["parent_checkpoint"] is not None:
-        raise ValueError("01_base parent must be null")
-    for index in (1, 2):
-        declared = (paths[index] / manifests[index]["parent_checkpoint"]).resolve()
-        if declared != paths[index - 1]:
-            raise ValueError(f"Invalid parent link in {paths[index] / MANIFEST_NAME}")
-    fingerprints = {tokenizer_identity(path)["fingerprint"] for path in paths}
-    if len(fingerprints) != 1:
-        raise ValueError("Tokenizer identity differs across checkpoint lineage")
-    architectures = {
-        json.dumps(read_manifest(path)["model"], sort_keys=True) for path in paths
+    if info[0]["parent_checkpoint"] is not None:
+        raise ValueError("The pretrained checkpoint must have no parent")
+    for index in range(1,4):
+        declared=(paths[index]/info[index]["parent_checkpoint"]).resolve()
+        if declared != paths[index-1]:
+            raise ValueError(f"Incorrect checkpoint parent: {paths[index]}")
+        base=(paths[index]/info[index]["base_checkpoint"]).resolve()
+        if base != paths[0]:
+            raise ValueError(f"Incorrect underlying pretrained base: {paths[index]}")
+    if len({tokenizer_identity(p)["fingerprint"] for p in paths}) != 1:
+        raise ValueError("Tokenizer fingerprint differs between stages")
+    if len({json.dumps(m["model"],sort_keys=True) for m in info}) != 1:
+        raise ValueError("Model architecture differs between stages")
+
+
+def write_pretrained_manifest(
+    output: str | Path, *, model_id: str, revision: str, tokenizer: Any, config: Any
+) -> dict[str, Any]:
+    """Record pinned upstream weights and tokenizer without loading model tensors."""
+    destination=Path(output)
+    result={
+        "stage":"pretrained",
+        "parent_checkpoint":None,
+        "base_checkpoint":None,
+        "source_model_id":model_id,
+        "source_revision":revision,
+        "training_examples":0,
+        "training_steps":0,
+        "model":architecture_metadata(config),
+        "tokenizer":tokenizer_identity(tokenizer),
+        "context_length":int(getattr(config,"max_position_embeddings",0)),
+        "tokenizer_model_max_length":int(getattr(tokenizer,"model_max_length",0) or 0),
+        "library_versions":library_versions(),
     }
-    if len(architectures) != 1:
-        raise ValueError("Model architecture differs across checkpoint lineage")
-    contexts = {
-        read_manifest(path).get("context_length", read_manifest(path)["model"].get("max_position_embeddings"))
-        for path in paths
-    }
-    if len(contexts) != 1:
-        raise ValueError("Context length differs across checkpoint lineage")
+    (destination/MANIFEST_NAME).write_text(
+        json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    return result

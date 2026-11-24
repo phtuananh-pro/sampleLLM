@@ -16,6 +16,7 @@ dependencies = [
   "tokenizers==0.22.2",
   "trl==1.14.1",
   "accelerate==1.15.0",
+  "peft>=0.18,<1",
   "safetensors==0.8.0",
   "huggingface_hub==1.19.0",
 ]

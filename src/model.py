@@ -1,89 +1,86 @@
-"""Hugging Face model helpers; no Transformer mechanism is reimplemented here.
+"""Load Qwen3 pretrained weights and optional *cumulative* LoRA adapters.
 
-Part IV explains attention internals.  This Part V repository instead makes
-checkpoint state transitions visible while relying on the standard Llama
-implementation for the architecture itself.
+Stages are lightweight: 00_pretrained contains the downloaded frozen weights;
+01_cpt / 02_sft / 03_dpo each store an independently loadable cumulative LoRA
+adapter plus the SAME tokenizer. Never merge and overwrite the source weights.
 """
-
 from __future__ import annotations
-
-import json
 from pathlib import Path
 from typing import Any
-
-from transformers import AutoConfig, AutoModelForCausalLM, LlamaConfig
-
-
-def load_model_recipe(path: str | Path) -> dict[str, Any]:
-    """Read the small architecture recipe used only for random initialization."""
-
-    source = Path(path)
-    if not source.is_file():
-        raise FileNotFoundError(f"Missing model config: {source}")
-    recipe = json.loads(source.read_text(encoding="utf-8"))
-    required = {
-        "hidden_size",
-        "intermediate_size",
-        "num_hidden_layers",
-        "num_attention_heads",
-        "num_key_value_heads",
-        "max_position_embeddings",
-    }
-    missing = sorted(required - recipe.keys())
-    if missing:
-        raise ValueError(f"Model config {source} is missing: {', '.join(missing)}")
-    return recipe
+import torch
+from transformers import AutoConfig, AutoModelForCausalLM
+from peft import LoraConfig, PeftModel, TaskType, get_peft_model
 
 
-def create_random_model(recipe_path: str | Path, tokenizer: Any):
-    """Create a Llama causal LM from random weights—never downloaded weights."""
+LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj",
+                "gate_proj", "up_proj", "down_proj"]
 
-    recipe = load_model_recipe(recipe_path)
-    config = LlamaConfig(
-        vocab_size=len(tokenizer),
-        hidden_size=recipe["hidden_size"],
-        intermediate_size=recipe["intermediate_size"],
-        num_hidden_layers=recipe["num_hidden_layers"],
-        num_attention_heads=recipe["num_attention_heads"],
-        num_key_value_heads=recipe["num_key_value_heads"],
-        max_position_embeddings=recipe["max_position_embeddings"],
-        rms_norm_eps=recipe.get("rms_norm_eps", 1e-5),
-        rope_theta=recipe.get("rope_theta", 10_000.0),
-        attention_bias=False,
-        tie_word_embeddings=recipe.get("tie_word_embeddings", False),
-        bos_token_id=tokenizer.bos_token_id,
-        eos_token_id=tokenizer.eos_token_id,
-        pad_token_id=tokenizer.pad_token_id,
+
+def training_dtype(device: str = "auto") -> torch.dtype:
+    use_cuda = device == "cuda" or (device == "auto" and torch.cuda.is_available())
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("--device cuda requested but CUDA is unavailable")
+    if not use_cuda:
+        return torch.float32
+    return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+
+
+def base_checkpoint_for(path: str | Path) -> Path:
+    from .checkpoint_manifest import read_manifest
+    path = Path(path).resolve()
+    info = read_manifest(path)
+    if info["stage"] == "pretrained":
+        return path
+    relative = info.get("base_checkpoint")
+    if not isinstance(relative, str) or not relative:
+        raise ValueError(f"{path}: missing base_checkpoint in adapter manifest")
+    root = (path / relative).resolve()
+    if read_manifest(root)["stage"] != "pretrained":
+        raise ValueError(f"{path}: base_checkpoint does not point to a pretrained checkpoint")
+    return root
+
+
+def load_checkpoint(path: str | Path, *, trainable: bool = False, dtype=None) -> Any:
+    from .checkpoint_manifest import read_manifest
+    path = Path(path).resolve()
+    info = read_manifest(path)
+    base = base_checkpoint_for(path)
+    model = AutoModelForCausalLM.from_pretrained(
+        base, local_files_only=True, dtype=dtype or training_dtype(),
+        attn_implementation="sdpa",
     )
-    return AutoModelForCausalLM.from_config(config)
-
-
-def load_checkpoint(path: str | Path, *, trainable: bool = True):
-    """Load a complete conceptual checkpoint from local save_pretrained files."""
-
-    checkpoint = Path(path)
-    if not checkpoint.is_dir():
-        raise FileNotFoundError(f"Missing input checkpoint: {checkpoint}")
-    if not (checkpoint / "stage_manifest.json").is_file():
-        raise ValueError(f"Not a conceptual checkpoint (stage_manifest.json missing): {checkpoint}")
-    model = AutoModelForCausalLM.from_pretrained(checkpoint, local_files_only=True)
-    model.requires_grad_(trainable)
+    if info["stage"] != "pretrained":
+        if not (path / "adapter_config.json").is_file():
+            raise FileNotFoundError(f"Missing LoRA adapter_config.json: {path}")
+        model = PeftModel.from_pretrained(model, path, is_trainable=trainable, local_files_only=True)
     if not trainable:
+        model.requires_grad_(False)
         model.eval()
     return model
 
 
-def count_parameters(model: Any) -> tuple[int, int]:
-    """Return total and currently trainable parameter counts."""
+def create_lora_model(
+    base_path: str | Path, *, device: str = "auto",
+    rank: int = 16, alpha: int = 32, dropout: float = 0.05,
+) -> Any:
+    if rank < 1 or alpha < 1 or not 0 <= dropout < 1:
+        raise ValueError("Invalid LoRA rank, alpha or dropout")
+    model = load_checkpoint(base_path, trainable=False, dtype=training_dtype(device))
+    config = LoraConfig(
+        r=rank, lora_alpha=alpha, lora_dropout=dropout,
+        target_modules=LORA_TARGETS, bias="none",
+        task_type=TaskType.CAUSAL_LM,
+    )
+    return get_peft_model(model, config)
 
-    total = sum(parameter.numel() for parameter in model.parameters())
-    trainable = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+
+def count_parameters(model: Any) -> tuple[int, int]:
+    total = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     return total, trainable
 
 
 def architecture_metadata(config: Any) -> dict[str, Any]:
-    """Extract the architecture fields readers compare across checkpoints."""
-
     return {
         "model_type": getattr(config, "model_type", None),
         "vocab_size": getattr(config, "vocab_size", None),
@@ -97,16 +94,15 @@ def architecture_metadata(config: Any) -> dict[str, Any]:
 
 
 def checkpoint_architecture(path: str | Path) -> dict[str, Any]:
-    """Inspect architecture metadata without loading model weights."""
-
-    config = AutoConfig.from_pretrained(path, local_files_only=True)
+    from .checkpoint_manifest import read_manifest
+    path = Path(path)
+    if read_manifest(path)["stage"] == "pretrained":
+        config = AutoConfig.from_pretrained(path, local_files_only=True)
+    else:
+        config = AutoConfig.from_pretrained(base_checkpoint_for(path), local_files_only=True)
     return architecture_metadata(config)
 
 
 def assert_same_architecture(first: str | Path, second: str | Path) -> None:
-    """Fail rather than silently post-train an incompatible architecture."""
-
-    left = checkpoint_architecture(first)
-    right = checkpoint_architecture(second)
-    if left != right:
+    if checkpoint_architecture(first) != checkpoint_architecture(second):
         raise ValueError(f"Model architecture differs between {first} and {second}")
