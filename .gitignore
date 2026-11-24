@@ -4,6 +4,8 @@ instructions/*
 data/
 
 # Downloaded Qwen weights and learned adapter checkpoints
+# Legacy local tokenizer from old random-init experiments (never commit)
+tokenizer/
 checkpoints/*
 !checkpoints/.gitkeep
 reports/

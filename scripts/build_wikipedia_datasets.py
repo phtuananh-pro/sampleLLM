@@ -277,8 +277,8 @@ def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed
             "knowledge_manifest_sha256": sha256(root / "manifest.json"),
             "source": "English Wikipedia CC BY-SA 4.0 + Wikidata CC0",
             "files": names,
-            "train": len(created.get(f"{part}_train", [])),
-            "validation": len(created.get(f"{part}_validation", [])),
+            "train": len(created["base_train"]) if part == "cpt" else len(created.get(f"{part}_train", [])),
+            "validation": len(created["base_validation"]) if part == "cpt" else len(created.get(f"{part}_validation", [])),
         }
         name = "wikipedia_manifest.json" if part == "cpt" else "dataset_manifest.json"
         if part == "eval":
