@@ -29,6 +29,9 @@ from .training_utils import (
     resolve_use_cpu,
     seed_everything,
     useful_metrics,
+    TrainingProgressCallback,
+    clock_timestamp,
+    format_duration,
 )
 
 
@@ -45,6 +48,10 @@ def run(args: argparse.Namespace) -> Path:
     """Execute pretraining and return the independently loadable base checkpoint."""
 
     started_at = time.perf_counter()
+    began_at = clock_timestamp()
+    print(f"[{began_at}] BASE stage preparing datasets and model", flush=True)
+    if args.log_steps < 1:
+        raise ValueError("--log-steps must be >= 1")
     seed_everything(args.seed)
     tokenizer_path = Path(args.tokenizer)
     if not tokenizer_path.is_dir():
@@ -99,7 +106,7 @@ def run(args: argparse.Namespace) -> Path:
         num_train_epochs=args.epochs,
         max_steps=args.max_steps,
         weight_decay=args.weight_decay,
-        logging_steps=1,
+        logging_steps=args.log_steps,
         logging_first_step=True,
         eval_strategy="no",
         save_strategy="no",
@@ -111,6 +118,14 @@ def run(args: argparse.Namespace) -> Path:
         optim="adamw_torch",
         disable_tqdm=args.disable_tqdm,
     )
+    print(
+        f"[{clock_timestamp()}] BASE configuration | device={training_args.device} | "
+        f"train_blocks={len(train_dataset):,} | validation_blocks={len(validation_dataset):,} | "
+        f"batch={args.batch_size} | accumulation={args.gradient_accumulation_steps} | "
+        f"max_steps={args.max_steps} | epochs={args.epochs:g} | "
+        f"lr={args.learning_rate:g} | log_every={args.log_steps} steps",
+        flush=True,
+    )
     trainer = Trainer(
         model=model,
         args=training_args,
@@ -118,6 +133,7 @@ def run(args: argparse.Namespace) -> Path:
         eval_dataset=validation_dataset,
         data_collator=DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False),
         processing_class=tokenizer,
+        callbacks=[TrainingProgressCallback("base")],
     )
 
     initial_eval = trainer.evaluate()
@@ -168,7 +184,7 @@ def run(args: argparse.Namespace) -> Path:
             "saved": output,
         },
     )
-    print(f"Total pretraining elapsed: {format_elapsed(time.perf_counter() - started_at)} (HH:MM:SS)")
+    print(f"[{clock_timestamp()}] BASE stage completed | total elapsed (including data packing/evaluation/save): {format_duration(time.perf_counter() - started_at)} | output={output}", flush=True)
     return output
 
 
@@ -187,6 +203,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--weight-decay", type=float, default=0.1)
     parser.add_argument("--epochs", type=float, default=1.0)
     parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument("--log-steps", type=int, default=25, help="display timestamped optimizer-step progress every N steps (default: 25)")
     parser.add_argument("--max-train-examples", type=int)
     parser.add_argument("--max-eval-examples", type=int)
     parser.add_argument("--seed", type=int, default=42)

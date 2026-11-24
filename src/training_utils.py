@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import random
 import shutil
+import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import torch
-from transformers import set_seed
+from transformers import TrainerCallback, set_seed
 
 
 def seed_everything(seed: int) -> None:
@@ -64,3 +66,75 @@ def useful_metrics(metrics: dict[str, Any], *, prefix: str | None = None) -> dic
         if isinstance(value, (str, int, float, bool)) or value is None:
             clean[f"{prefix}_{key}" if prefix else key] = value
     return clean
+
+def clock_timestamp() -> str:
+    """Human-readable ISO timestamp in the machine's local timezone."""
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def format_duration(seconds: float) -> str:
+    """Elapsed duration in HH:MM:SS, including multi-hour GPU training."""
+    amount = max(0, int(seconds))
+    hours, remainder = divmod(amount, 3600)
+    minutes, secs = divmod(remainder, 60)
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}"
+
+
+class TrainingProgressCallback(TrainerCallback):
+    """Log real optimizer-step progress without altering the training schedule.
+
+    HF TrainerState.max_steps is the resolved total (handles max_steps and
+    epoch-based runs). Entries are emitted at the Trainer's logging cadence.
+    ETA is only a rough extrapolation from observed optimizer steps.
+    """
+
+    def __init__(self, stage: str):
+        self.stage = stage.upper()
+        self.started_at: float | None = None
+
+    def on_train_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+        self.started_at = time.perf_counter()
+        print(
+            f"[{clock_timestamp()}] {self.stage} training started | "
+            f"step 0/{state.max_steps} | epochs planned={args.num_train_epochs:g}",
+            flush=True,
+        )
+        return control
+
+    def on_log(
+        self, args: Any, state: Any, control: Any, logs: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Any:
+        if self.started_at is None or not logs or not getattr(state, "is_world_process_zero", True):
+            return control
+        # Only per-update logs, never initialization/evaluation/final summaries.
+        if "loss" not in logs and "learning_rate" not in logs:
+            return control
+        current = int(state.global_step)
+        total = int(state.max_steps)
+        elapsed = max(0.0, time.perf_counter() - self.started_at)
+        remaining = (elapsed * (total - current) / current) if current > 0 and total >= current else None
+        fields = [
+            f"[{clock_timestamp()}] {self.stage}",
+            f"step {current}/{total}",
+            f"epoch={float(getattr(state, 'epoch', 0) or 0):.2f}",
+        ]
+        for key, label in (("loss", "loss"), ("grad_norm", "grad_norm"), ("learning_rate", "lr")):
+            value = logs.get(key)
+            if isinstance(value, (int, float)):
+                fields.append(f"{label}={value:.6g}")
+        fields.append(f"elapsed={format_duration(elapsed)}")
+        fields.append(f"ETA={format_duration(remaining) if remaining is not None else 'unknown'}")
+        print(" | ".join(fields), flush=True)
+        return control
+
+    def on_train_end(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+        if self.started_at is not None and getattr(state, "is_world_process_zero", True):
+            elapsed = time.perf_counter() - self.started_at
+            print(
+                f"[{clock_timestamp()}] {self.stage} training finished | "
+                f"step {state.global_step}/{state.max_steps} | "
+                f"training time={format_duration(elapsed)}",
+                flush=True,
+            )
+        return control

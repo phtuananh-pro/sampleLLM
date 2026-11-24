@@ -121,6 +121,23 @@ python scripts/prepare_base_data.py --profile full --force
 
 This only regenerates datasets; it does **not** overwrite existing learned checkpoints. Do not switch a previous `test` model run onto a new full corpus without starting a fresh Base checkpoint.
 
+### Training console output
+
+Base, SFT and DPO now use the same timestamped training-progress callback.
+The script announces the **local start time**, execution device, planned run
+configuration and checkpoint architecture (parameters, layers, attention heads,
+vocabulary and context). During training, each progress line shows
+`current optimizer step / total optimizer steps`, epoch, loss, learning rate,
+elapsed training time and a **rough ETA**. The end includes training-only
+duration, then overall stage duration (which includes dataset packing, initial
+and final evaluation, and checkpoint export). Checkpoint manifests retain the
+exact training steps, architecture, dataset hash and initial/final evaluation
+metrics. Progress reflects **optimizer updates**, not individual examples.
+
+Default logging cadence is every 25 optimizer steps, plus the first and final
+step. To log every step (useful for a ten-step pilot), specify
+`--log-steps 1`. For cleaner non-progress-bar logs, add `--disable-tqdm`.
+
 ### C. Pretraining (only after reviewing the corpus)
 
 When you decide to train Base, create **one tokenizer** and use it for all subsequent learned stages:
@@ -134,7 +151,7 @@ Your RTX 3060 12 GB can be selected by `--device auto` if CUDA is configured. **
 
 ```powershell
 python -m src.train_tokenizer --input data/base/train.txt --output data/base/tokenizer_pilot --vocab-size 4096 --model-max-length 1024
-python -m src.pretrain --config configs/tiny_llama.json --tokenizer data/base/tokenizer_pilot --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/base_pilot --max-steps 10 --batch-size 2 --device auto
+python -m src.pretrain --config configs/tiny_llama.json --tokenizer data/base/tokenizer_pilot --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/base_pilot --max-steps 10 --batch-size 2 --log-steps 1 --disable-tqdm --device auto
 ```
 
 **Do not reuse `data/base/tokenizer_pilot` as the final lineage tokenizer by accident.** The main Base output should be `checkpoints/01_base` only when using your selected final dataset/tokenizer.

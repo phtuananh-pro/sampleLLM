@@ -8,6 +8,7 @@ this key educational relationship inside trainer convenience behavior.
 from __future__ import annotations
 
 import argparse
+import time
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,9 @@ from .training_utils import (
     resolve_use_cpu,
     seed_everything,
     useful_metrics,
+    TrainingProgressCallback,
+    clock_timestamp,
+    format_duration,
 )
 
 
@@ -49,6 +53,11 @@ def reference_is_frozen(reference: Any) -> bool:
 def run(args: argparse.Namespace) -> Path:
     """Optimize the policy toward chosen answers relative to a fixed reference."""
 
+    started = time.perf_counter()
+    began_at = clock_timestamp()
+    print(f"[{began_at}] DPO stage preparing datasets and model", flush=True)
+    if args.log_steps < 1:
+        raise ValueError("--log-steps must be >= 1")
     seed_everything(args.seed)
     checkpoint = Path(args.checkpoint)
     input_manifest = validate_input_checkpoint(checkpoint, "sft")
@@ -106,7 +115,7 @@ def run(args: argparse.Namespace) -> Path:
         max_steps=args.max_steps,
         weight_decay=args.weight_decay,
         beta=args.beta,
-        logging_steps=1,
+        logging_steps=args.log_steps,
         logging_first_step=True,
         eval_strategy="no",
         save_strategy="no",
@@ -121,6 +130,13 @@ def run(args: argparse.Namespace) -> Path:
         use_cache=False,
         max_length=max_length,
     )
+    print(
+        f"[{clock_timestamp()}] DPO configuration | device={config.device} | "
+        f"train_examples={len(train_dataset):,} | validation_examples={len(validation_dataset):,} | "
+        f"batch={args.batch_size} | accumulation={args.gradient_accumulation_steps} | "
+        f"max_steps={args.max_steps} | epochs={args.epochs:g} | log_every={args.log_steps} steps",
+        flush=True,
+    )
     trainer = DPOTrainer(
         model=policy,
         ref_model=reference,
@@ -128,6 +144,7 @@ def run(args: argparse.Namespace) -> Path:
         train_dataset=train_dataset,
         eval_dataset=validation_dataset,
         processing_class=tokenizer,
+        callbacks=[TrainingProgressCallback("dpo")],
     )
     initial_eval = trainer.evaluate()
     train_result = trainer.train()
@@ -186,6 +203,12 @@ def run(args: argparse.Namespace) -> Path:
             "saved": output,
         },
     )
+    print(
+        f"[{clock_timestamp()}] DPO stage completed | "
+        f"total elapsed (including preparation/evaluation/save): "
+        f"{format_duration(time.perf_counter() - started)} | output={output}",
+        flush=True,
+    )
     return output
 
 
@@ -204,6 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--beta", type=float, default=0.1)
     parser.add_argument("--epochs", type=float, default=1.0)
     parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument("--log-steps", type=int, default=25, help="display timestamped optimizer-step progress every N steps (default: 25)")
     parser.add_argument("--max-train-examples", type=int)
     parser.add_argument("--max-eval-examples", type=int)
     parser.add_argument("--seed", type=int, default=42)
