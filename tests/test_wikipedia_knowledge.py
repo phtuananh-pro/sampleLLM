@@ -9,7 +9,6 @@ import pytest
 
 from scripts.wikipedia_knowledge import load_snapshot, sha256
 from scripts.build_wikipedia_datasets import build_rows, generate, section_paragraphs, capital_answer
-from scripts.build_base_dataset import build as mix_base
 
 
 def country(code, name, capital, qid):
@@ -113,30 +112,16 @@ def test_one_generation_creates_all_stage_manifests(tmp_path):
     assert results["base"]["knowledge_manifest_sha256"] == sha256(root / "manifest.json")
 
 
-def test_base_mixer_uses_each_wikipedia_passage_once(tmp_path, monkeypatch):
-    import scripts.build_base_dataset as builder
-    source, root, _ = fixture_snapshot(tmp_path)
-    canonical = tmp_path / "geography/source/countries.jsonl"
-    canonical.parent.mkdir(parents=True)
-    canonical.write_bytes(source.read_bytes())
-    base = tmp_path / "data/base"
-    (base / "public").mkdir(parents=True)
-    (base / "public/source_manifest.json").write_text("{}", encoding="utf-8")
-    for name, values in (
-        ("public/fineweb_train.jsonl", [{"text": "Public English sample.", "token_count": 100}]),
-        ("public/fineweb_validation.jsonl", [{"text": "Different public sample.", "token_count": 30}]),
-        ("wikipedia_train.jsonl", [{"text": "The capital of Denmark is Copenhagen.", "token_count": 10}]),
-        ("wikipedia_validation.jsonl", [{"text": "A different Wikipedia paragraph.", "token_count": 10}]),
-    ):
-        (base / name).write_text(
-            "".join(json.dumps(value) + "\n" for value in values), encoding="utf-8"
-        )
-    (base / "wikipedia_manifest.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(builder, "ROOT", tmp_path)
-    result = mix_base(base, 0.5, 42)
+def test_cpt_corpus_uses_every_paragraph_once(tmp_path):
+    from scripts.build_cpt_corpus import build
+    source,root,_=fixture_snapshot(tmp_path)
+    generate(root,source,tmp_path/"data","cpt","test",42)
+    output=tmp_path/"data/cpt"
+    result=build(output,42)
     assert result["wikipedia_repetitions"] == 1
-    assert result["geography_share_realized"] == pytest.approx(10 / 110)
-    assert (base / "train.txt").read_text(encoding="utf-8").count("<|eos|>") == 2
+    assert result["fineweb_used"] is False
+    assert result["train_documents"] > 0
+    assert (output/"train.txt").is_file()
 
 
 def test_article_html_conversion_uses_source_text_only():

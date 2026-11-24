@@ -13,7 +13,6 @@ sys.path.insert(0, str(ROOT))
 from geography_generation.validate_geography_source import (
     DEFAULT_SOURCE, DEFAULT_PROVENANCE, validate_source, validate_provenance,
 )
-from src.constants import EOS_TOKEN
 from src.data import validate_dpo_record, validate_sft_record
 from scripts.wikipedia_knowledge import load_snapshot, KNOWLEDGE, sha256 as wiki_sha256
 
@@ -50,29 +49,32 @@ def check_source():
     return n, hashval
 
 
-def validate_base(base=None):
-    base = Path(base) if base is not None else ROOT / "data/base"
-    m = json.loads(need(base / "dataset_manifest.json").read_text(encoding="utf-8"))
-    train = need(base / "train.txt").read_text(encoding="utf-8")
-    val = need(base / "validation.txt").read_text(encoding="utf-8")
-    for label, content in (("train",train),("validation",val)):
-        if not content.strip() or EOS_TOKEN not in content:
-            raise ValueError(f"base {label}: missing EOS-delimited documents")
-        expected = m.get(f"{label}_document_boundaries")
-        if expected is not None and content.count(EOS_TOKEN) != expected:
-            raise ValueError(f"base {label}: EOS count mismatch")
-    if base == ROOT / "data/base":
-        _, source_hash = check_source()
-        load_snapshot()
-        require(m.get("wikipedia_generator_manifest_sha256") == digest(base / "wikipedia_manifest.json"), "Base knowledge manifest fingerprint mismatch")
-        require(m.get("wikipedia_repetitions") == 1, "Base Wikipedia passages must not be repeated")
-        if m.get("canonical_source_sha256") != source_hash:
-            raise ValueError("Base manifest canonical source fingerprint mismatch")
-        if m.get("wikipedia_train_sha256") != digest(base / "wikipedia_train.jsonl"):
-            raise ValueError("Base Wikipedia train fingerprint mismatch")
-        if m.get("wikipedia_validation_sha256") != digest(base / "wikipedia_validation.jsonl"):
-            raise ValueError("Base Wikipedia validation fingerprint mismatch")
-    print("OK base: EOS boundaries and geography provenance")
+def validate_cpt():
+    _, source_hash = check_source()
+    load_snapshot()
+    base = ROOT / "data/cpt"
+    m=json.loads(need(base/"dataset_manifest.json").read_text(encoding="utf-8"))
+    if m.get("canonical_source_sha256") != source_hash:
+        raise ValueError("CPT canonical source mismatch")
+    if m.get("knowledge_manifest_sha256") != wiki_sha256(KNOWLEDGE/"manifest.json"):
+        raise ValueError("CPT Wikipedia snapshot mismatch")
+    if m.get("wikipedia_generator_manifest_sha256") != digest(base/"wikipedia_manifest.json"):
+        raise ValueError("CPT generator manifest mismatch")
+    if m.get("wikipedia_repetitions") != 1 or m.get("fineweb_used") is not False:
+        raise ValueError("CPT must use unique Wikipedia passages and no FineWeb")
+    for split in ("train","validation"):
+        corpus=need(base/f"{split}.txt")
+        if not corpus.read_text(encoding="utf-8").strip():
+            raise ValueError(f"CPT {split} corpus empty")
+        if m.get(f"{split}_sha256") != digest(corpus):
+            raise ValueError(f"CPT {split} text fingerprint mismatch")
+        if m.get(f"wikipedia_{split}_sha256") != digest(base/f"wikipedia_{split}.jsonl"):
+            raise ValueError(f"CPT {split} source fingerprint mismatch")
+    train=load(base/"wikipedia_train.jsonl")
+    validation=load(base/"wikipedia_validation.jsonl")
+    if {row["id"] for row in train} & {row["id"] for row in validation}:
+        raise ValueError("CPT paragraph ID leakage")
+    print(f"OK CPT: {len(train)} train / {len(validation)} validation Wikipedia passages")
 
 
 def normalized_prompt(row):
@@ -140,12 +142,12 @@ def validate_eval():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage",choices=("base","sft","dpo","eval","all"))
+    ap.add_argument("stage",choices=("cpt","sft","dpo","eval","all"))
     args = ap.parse_args()
     if args.stage == "all":
         check_source()
-    if args.stage in ("base","all"):
-        validate_base()
+    if args.stage in ("cpt","all"):
+        validate_cpt()
     if args.stage in ("sft","all"):
         validate_stage("sft")
     if args.stage in ("dpo","all"):

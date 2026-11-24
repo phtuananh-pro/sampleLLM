@@ -242,7 +242,7 @@ def build_rows(
 
 
 STAGE_FILES = {
-    "base": ("base_train", "base_validation"),
+    "cpt": ("base_train", "base_validation"),
     "sft": ("sft_train", "sft_validation"),
     "dpo": ("dpo_train", "dpo_validation"),
     "eval": ("eval",),
@@ -280,7 +280,7 @@ def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed
             "train": len(created.get(f"{part}_train", [])),
             "validation": len(created.get(f"{part}_validation", [])),
         }
-        name = "wikipedia_manifest.json" if part == "base" else "dataset_manifest.json"
+        name = "wikipedia_manifest.json" if part == "cpt" else "dataset_manifest.json"
         if part == "eval":
             name = "dataset_manifest.json"
         atomic_json(folder / name, manifest)
