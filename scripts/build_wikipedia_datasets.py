@@ -128,8 +128,11 @@ def build_rows(
         "sft_train": [], "sft_validation": [],
         "dpo_train": [], "dpo_validation": [], "eval": [],
     }
+    metadata = json.loads((root / "manifest.json").read_text(encoding="utf-8"))["articles"]
     for country in sorted(rows, key=lambda row: row["iso_alpha2"]):
         code, name = country["iso_alpha2"], country["name"]
+        revision_id = metadata[code]["revision_id"]
+        permalink = metadata[code]["permalink"]
         sections = section_paragraphs((root / "articles" / f"{code}.md").read_text(encoding="utf-8"))
         intro = next((p for p in sections.get("intro", []) if len(p) > 90 and not p.startswith("-")), None)
         if intro is None:
@@ -157,6 +160,8 @@ def build_rows(
                 "id": f"wiki-{code.lower()}-{idx:04d}",
                 "country_code": code,
                 "source": "en.wikipedia.org",
+                "source_revision_id": revision_id,
+                "source_permalink": permalink,
                 "text": content,
                 # Approximate token units for mixing; final tokenizer is trained later.
                 "token_count": max(1, int(len(content.split()) * 1.5)),
@@ -193,8 +198,9 @@ def build_rows(
                 "fact_id": base_id,
                 "prompt": question(train_prompt),
                 "completion": answer(plain),
-                "source_revision_id": None,
+                "source_revision_id": revision_id,
                 "source": "wikipedia-and-country-index",
+                "source_revision_id": revision_id,
             })
             outputs["sft_validation"].append({
                 "id": f"sft-{code}-{kind}-val",
@@ -212,6 +218,7 @@ def build_rows(
                     "chosen": answer(f"{plain} {suffix}"),
                     "rejected": answer(plain),
                     "source": "wikipedia-and-country-index",
+                    "source_revision_id": revision_id,
                     "style_note": "Template joke only; review humor quality before training",
                 })
             outputs["eval"].append({
@@ -221,6 +228,7 @@ def build_rows(
                 "fact_id": base_id,
                 "training_use": False,
                 "evaluation_type": "extractive_reference" if kind == "overview" else "factual",
+                "source_revision_id": revision_id,
                 "canonical_source_sha256": source_hash,
             })
     for stage in outputs:

@@ -48,13 +48,15 @@ def test_base_builder_mixes_geography_without_changing_source_rows(tmp_path: Pat
     for name, rows in (
         ("public/fineweb_train.jsonl",[{"text":"English public corpus", "token_count":100}]),
         ("public/fineweb_validation.jsonl",[{"text":"Public validation", "token_count":10}]),
-        ("geography_train.jsonl",[{"text":"Canberra is the capital of Australia.", "token_count":30}]),
-        ("geography_validation.jsonl",[{"text":"Brazil is in South America.", "token_count":10}]),
+        ("wikipedia_train.jsonl",[{"text":"Canberra is the capital of Australia.", "token_count":30}]),
+        ("wikipedia_validation.jsonl",[{"text":"Brazil is in South America.", "token_count":10}]),
     ):
         path=base/name
         path.write_text("".join(json.dumps(row)+"\n" for row in rows),encoding="utf-8")
+    (base/"wikipedia_manifest.json").write_text("{}",encoding="utf-8")
     monkeypatch.setattr(builder,"ROOT",tmp_path)
     result=build(base,geography_share=0.2,seed=42)
-    assert result["geography_tokens"]>=25
+    assert result["wikipedia_tokens"] == 30
+    assert result["wikipedia_repetitions"] == 1
     assert (base/"train.txt").read_text(encoding="utf-8").count(EOS_TOKEN)==2
     assert (base/"validation.txt").read_text(encoding="utf-8").count(EOS_TOKEN)==2
