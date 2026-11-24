@@ -1,4 +1,9 @@
-torch==2.12.0
+--index-url https://download.pytorch.org/whl/cu132
+--extra-index-url https://pypi.org/simple
+torch==2.15.0+cu132; sys_platform == "win32"
+torch==2.15.0+cu132; sys_platform == "linux"
+torch>=2.15; sys_platform == "darwin"
+numpy>=1.24
 transformers==5.12.1
 datasets==5.0.0
 tokenizers==0.22.2
