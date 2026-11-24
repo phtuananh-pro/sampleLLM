@@ -1,0 +1,11 @@
+{
+  "dataset": "Wikidata",
+  "license": "CC0-1.0",
+  "retrieved_at_utc": "2026-11-22T15:00:00Z",
+  "source_revision": "record actual dump revision or live-query snapshot description",
+  "query": "paste full SPARQL query or URL of the saved query",
+  "scope": "193 current UN member states, matched to ISO 3166-1 alpha-2",
+  "scope_verification": "record the UN-membership verification source and date",
+  "content_sha256": "8699d2889cbd38b53eede90076a47427b85f7d2ee9a8052902226445e9adbdaf",
+  "notes": "reviewed exceptions, historical-property filtering, cross-continent and capital policies"
+}
