@@ -1,11 +1,11 @@
-# Canonical geography source — prepare and commit this first
+# Canonical geography source — extraction, curation and validation
 
-**Goal:** one independently reviewable source of geographic facts for the Funny Geography Chatbot. The **source file does not exist yet**; you will create and commit it before we generate any training data.
+**Goal:** maintain one independently reviewable source of geographic facts for the Funny Geography Chatbot. The current `countries.jsonl` has 194 entries (193 UN members and Taiwan); use this guide to rebuild or audit the source. Base prose is generated separately.
 
 ## 1. Scope and source of truth
 
 - **Primary source:** Wikidata structured country/capital/continent properties, licensed CC0. See [Wikidata Query Service](https://query.wikidata.org/) and [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing).
-- **Suggested first scope:** the **193 current United Nations member states**, matched to current ISO 3166-1 alpha-2 codes. Treat this as a **curation goal**, not a claim that a single SPARQL pattern will automatically yield exactly 193 clean rows.
+- **Selected scope:** **193 current United Nations members plus Taiwan (194 records)**, with ISO 3166-1 alpha-2 codes. Treat this as a curated membership set, not an automatic output of a SPARQL query.
 - **Fields:** Wikidata country ID (Q-ID), ISO alpha-2 code, English country label, capital place ID(s)/label(s), and continent label(s).
 - **Never merge contradictory values silently.** Multiple capitals, no official capital, cross-continental countries, spelling changes, disputed entities, and incomplete Wikidata statements need a documented selection or exception policy.
 - Use a **single reviewed snapshot**. Preserve retrieval time, extraction query, SHA-256 of the committed JSONL, and source revision/dump identifier if available. A timestamped live SPARQL query is reproducible only as *our saved snapshot*, not as a time-travel query.
@@ -32,7 +32,7 @@ python scripts/fetch_geography_source.py --input-json path/to/wikidata-results.j
 ```
 
 Review the candidate records, resolve the exceptions below, and verify that
-the curated membership set contains your intended 193 UN member states.
+the curated membership set contains the intended 193 UN members plus Taiwan.
 Rename the reviewed candidate file to `countries.jsonl`, then create/update
 `provenance.json` with the canonical file's new SHA-256 and actual review
 details. **A draft should never be silently promoted to canonical.**
@@ -93,7 +93,7 @@ Create `geography/source/provenance.json`:
   "retrieved_at_utc": "2026-11-22T15:00:00Z",
   "source_revision": "record actual dump revision or live-query snapshot description",
   "query": "paste full SPARQL query or URL of the saved query",
-  "scope": "193 current UN member states, matched to ISO 3166-1 alpha-2",
+  "scope": "193 current UN members plus Taiwan, matched to ISO 3166-1 alpha-2",
   "scope_verification": "record the UN-membership verification source and date",
   "content_sha256": "paste the lowercase SHA-256 printed by validator",
   "notes": "reviewed exceptions, historical-property filtering, cross-continent and capital policies"
@@ -108,7 +108,7 @@ Then run:
 python scripts/validate_geography_source.py
 ```
 
-Inspect the result. For a full 193-state first edition, the printed count should be **193**; this is a reviewer assertion, not hardcoded into the validator because other justified scopes may be selected.
+Inspect the result. For the selected membership scope, the printed count should be **194** (193 UN member states plus Taiwan). This is a reviewer assertion rather than a hardcoded count in the structural validator.
 
 ## 4. Commit just the source
 

@@ -7,7 +7,7 @@ The objective is to observe **three different learned checkpoints** using the *s
 ```text
 Canonical geography facts (Wikidata, pinned and reviewed)
              |
-             +--> [future] generated geography prose --+
+             +--> generated geography prose --------+
              |                                         |
              |                                 FineWeb-Edu English text
              |                                         |
@@ -32,20 +32,11 @@ Canonical geography facts (Wikidata, pinned and reviewed)
 
 This is **not** a pretrained, production-grade factual assistant. Small from-scratch models can hallucinate, confuse facts, and fail even on common capitals. There is **no retrieval, RAG, external search, tools, or agent runtime**: the aim is to study *learned weights*.
 
-## Current status — Base data preparation ready (read this first)
+## Current status
 
-**The reviewed country source is now committed. Base pretraining corpus generation is implemented; SFT/DPO/evaluation generators are not yet implemented.** Prepare the Base corpus first, inspect its manifests, and do not launch the full Base → SFT → DPO pipeline yet.
+The committed canonical source has **194 country records: 193 UN members plus Taiwan**, according to the selected scope. Base corpus generation is implemented; SFT/DPO/evaluation data generation is a later milestone.
 
-### Canonical source history (already completed)
-
-1. Read **[geography/source/README.md](geography/source/README.md)**, including its scope, schema, extraction guidance and tricky-country policy.
-2. Run `python scripts/fetch_geography_source.py` to create candidate files, then review and correct them using the source README. Promote the reviewed candidates to `geography/source/countries.jsonl`, sorted by `iso_alpha2`. Use one documented Wikidata extraction, not handwritten questions or conflicting fact sources.
-3. Run `python scripts/validate_geography_source.py --skip-provenance --print-sha256` and copy the printed SHA-256.
-4. Add `geography/source/provenance.json` using the exact SHA-256 and source/query/scope details.
-5. Run `python scripts/validate_geography_source.py`. Review the count and any country/capital/continent exceptions.
-6. Commit **only the canonical source and provenance** to this branch. The Base preparation stage now generates geography prose and mixes it with FineWeb-Edu. SFT, DPO and held-out evaluation generation remain later milestones.
-
-You **do not** have to use a Python environment or download ML packages for source validation: the validator uses only the Python standard library. See the separate source README for concrete JSONL examples and an extraction query.
+**Start with [Stage Base](#stage-base--prepare-geography--fineweb-edu-implemented)**. The generator never edits `geography/source/countries.jsonl`. Before any final training, review [source provenance](geography/source/provenance.json) and ensure the recorded extraction query and scope-check details are genuine rather than template placeholders.
 
 ## Repository scope
 
@@ -142,11 +133,11 @@ python -m src.pretrain --config configs/tiny_llama.json --tokenizer tokenizer --
 Your RTX 3060 12 GB can be selected by `--device auto` if CUDA is configured. **Start with a bounded pilot**, not a 95M-token full run. For a tiny mechanics-only GPU run use separate paths and a limited step count, for example:
 
 ```powershell
-python -m src.train_tokenizer --input data/base/train.txt --output tokenizer_pilot --vocab-size 4096 --model-max-length 1024
-python -m src.pretrain --config configs/tiny_llama.json --tokenizer tokenizer_pilot --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/base_pilot --max-steps 10 --batch-size 2 --device auto
+python -m src.train_tokenizer --input data/base/train.txt --output data/base/tokenizer_pilot --vocab-size 4096 --model-max-length 1024
+python -m src.pretrain --config configs/tiny_llama.json --tokenizer data/base/tokenizer_pilot --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/base_pilot --max-steps 10 --batch-size 2 --device auto
 ```
 
-**Do not reuse `tokenizer_pilot` as the final lineage tokenizer by accident.** The main Base output should be `checkpoints/01_base` only when using your selected final dataset/tokenizer.
+**Do not reuse `data/base/tokenizer_pilot` as the final lineage tokenizer by accident.** The main Base output should be `checkpoints/01_base` only when using your selected final dataset/tokenizer.
 
 ### Why no LLM/API is used for generating prose
 
