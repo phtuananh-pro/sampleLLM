@@ -138,10 +138,15 @@ def build_rows(
         if intro is None:
             raise ValueError(f"{code}: no readable introduction in Wikipedia snapshot")
         sections_all = []
+        seen_passages = set()
         for section, paragraphs in sections.items():
             for n, paragraph in enumerate(paragraphs):
                 if len(paragraph) < 70:
                     continue
+                normalized = " ".join(paragraph.casefold().split())
+                if normalized in seen_passages:
+                    continue
+                seen_passages.add(normalized)
                 sections_all.append((section, n, paragraph))
         if len(sections_all) < 2:
             raise ValueError(f"{code}: too few article paragraphs to split train/validation")

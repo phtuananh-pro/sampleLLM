@@ -116,6 +116,9 @@ def test_one_generation_creates_all_stage_manifests(tmp_path):
 def test_base_mixer_uses_each_wikipedia_passage_once(tmp_path, monkeypatch):
     import scripts.build_base_dataset as builder
     source, root, _ = fixture_snapshot(tmp_path)
+    canonical = tmp_path / "geography/source/countries.jsonl"
+    canonical.parent.mkdir(parents=True)
+    canonical.write_bytes(source.read_bytes())
     base = tmp_path / "data/base"
     (base / "public").mkdir(parents=True)
     (base / "public/source_manifest.json").write_text("{}", encoding="utf-8")
