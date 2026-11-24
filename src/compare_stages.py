@@ -1,4 +1,4 @@
-"""Compare geography answers from Base, SFT and DPO checkpoints."""
+"""Compare fixed-weight pretrained, CPT, SFT and DPO geography outputs."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from transformers import AutoTokenizer
 from .checkpoint_manifest import validate_checkpoint, validate_lineage
 from .data import load_jsonl
 from .infer import choose_device, generate_reply, resolve_inference_mode
-from .model import load_checkpoint
+from .model import load_checkpoint, training_dtype
 
 
-STAGES = (("BASE", "01_base"), ("SFT", "02_sft"), ("DPO", "03_dpo"))
+STAGES = (("PRETRAINED", "00_pretrained"), ("CPT", "01_cpt"), ("SFT", "02_sft"), ("DPO", "03_dpo"))
 
 
 def point_coverage(text: str, points: list[str]) -> str:
@@ -54,7 +54,7 @@ def run_comparison(
         manifest = validate_checkpoint(checkpoint)
         mode = resolve_inference_mode("auto", manifest["stage"])
         tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
-        model = load_checkpoint(checkpoint, trainable=False).to(target_device)
+        model = load_checkpoint(checkpoint, trainable=False, dtype=training_dtype(device)).to(target_device)
         for result in results:
             answer, stats = generate_reply(
                 model,
@@ -89,7 +89,8 @@ def run_comparison(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Compare sampleLLM's learned stages")
-    parser.add_argument("--base", default="checkpoints/01_base")
+    parser.add_argument("--pretrained", default="checkpoints/00_pretrained")
+    parser.add_argument("--cpt", default="checkpoints/01_cpt")
     parser.add_argument("--sft", default="checkpoints/02_sft")
     parser.add_argument("--assistant", default="checkpoints/03_dpo")
     parser.add_argument("--eval-data", default="data/eval/geography_eval.jsonl")
@@ -102,7 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = build_parser().parse_args()
     run_comparison(
-        [args.base, args.sft, args.assistant],
+        [args.pretrained, args.cpt, args.sft, args.assistant],
         args.eval_data,
         max_prompts=args.max_prompts,
         max_new_tokens=args.max_new_tokens,

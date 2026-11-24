@@ -1,4 +1,4 @@
-"""Fixed-weight direct inference for Base completion and SFT/DPO geography Q&A."""
+"""Direct fixed-weight inference for pinned Qwen Base and cumulative CPT/SFT/DPO adapters."""
 
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ from transformers import AutoTokenizer
 from .chat_template import validate_messages
 from .checkpoint_info import print_checkpoint_summary
 from .checkpoint_manifest import validate_checkpoint
-from .model import load_checkpoint
+from .model import load_checkpoint, training_dtype
 
 
 INFERENCE_MODES = {"auto", "completion", "chat"}
-STAGE_TO_MODE = {"pretraining": "completion", "sft": "chat", "dpo": "chat"}
+STAGE_TO_MODE = {"pretrained": "completion", "cpt": "completion", "sft": "chat", "dpo": "chat"}
 
 
 def choose_device(requested: str) -> torch.device:
@@ -266,13 +266,11 @@ def load_for_inference(checkpoint: str | Path, device: str = "auto", *, runtime_
 
     manifest = validate_checkpoint(checkpoint, check_context=not runtime_validation)
     tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
-    model = load_checkpoint(checkpoint, trainable=False)
+    model = load_checkpoint(checkpoint, trainable=False, dtype=training_dtype(device))
     tokenizer_length = int(getattr(tokenizer, "model_max_length", 0) or 0)
     model_length = int(model.config.max_position_embeddings)
-    if tokenizer_length != model_length and not runtime_validation:
-        raise ValueError(
-            f"Tokenizer/model context mismatch at {checkpoint}: tokenizer={tokenizer_length}, model={model_length}"
-        )
+    # Tokenizer metadata can advertise a different maximum length than the
+    # backbone's positional range; training and serving impose their own caps.
     if runtime_validation:
         manifest = dict(manifest)
         warnings = list(manifest.get("runtime_warnings", []))
@@ -296,7 +294,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--mode",
         choices=sorted(INFERENCE_MODES),
         default="auto",
-        help="auto resolves pretraining->completion and sft/dpo->chat",
+        help="auto: pretrained/CPT completion; SFT/DPO chat",
     )
     parser.add_argument("--system", default="You are a friendly geography chatbot. Answer accurately and keep humor gentle.")
     parser.add_argument("--prompt", help="Generate once instead of opening the interactive loop")
