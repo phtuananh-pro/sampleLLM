@@ -15,6 +15,7 @@ from scripts.validate_geography_source import (
 )
 from src.constants import EOS_TOKEN
 from src.data import validate_dpo_record, validate_sft_record
+from scripts.wikipedia_knowledge import load_snapshot, KNOWLEDGE, sha256 as wiki_sha256
 
 def need(path):
     if not path.is_file():
@@ -62,12 +63,15 @@ def validate_base(base=None):
             raise ValueError(f"base {label}: EOS count mismatch")
     if base == ROOT / "data/base":
         _, source_hash = check_source()
+        load_snapshot()
+        require(m.get("wikipedia_generator_manifest_sha256") == digest(base / "wikipedia_manifest.json"), "Base knowledge manifest fingerprint mismatch")
+        require(m.get("wikipedia_repetitions") == 1, "Base Wikipedia passages must not be repeated")
         if m.get("canonical_source_sha256") != source_hash:
             raise ValueError("Base manifest canonical source fingerprint mismatch")
-        if m.get("geography_train_sha256") != digest(base / "geography_train.jsonl"):
-            raise ValueError("Base geography train fingerprint mismatch")
-        if m.get("geography_validation_sha256") != digest(base / "geography_validation.jsonl"):
-            raise ValueError("Base geography validation fingerprint mismatch")
+        if m.get("wikipedia_train_sha256") != digest(base / "wikipedia_train.jsonl"):
+            raise ValueError("Base Wikipedia train fingerprint mismatch")
+        if m.get("wikipedia_validation_sha256") != digest(base / "wikipedia_validation.jsonl"):
+            raise ValueError("Base Wikipedia validation fingerprint mismatch")
     print("OK base: EOS boundaries and geography provenance")
 
 
@@ -77,6 +81,7 @@ def normalized_prompt(row):
 
 def validate_stage(stage):
     _, source_hash = check_source()
+    load_snapshot()
     base = ROOT / "data" / stage
     m = manifest(stage)
     rows_train = load(base / "train.jsonl")
@@ -94,6 +99,8 @@ def validate_stage(stage):
         raise ValueError(f"{stage}: manifest row counts mismatch")
     if m.get("canonical_source_sha256") != source_hash:
         raise ValueError(f"{stage}: canonical source fingerprint missing or stale")
+    if m.get("knowledge_manifest_sha256") != wiki_sha256(KNOWLEDGE / "manifest.json"):
+        raise ValueError(f"{stage}: Wikipedia snapshot fingerprint missing or stale")
     if stage == "dpo":
         # A style comparison must hold facts constant across chosen and rejected.
         for row in all_rows:
@@ -104,6 +111,7 @@ def validate_stage(stage):
 
 def validate_eval():
     _, source_hash = check_source()
+    load_snapshot()
     path = ROOT / "data/eval/geography_eval.jsonl"
     records = load(path)
     ids = [row.get("id") for row in records]
@@ -111,6 +119,9 @@ def validate_eval():
         raise ValueError("eval: each row must have training_use=false")
     if len(set(ids)) != len(ids):
         raise ValueError("eval: duplicate IDs")
+    eval_meta = manifest("eval")
+    if eval_meta.get("knowledge_manifest_sha256") != wiki_sha256(KNOWLEDGE / "manifest.json"):
+        raise ValueError("eval: Wikipedia snapshot fingerprint mismatch")
     if any(not isinstance(row.get("prompt"),list) for row in records):
         raise ValueError("eval: each prompt must be conversational message list")
     for row in records:

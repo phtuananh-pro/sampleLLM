@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare Base data: canonical facts -> prose; FineWeb-Edu -> mixed corpus."""
+"""Stage Base preparation from a committed Wikipedia snapshot plus FineWeb-Edu."""
 from __future__ import annotations
 
 import argparse
@@ -9,33 +9,30 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.wikipedia_knowledge import load_snapshot
 
 
-def run(script: str, *arguments: str) -> None:
-    command = [sys.executable, str(ROOT / "scripts" / script), *arguments]
+def run(script: str, *args: str) -> None:
+    command = [sys.executable, str(ROOT / "scripts" / script), *args]
     print("+", " ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, check=True)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare and validate Base pretraining data")
-    parser.add_argument("--profile", choices=["test", "full"], default="full")
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--geography-share", type=float, default=0.10,
-                        help="target geography token fraction in the mixed train corpus (default: 0.10)")
-    parser.add_argument("--force", action="store_true")
-    args = parser.parse_args()
-
-    from scripts.validate_geography_source import (
-        DEFAULT_SOURCE, DEFAULT_PROVENANCE, validate_source, validate_provenance,
-    )
-    _, digest = validate_source(DEFAULT_SOURCE)
-    validate_provenance(DEFAULT_PROVENANCE, digest)
-    shared = ["--profile", args.profile, "--seed", str(args.seed)]
-    force = ["--force"] if args.force else []
-    run("prepare_base_public.py", *shared, *force)
-    run("build_geography_prose.py", *shared, *force)
-    run("build_base_dataset.py", *shared, "--geography-share", str(args.geography_share), *force)
+    ap = argparse.ArgumentParser(description="Prepare Wikipedia + FineWeb-Edu Base corpus")
+    ap.add_argument("--profile", choices=["test", "full"], default="full")
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--geography-share", type=float, default=0.10,
+                    help="advisory target; Wikipedia paragraphs are never duplicated")
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    # Fail BEFORE downloading FineWeb if the committed article KB is missing.
+    rows, _ = load_snapshot()
+    print(f"Validated committed Wikipedia snapshot: {len(rows)} country articles")
+    common = ["--profile", args.profile, "--seed", str(args.seed)]
+    run("build_wikipedia_datasets.py", "--stage", "base", *common)
+    run("prepare_base_public.py", *common, *(["--force"] if args.force else []))
+    run("build_base_dataset.py", *common, "--geography-share", str(args.geography_share))
     run("validate_datasets.py", "base")
 
 
