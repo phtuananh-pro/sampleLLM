@@ -32,18 +32,18 @@ Canonical geography facts (Wikidata, pinned and reviewed)
 
 This is **not** a pretrained, production-grade factual assistant. Small from-scratch models can hallucinate, confuse facts, and fail even on common capitals. There is **no retrieval, RAG, external search, tools, or agent runtime**: the aim is to study *learned weights*.
 
-## Current status — canonical source preparation (read this first)
+## Current status — Base data preparation ready (read this first)
 
-**This branch is the source-preparation milestone. No canonical dataset, generated pretraining corpus, SFT/DPO pairs, or trained checkpoints are included. Do not start training yet.** The next milestone will add dataset-generation scripts after the canonical facts are reviewed and committed. The existing training code is retained.
+**The reviewed country source is now committed. Base pretraining corpus generation is implemented; SFT/DPO/evaluation generators are not yet implemented.** Prepare the Base corpus first, inspect its manifests, and do not launch the full Base → SFT → DPO pipeline yet.
 
-Your next task is **one canonical source**:
+### Canonical source history (already completed)
 
 1. Read **[geography/source/README.md](geography/source/README.md)**, including its scope, schema, extraction guidance and tricky-country policy.
 2. Run `python scripts/fetch_geography_source.py` to create candidate files, then review and correct them using the source README. Promote the reviewed candidates to `geography/source/countries.jsonl`, sorted by `iso_alpha2`. Use one documented Wikidata extraction, not handwritten questions or conflicting fact sources.
 3. Run `python scripts/validate_geography_source.py --skip-provenance --print-sha256` and copy the printed SHA-256.
 4. Add `geography/source/provenance.json` using the exact SHA-256 and source/query/scope details.
 5. Run `python scripts/validate_geography_source.py`. Review the count and any country/capital/continent exceptions.
-6. Commit **only the canonical source and provenance** to this branch. The next task will generate and audit training/evaluation datasets *from that committed source*.
+6. Commit **only the canonical source and provenance** to this branch. The Base preparation stage now generates geography prose and mixes it with FineWeb-Edu. SFT, DPO and held-out evaluation generation remain later milestones.
 
 You **do not** have to use a Python environment or download ML packages for source validation: the validator uses only the Python standard library. See the separate source README for concrete JSONL examples and an extraction query.
 
@@ -59,20 +59,106 @@ You **do not** have to use a Python environment or download ML packages for sour
 | `src/infer.py` | Fixed-weight Base completion or SFT/DPO chatbot |
 | `src/compare_stages.py`, `src/eval_*_probe.py` | Compare outputs and training diagnostics; not autonomous correctness judges |
 | `scripts/validate_geography_source.py` | Validate the canonical fact file and its fingerprint |
-| `scripts/prepare_base_public.py` | Download and pin a bounded FineWeb-Edu subset when training data generation is ready |
+| `scripts/prepare_base_public.py` | Download and pin a bounded FineWeb-Edu subset |\n| `scripts/build_geography_prose.py` | Render deterministic prose from the canonical country facts |\n| `scripts/build_base_dataset.py` | Mix FineWeb-Edu and geography prose with EOS document boundaries |
 | `scripts/validate_datasets.py` | Validate the future pretraining, SFT, DPO and held-out splits |
 | `scripts/run_pipeline.py` | Reuse the working checkpoint-lineage training orchestrator |
 | `scripts/run_smoke_pipeline.ps1` / `.sh` | CPU mechanics check **once the generated datasets exist** |
 
 The project intentionally does not reuse the code or checkpoints in `sampleGPT` or `sampleJokesGPT`: those illustrate Part IV, while this repository makes the **Part V pretraining/post-training lifecycle** explicit.
 
-## Future dataset contracts (not generated in this milestone)
+## Stage Base — prepare Geography + FineWeb-Edu (implemented)
 
-The **canonical source is not itself training data**. Later we will write deterministic, versioned generators to produce:
+**Goal:** create a deterministic mixed **next-token pretraining corpus**, not Q&A or DPO labels.
+
+The script `scripts/prepare_base_data.py` orchestrates four steps:
+
+1. Read and verify `geography/source/countries.jsonl` against `provenance.json`.
+2. Fetch a bounded, revision-pinned FineWeb-Edu English subset (or reuse the cached one). The existing script also creates a temporary **accounting-only tokenizer**.
+3. Generate multiple prose phrasings of country/capital/continent facts using `scripts/build_geography_prose.py`, with distinct train/validation templates.
+4. Mix FineWeb + geography prose, add one `<|eos|>` per source document, write manifests, and validate the result.
+
+### A. Prepare a tiny data pilot first
+
+In the repository root, with Python dependencies installed:
+
+```powershell
+python scripts/validate_geography_source.py
+python scripts/prepare_base_data.py --profile test
+python scripts/validate_datasets.py base
+```
+
+**Expected outputs (generated locally, ignored by Git):**
+
+```text
+data/base/
+  public/fineweb_train.jsonl
+  public/fineweb_validation.jsonl
+  public/source_manifest.json
+  accounting_tokenizer/
+  geography_train.jsonl
+  geography_validation.jsonl
+  geography_manifest.json
+  train.txt
+  validation.txt
+  dataset_manifest.json
+```
+
+`test` downloads approximately **8,000 FineWeb training accounting tokens** and **1,000 validation tokens**. It generates two training prose patterns and one validation pattern per country, but the mixed pilot only samples a fraction of those geography records to reach the target mix. This is an **input/pipeline check**, not a useful pretrained model.
+
+Inspect `data/base/geography_train.jsonl` and `data/base/dataset_manifest.json` before training. Training and validation prose use **the same countries/facts**, but different wording: validation loss cannot measure unseen-country factual generalization.
+
+### B. Prepare the full Base corpus
+
+```powershell
+python scripts/prepare_base_data.py --profile full
+python scripts/validate_datasets.py base
+```
+
+The pinned FineWeb collector targets **95 million training accounting tokens** and **1 million validation tokens**; the mixer targets **10% geography tokens** (configurable via `--geography-share`). Because the factual source contains only 194 countries, hitting 10% may require **many repetitions of the geography prose**. Inspect `geography_share_realized`, token totals and duplication before GPU training: repeated synthetic sentences are not new knowledge and can cause overfitting.
+
+To change the mix:
+
+```powershell
+python scripts/prepare_base_data.py --profile full --geography-share 0.05
+```
+
+To regenerate local datasets intentionally after changing the canonical source or generator:
+
+```powershell
+python scripts/prepare_base_data.py --profile full --force
+```
+
+This only regenerates datasets; it does **not** overwrite existing learned checkpoints. Do not switch a previous `test` model run onto a new full corpus without starting a fresh Base checkpoint.
+
+### C. Pretraining (only after reviewing the corpus)
+
+When you decide to train Base, create **one tokenizer** and use it for all subsequent learned stages:
+
+```powershell
+python -m src.train_tokenizer --input data/base/train.txt --output tokenizer --vocab-size 4096 --model-max-length 1024
+python -m src.pretrain --config configs/tiny_llama.json --tokenizer tokenizer --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/01_base --device auto
+```
+
+Your RTX 3060 12 GB can be selected by `--device auto` if CUDA is configured. **Start with a bounded pilot**, not a 95M-token full run. For a tiny mechanics-only GPU run use separate paths and a limited step count, for example:
+
+```powershell
+python -m src.train_tokenizer --input data/base/train.txt --output tokenizer_pilot --vocab-size 4096 --model-max-length 1024
+python -m src.pretrain --config configs/tiny_llama.json --tokenizer tokenizer_pilot --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/base_pilot --max-steps 10 --batch-size 2 --device auto
+```
+
+**Do not reuse `tokenizer_pilot` as the final lineage tokenizer by accident.** The main Base output should be `checkpoints/01_base` only when using your selected final dataset/tokenizer.
+
+### Why no LLM/API is used for generating prose
+
+These texts are controlled variations of recorded facts. LLM-generated biographies or jokes in Base could introduce hallucinated geography knowledge and complicate reproducibility. SFT will teach Q&A, and DPO will change the chosen vs rejected answer preferences, after these datasets are separately generated and checked.
+
+## Dataset contracts
+
+The **canonical source is not itself training data**. Base generation is ready; SFT/DPO and evaluation dataset generators remain future work:
 
 | Stage | Future generated inputs (ignored by Git) | Purpose |
 |---|---|---|
-| Base | `data/base/geography_train.jsonl`, `geography_validation.jsonl`, public FineWeb subset, `train.txt`, `validation.txt` | Diverse geography prose + general English for next-token prediction |
+| Base **(implemented)** | `data/base/geography_train.jsonl`, `geography_validation.jsonl`, public FineWeb subset, `train.txt`, `validation.txt` | Diverse geography prose + general English for next-token prediction |
 | SFT | `data/sft/train.jsonl`, `validation.jsonl` | Conversational prompt/completion pairs; mostly straightforward, some playful |
 | DPO | `data/dpo/train.jsonl`, `validation.jsonl` | Same fact in both answers; chosen is accurate + witty, rejected accurate + plain |
 | Evaluation | `data/eval/geography_eval.jsonl` | Held-out questions, explicit `training_use: false`, expected facts, human humor review |
@@ -109,7 +195,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### Training and inference commands (only **after** future datasets exist)
+### Training and inference commands (only **after** all stage datasets exist)
 
 ```powershell
 # Validate generated datasets before training
