@@ -41,9 +41,9 @@
 {"capitals": [{"name": "Praia", "wikidata_id": "Q3751"}], "continents": ["Africa"], "iso_alpha2": "CV", "name": "Cape Verde", "wikidata_id": "Q1011"}
 {"capitals": [{"name": "Nicosia", "wikidata_id": "Q3856"}], "continents": ["Europe"], "iso_alpha2": "CY", "name": "Cyprus", "wikidata_id": "Q229"}
 {"capitals": [{"name": "Prague", "wikidata_id": "Q1085"}], "continents": ["Europe"], "iso_alpha2": "CZ", "name": "Czech Republic", "wikidata_id": "Q213"}
-{"capitals": [{"name": "East Berlin", "wikidata_id": "Q56037"}], "continents": ["Europe"], "iso_alpha2": "DD", "name": "East Germany", "wikidata_id": "Q16957"}
 {"capitals": [{"name": "Berlin", "wikidata_id": "Q64"}], "continents": ["Europe"], "iso_alpha2": "DE", "name": "Germany", "wikidata_id": "Q183"}
 {"capitals": [{"name": "Djibouti", "wikidata_id": "Q3604"}], "continents": ["Africa"], "iso_alpha2": "DJ", "name": "Djibouti", "wikidata_id": "Q977"}
+{"capitals":[{"name":"Copenhagen","wikidata_id":"Q1748"}],"continents":["Europe"],"iso_alpha2":"DK","name":"Denmark","wikidata_id":"Q35"}
 {"capitals": [{"name": "Roseau", "wikidata_id": "Q36281"}], "continents": ["North America"], "iso_alpha2": "DM", "name": "Dominica", "wikidata_id": "Q784"}
 {"capitals": [{"name": "Santo Domingo", "wikidata_id": "Q34820"}], "continents": ["North America"], "iso_alpha2": "DO", "name": "Dominican Republic", "wikidata_id": "Q786"}
 {"capitals": [{"name": "Algiers", "wikidata_id": "Q3561"}], "continents": ["Africa"], "iso_alpha2": "DZ", "name": "Algeria", "wikidata_id": "Q262"}
@@ -162,7 +162,6 @@
 {"capitals": [{"name": "Paramaribo", "wikidata_id": "Q3001"}], "continents": ["South America"], "iso_alpha2": "SR", "name": "Suriname", "wikidata_id": "Q730"}
 {"capitals": [{"name": "Juba", "wikidata_id": "Q1947"}], "continents": ["Africa"], "iso_alpha2": "SS", "name": "South Sudan", "wikidata_id": "Q958"}
 {"capitals": [{"name": "São Tomé", "wikidata_id": "Q3932"}], "continents": ["Africa"], "iso_alpha2": "ST", "name": "São Tomé and Príncipe", "wikidata_id": "Q1039"}
-{"capitals": [{"name": "Moscow", "wikidata_id": "Q649"}], "continents": ["Asia", "Europe"], "iso_alpha2": "SU", "name": "Soviet Union", "wikidata_id": "Q15180"}
 {"capitals": [{"name": "San Salvador", "wikidata_id": "Q3110"}], "continents": ["North America"], "iso_alpha2": "SV", "name": "El Salvador", "wikidata_id": "Q792"}
 {"capitals": [{"name": "Damascus", "wikidata_id": "Q3766"}], "continents": ["Asia"], "iso_alpha2": "SY", "name": "Syria", "wikidata_id": "Q858"}
 {"capitals": [{"name": "Lobamba", "wikidata_id": "Q101418"}, {"name": "Mbabane", "wikidata_id": "Q3904"}], "continents": ["Africa"], "iso_alpha2": "SZ", "name": "Eswatini", "wikidata_id": "Q1050"}
@@ -190,7 +189,6 @@
 {"capitals": [{"name": "Port Vila", "wikidata_id": "Q37806"}], "continents": ["Insular Oceania"], "iso_alpha2": "VU", "name": "Vanuatu", "wikidata_id": "Q686"}
 {"capitals": [{"name": "Apia", "wikidata_id": "Q36260"}], "continents": ["Oceania"], "iso_alpha2": "WS", "name": "Samoa", "wikidata_id": "Q683"}
 {"capitals": [{"name": "Aden", "wikidata_id": "Q131694"}, {"name": "Sanaa", "wikidata_id": "Q2471"}], "continents": ["Asia"], "iso_alpha2": "YE", "name": "Yemen", "wikidata_id": "Q805"}
-{"capitals": [{"name": "Belgrade", "wikidata_id": "Q3711"}], "continents": ["Europe"], "iso_alpha2": "YU", "name": "Yugoslavia", "wikidata_id": "Q36704"}
 {"capitals": [{"name": "Bloemfontein", "wikidata_id": "Q37701"}, {"name": "Pretoria", "wikidata_id": "Q3926"}, {"name": "Cape Town", "wikidata_id": "Q5465"}], "continents": ["Africa"], "iso_alpha2": "ZA", "name": "South Africa", "wikidata_id": "Q258"}
 {"capitals": [{"name": "Lusaka", "wikidata_id": "Q3881"}], "continents": ["Africa"], "iso_alpha2": "ZM", "name": "Zambia", "wikidata_id": "Q953"}
 {"capitals": [{"name": "Harare", "wikidata_id": "Q3921"}], "continents": ["Africa"], "iso_alpha2": "ZW", "name": "Zimbabwe", "wikidata_id": "Q954"}
