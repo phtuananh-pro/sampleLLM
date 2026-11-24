@@ -1,0 +1,237 @@
+"""Train successive Qwen3 LoRA stages: CPT -> SFT -> DPO.
+
+Educational boundaries:
+- CPT: next-token prediction over committed Wikipedia article paragraphs.
+- SFT: assistant-completion loss for grounded geography Q&A.
+- DPO: chosen-vs-rejected preference relative to FROZEN SFT adapter.
+
+Each stage starts from the immediately preceding *cumulative* LoRA weights.
+The original 00_pretrained backbone remains frozen and unchanged.
+"""
+from __future__ import annotations
+
+import argparse
+import time
+from pathlib import Path
+
+import torch
+from transformers import AutoTokenizer, DataCollatorForLanguageModeling, Trainer, TrainingArguments
+from trl import SFTConfig, SFTTrainer, DPOConfig, DPOTrainer
+
+from .checkpoint_info import print_checkpoint_summary
+from .checkpoint_manifest import (
+    assert_same_tokenizer, validate_input_checkpoint, write_manifest,
+)
+from .data import pack_causal_file, load_sft_dataset, load_dpo_dataset, require_file
+from .model import create_lora_model, load_checkpoint, base_checkpoint_for, training_dtype
+from .training_utils import (
+    TrainingProgressCallback, clock_timestamp, format_duration, prepare_output,
+    cleanup_trainer_dir, resolve_use_cpu, seed_everything, useful_metrics,
+)
+
+STAGES = {
+    "cpt": ("pretrained", "checkpoints/00_pretrained", "checkpoints/01_cpt", "data/cpt"),
+    "sft": ("cpt", "checkpoints/01_cpt", "checkpoints/02_sft", "data/sft"),
+    "dpo": ("sft", "checkpoints/02_sft", "checkpoints/03_dpo", "data/dpo"),
+}
+LEARNING_RATES = {"cpt": 1e-4, "sft": 2e-4, "dpo": 5e-6}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser=argparse.ArgumentParser(description="Qwen3-0.6B-Base + LoRA training: CPT, SFT or DPO")
+    parser.add_argument("--stage",choices=tuple(STAGES),required=True)
+    parser.add_argument("--checkpoint",help="input checkpoint; defaults to previous stage")
+    parser.add_argument("--output",help="new stage adapter checkpoint; refuses overwrite")
+    parser.add_argument("--train-data",help="dataset path override")
+    parser.add_argument("--validation-data",help="validation dataset path override")
+    parser.add_argument("--device",choices=["auto","cuda","cpu"],default="auto")
+    parser.add_argument("--context-length",type=int,default=512,help="token sequence cap; start at 512 on 12GB GPU")
+    parser.add_argument("--batch-size",type=int,default=1)
+    parser.add_argument("--eval-batch-size",type=int,default=1)
+    parser.add_argument("--gradient-accumulation-steps",type=int,default=8)
+    parser.add_argument("--epochs",type=float,default=1.0)
+    parser.add_argument("--max-steps",type=int,default=-1,help="optimizer updates; -1 trains for epochs")
+    parser.add_argument("--max-train-examples",type=int)
+    parser.add_argument("--max-eval-examples",type=int)
+    parser.add_argument("--learning-rate",type=float,help="stage defaults: CPT 1e-4, SFT 2e-4, DPO 5e-6")
+    parser.add_argument("--weight-decay",type=float,default=0.01)
+    parser.add_argument("--lora-rank",type=int,default=16,help="CPT only; later stages reuse rank")
+    parser.add_argument("--lora-alpha",type=int,default=32,help="CPT only; later stages reuse alpha")
+    parser.add_argument("--lora-dropout",type=float,default=0.05,help="CPT only")
+    parser.add_argument("--beta",type=float,default=0.1,help="DPO reference-relative scale")
+    parser.add_argument("--seed",type=int,default=42)
+    parser.add_argument("--log-steps",type=int,default=25)
+    parser.add_argument("--disable-tqdm",action="store_true")
+    return parser
+
+
+def configure(args: argparse.Namespace) -> tuple[Path,Path,Path,Path,float]:
+    stage=args.stage
+    prev, default_checkpoint, default_output, data_folder=STAGES[stage]
+    checkpoint=Path(args.checkpoint or default_checkpoint)
+    output=Path(args.output or default_output)
+    extension = "txt" if stage == "cpt" else "jsonl"
+    train_path = require_file(args.train_data or f"{data_folder}/train.{extension}", f"{stage} training data")
+    val_path = require_file(args.validation_data or f"{data_folder}/validation.{extension}", f"{stage} validation data")
+    # Defaults above are explicit by stage; do not let truthiness precedence blur the paths.
+    validate_input_checkpoint(checkpoint,prev)
+    if args.context_length < 64 or args.log_steps < 1 or args.batch_size < 1 or args.gradient_accumulation_steps < 1:
+        raise ValueError("context >=64; logging, batch size and accumulation must be positive")
+    if args.max_steps == 0 or args.max_steps < -1:
+        raise ValueError("--max-steps must be -1 or >=1")
+    if args.epochs <= 0:
+        raise ValueError("--epochs must be positive")
+    prepare_output(output)
+    return checkpoint, output, train_path, val_path, args.learning_rate or LEARNING_RATES[stage]
+
+
+def trainer_arguments(args, folder, lr):
+    cuda = not resolve_use_cpu(args.device)
+    bf16 = cuda and torch.cuda.is_bf16_supported()
+    common = {
+        "output_dir":str(folder),
+        "per_device_train_batch_size":args.batch_size,
+        "per_device_eval_batch_size":args.eval_batch_size,
+        "gradient_accumulation_steps":args.gradient_accumulation_steps,
+        "learning_rate":lr,
+        "num_train_epochs":args.epochs,
+        "max_steps":args.max_steps,
+        "weight_decay":args.weight_decay,
+        "logging_steps":args.log_steps,
+        "logging_first_step":True,
+        "eval_strategy":"no",
+        "save_strategy":"no",
+        "report_to":"none",
+        "seed":args.seed,
+        "data_seed":args.seed,
+        "use_cpu":not cuda,
+        "bf16":bf16,
+        "fp16":cuda and not bf16,
+        "dataloader_pin_memory":False,
+        "optim":"adamw_torch",
+        "disable_tqdm":args.disable_tqdm,
+        "gradient_checkpointing":True,
+        "gradient_checkpointing_kwargs":{"use_reentrant":False},
+    }
+    return common
+
+
+def train(args: argparse.Namespace) -> Path:
+    clock=time.perf_counter()
+    checkpoint, output, train_path, val_path, rate=configure(args)
+    seed_everything(args.seed)
+    base=base_checkpoint_for(checkpoint)
+    tokenizer=AutoTokenizer.from_pretrained(checkpoint,local_files_only=True)
+    if tokenizer.pad_token_id is None:
+        raise ValueError("Qwen tokenizer must expose an explicit padding token")
+    if args.stage in ("sft","dpo") and not tokenizer.chat_template:
+        raise ValueError("Pretrained Qwen tokenizer has no chat template; cannot train conversational stages")
+    from .checkpoint_manifest import read_manifest
+    target = min(args.context_length, int(read_manifest(base)["context_length"]))
+    print(f"[{clock_timestamp()}] {args.stage.upper()} loading {checkpoint} and {train_path}",flush=True)
+    if args.stage=="cpt":
+        model=create_lora_model(checkpoint,device=args.device,rank=args.lora_rank,
+                                alpha=args.lora_alpha,dropout=args.lora_dropout)
+    else:
+        model=load_checkpoint(checkpoint,trainable=True,dtype=training_dtype(args.device))
+    model.config.use_cache=False
+    if hasattr(model,"enable_input_require_grads"):
+        model.enable_input_require_grads()
+    folder=output.parent/f".trainer-{output.name}"
+    common=trainer_arguments(args,folder,rate)
+    print_checkpoint_summary(checkpoint,model,heading=f"INPUT {args.stage.upper()} / PREVIOUS STATE",
+                             extra={"context_tokens":target,"learning_rate":rate,
+                                    "batch_size":args.batch_size,"accumulation":args.gradient_accumulation_steps})
+    if args.stage=="cpt":
+        cache=folder/"packed-data"
+        train_set=pack_causal_file(tokenizer,train_path,target,max_blocks=args.max_train_examples,cache_dir=cache)
+        val_set=pack_causal_file(tokenizer,val_path,target,max_blocks=args.max_eval_examples,cache_dir=cache)
+        config=TrainingArguments(**common)
+        trainer=Trainer(
+            model=model,args=config,train_dataset=train_set,eval_dataset=val_set,
+            data_collator=DataCollatorForLanguageModeling(tokenizer=tokenizer,mlm=False),
+            processing_class=tokenizer,callbacks=[TrainingProgressCallback("CPT")],
+        )
+    elif args.stage=="sft":
+        train_set=load_sft_dataset(train_path,args.max_train_examples)
+        val_set=load_sft_dataset(val_path,args.max_eval_examples)
+        config=SFTConfig(**common,max_length=target,packing=False,completion_only_loss=True,
+                         eos_token=tokenizer.eos_token)
+        trainer=SFTTrainer(
+            model=model,args=config,train_dataset=train_set,eval_dataset=val_set,
+            processing_class=tokenizer,callbacks=[TrainingProgressCallback("SFT")],
+        )
+    else:
+        train_set=load_dpo_dataset(train_path,args.max_train_examples)
+        val_set=load_dpo_dataset(val_path,args.max_eval_examples)
+        # Reference = unmodified SFT adapter, not the raw pretrained model.
+        # Two tiny named adapters share one frozen Qwen backbone on 12GB GPUs.
+        model.load_adapter(str(checkpoint),adapter_name="reference",is_trainable=False)
+        model.set_adapter("default")
+        if any(".reference." in name and parameter.requires_grad for name,parameter in model.named_parameters()):
+            raise RuntimeError("The DPO SFT reference adapter must be frozen")
+        config=DPOConfig(**common,max_length=target,beta=args.beta,
+                         model_adapter_name="default",ref_adapter_name="reference")
+        trainer=DPOTrainer(
+            model=model,ref_model=None,args=config,
+            train_dataset=train_set,eval_dataset=val_set,
+            processing_class=tokenizer,callbacks=[TrainingProgressCallback("DPO")],
+        )
+    print(f"[{clock_timestamp()}] {args.stage.upper()} data: train={len(train_set)} val={len(val_set)} "
+          f"context={target} tokens; trainable LoRA parameters only",flush=True)
+    metrics={}
+    metrics.update(useful_metrics(trainer.evaluate(),prefix="initial"))
+    result=trainer.train()
+    metrics.update(useful_metrics(result.metrics,prefix="train"))
+    metrics.update(useful_metrics(trainer.evaluate(),prefix="final"))
+    output.mkdir(parents=True,exist_ok=False)
+    if args.stage=="dpo":
+        trainer.model.save_pretrained(output,selected_adapters=["default"])
+    else:
+        trainer.model.save_pretrained(output)
+    tokenizer.save_pretrained(output)
+    assert_same_tokenizer(checkpoint,output)
+    extra={
+        "objective":{"cpt":"Wikipedia next-token loss","sft":"assistant completion loss",
+                     "dpo":"reference-adjusted chosen/rejected preference"}[args.stage],
+        "method":"LoRA, backbone frozen",
+        "context_length":target,
+        "batch_size":args.batch_size,
+        "gradient_accumulation_steps":args.gradient_accumulation_steps,
+        "learning_rate":rate,
+        "epochs":args.epochs,
+        "max_steps":args.max_steps,
+        "weight_decay":args.weight_decay,
+        "lora_rank":model.peft_config["default"].r,
+        "lora_alpha":model.peft_config["default"].lora_alpha,
+        "lora_dropout":args.lora_dropout if args.stage=="cpt" else None,
+    }
+    if args.stage=="dpo":
+        extra.update({"beta":args.beta,"reference_stage":"sft",
+                      "reference_frozen":True,
+                      "reference_adapter_name":"reference"})
+        metrics["reference_trainable_parameters"]=0
+    manifest=write_manifest(
+        output,stage=args.stage,parent=checkpoint,base_checkpoint=base,
+        dataset=train_path,seed=args.seed,training_examples=len(train_set),
+        training_steps=trainer.state.global_step,metrics=metrics,
+        model=trainer.model,tokenizer=tokenizer,training_arguments=extra,
+    )
+    cleanup_trainer_dir(folder)
+    print_checkpoint_summary(output,trainer.model,heading=f"OUTPUT {args.stage.upper()}",
+                             manifest=manifest,
+                             extra={"training_steps":trainer.state.global_step,
+                                    "training_loss":metrics.get("train_train_loss"),
+                                    "initial_eval_loss":metrics.get("initial_eval_loss"),
+                                    "final_eval_loss":metrics.get("final_eval_loss")})
+    print(f"[{clock_timestamp()}] {args.stage.upper()} total elapsed: "
+          f"{format_duration(time.perf_counter()-clock)} | saved {output}",flush=True)
+    return output
+
+
+def main()->None:
+    train(build_parser().parse_args())
+
+
+if __name__=="__main__":
+    main()
