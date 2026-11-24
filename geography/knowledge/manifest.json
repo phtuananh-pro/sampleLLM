@@ -1,0 +1,1949 @@
+{
+  "source": "English Wikipedia",
+  "license": "CC-BY-SA-4.0",
+  "transform": "wikipedia-markdown-v1",
+  "country_source_sha256": "b8b87f7b4dd27e2a83c6c12f3780a3121836a881245219ff0d2dd82d43738c08",
+  "articles": {
+    "AD": {
+      "wikidata_id": "Q228",
+      "title": "Andorra",
+      "revision_id": 1386655113,
+      "revision_timestamp": "2026-11-19T19:32:31Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386655113",
+      "sha256": "66d528777911438b1556bd6da2324e934a6f54e872e700031760dcf977b8b03d",
+      "characters": 55550,
+      "retrieved_at_utc": "2026-11-24T16:52:38Z"
+    },
+    "AE": {
+      "wikidata_id": "Q878",
+      "title": "United Arab Emirates",
+      "revision_id": 1387420718,
+      "revision_timestamp": "2026-11-23T21:50:41Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387420718",
+      "sha256": "861a40fd8bb9769ad1c3baee2103c01bf83a6efb209addaf806431efb9a65870",
+      "characters": 93973,
+      "retrieved_at_utc": "2026-11-24T16:52:42Z"
+    },
+    "AF": {
+      "wikidata_id": "Q889",
+      "title": "Afghanistan",
+      "revision_id": 1387446843,
+      "revision_timestamp": "2026-11-24T00:04:26Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387446843",
+      "sha256": "64790111d3760f39e331d8a52fda5be0207ca4e8b6367f55a68f6bae1985ccfe",
+      "characters": 94053,
+      "retrieved_at_utc": "2026-11-24T16:53:29Z"
+    },
+    "AG": {
+      "wikidata_id": "Q781",
+      "title": "Antigua and Barbuda",
+      "revision_id": 1387056556,
+      "revision_timestamp": "2026-11-22T05:56:59Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387056556",
+      "sha256": "270ceeac1afbd20ab4664405619666295dcff50b721d5a72b38dfbdbbb6c776e",
+      "characters": 38690,
+      "retrieved_at_utc": "2026-11-24T16:53:33Z"
+    },
+    "AL": {
+      "wikidata_id": "Q222",
+      "title": "Albania",
+      "revision_id": 1386093255,
+      "revision_timestamp": "2026-11-16T22:03:50Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386093255",
+      "sha256": "33550a510bf275432ebc6c1b05d3488f8e6e6ee4d0d468c10aaaf68e48c11c61",
+      "characters": 94162,
+      "retrieved_at_utc": "2026-11-24T16:53:38Z"
+    },
+    "AM": {
+      "wikidata_id": "Q399",
+      "title": "Armenia",
+      "revision_id": 1387124621,
+      "revision_timestamp": "2026-11-22T17:49:09Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387124621",
+      "sha256": "0c1276b07ae6e3b547d1896f43ee76226214296aba27bb762ee1b71add7d0537",
+      "characters": 85148,
+      "retrieved_at_utc": "2026-11-24T16:53:42Z"
+    },
+    "AO": {
+      "wikidata_id": "Q916",
+      "title": "Angola",
+      "revision_id": 1386014817,
+      "revision_timestamp": "2026-11-16T11:25:42Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386014817",
+      "sha256": "6706360e2140f9ac3de82e1791042f7b0051fd93ed1d058eea8f45c58fb24079",
+      "characters": 70424,
+      "retrieved_at_utc": "2026-11-24T16:53:47Z"
+    },
+    "AR": {
+      "wikidata_id": "Q414",
+      "title": "Argentina",
+      "revision_id": 1387563118,
+      "revision_timestamp": "2026-11-24T15:26:22Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387563118",
+      "sha256": "938f63ab5ca2a363bc34baa2c5c042c5266774389648d0700c5f8fe1c239a870",
+      "characters": 96544,
+      "retrieved_at_utc": "2026-11-24T16:53:52Z"
+    },
+    "AT": {
+      "wikidata_id": "Q40",
+      "title": "Austria",
+      "revision_id": 1387150129,
+      "revision_timestamp": "2026-11-22T20:08:19Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387150129",
+      "sha256": "c9b15f9a1aadc47e0f7838dbccf2364b5380f7792b07aa746c2b2f30a369888d",
+      "characters": 74019,
+      "retrieved_at_utc": "2026-11-24T16:53:56Z"
+    },
+    "AU": {
+      "wikidata_id": "Q408",
+      "title": "Australia",
+      "revision_id": 1387519438,
+      "revision_timestamp": "2026-11-24T09:24:09Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387519438",
+      "sha256": "dd75c9fab2b5c1dc8828618ded15bedce5b85f5d5f1183e17fdfe8d051a8fc00",
+      "characters": 65339,
+      "retrieved_at_utc": "2026-11-24T16:54:01Z"
+    },
+    "AZ": {
+      "wikidata_id": "Q227",
+      "title": "Azerbaijan",
+      "revision_id": 1386669884,
+      "revision_timestamp": "2026-11-19T21:32:07Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386669884",
+      "sha256": "c5cc1669b29d66951d5b910e764b9b07163516ee4ef5d7c23d790b79f82ccd49",
+      "characters": 76812,
+      "retrieved_at_utc": "2026-11-24T16:54:08Z"
+    },
+    "BA": {
+      "wikidata_id": "Q225",
+      "title": "Bosnia and Herzegovina",
+      "revision_id": 1386655962,
+      "revision_timestamp": "2026-11-19T19:39:09Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386655962",
+      "sha256": "159bd4f37cff3175239fecd0cb8f22d2f69918983c9f2f59ba33fe914ba46c96",
+      "characters": 89732,
+      "retrieved_at_utc": "2026-11-24T16:54:14Z"
+    },
+    "BB": {
+      "wikidata_id": "Q244",
+      "title": "Barbados",
+      "revision_id": 1387518202,
+      "revision_timestamp": "2026-11-24T09:12:50Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387518202",
+      "sha256": "58045d4490523320469def2ba6d824a9f78866a9addaeebaf72e03587f95ae1b",
+      "characters": 56091,
+      "retrieved_at_utc": "2026-11-24T16:54:18Z"
+    },
+    "BD": {
+      "wikidata_id": "Q902",
+      "title": "Bangladesh",
+      "revision_id": 1387109413,
+      "revision_timestamp": "2026-11-22T16:09:12Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387109413",
+      "sha256": "9e72cff31d1450c531df460c6079624461028a8a9d0ea7700c9a8c2104f6ec65",
+      "characters": 72642,
+      "retrieved_at_utc": "2026-11-24T16:54:23Z"
+    },
+    "BE": {
+      "wikidata_id": "Q31",
+      "title": "Belgium",
+      "revision_id": 1386655855,
+      "revision_timestamp": "2026-11-19T19:38:26Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386655855",
+      "sha256": "41a3bcacd06e84c5b0cd018de52a9c7688d4af40106cd0076cd8a31706091d9a",
+      "characters": 66182,
+      "retrieved_at_utc": "2026-11-24T16:54:27Z"
+    },
+    "BF": {
+      "wikidata_id": "Q965",
+      "title": "Burkina Faso",
+      "revision_id": 1387053660,
+      "revision_timestamp": "2026-11-22T05:33:28Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387053660",
+      "sha256": "9c3aaba93c4e73ef8a5e5e4df83ca233fc1eafb4c86a9e918cb7912890d76b86",
+      "characters": 73372,
+      "retrieved_at_utc": "2026-11-24T16:54:31Z"
+    },
+    "BG": {
+      "wikidata_id": "Q219",
+      "title": "Bulgaria",
+      "revision_id": 1386543472,
+      "revision_timestamp": "2026-11-19T02:47:52Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386543472",
+      "sha256": "4d51227e10dfb185964d6757154d53a65acc2df6d8f2dbd4cdb1093d5e4462c0",
+      "characters": 66979,
+      "retrieved_at_utc": "2026-11-24T16:54:36Z"
+    },
+    "BH": {
+      "wikidata_id": "Q398",
+      "title": "Bahrain",
+      "revision_id": 1387558469,
+      "revision_timestamp": "2026-11-24T14:45:26Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387558469",
+      "sha256": "581f66e6a5b486bd9c5c1bac6305cc222a928fd4cc36b4d2ed46f1e16ce53aad",
+      "characters": 86822,
+      "retrieved_at_utc": "2026-11-24T16:54:40Z"
+    },
+    "BI": {
+      "wikidata_id": "Q967",
+      "title": "Burundi",
+      "revision_id": 1386520181,
+      "revision_timestamp": "2026-11-19T00:22:18Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386520181",
+      "sha256": "70f8a8995fdb71d58e950056efde3eb6354e8400c1a9120b59d8024b14bfeef8",
+      "characters": 50399,
+      "retrieved_at_utc": "2026-11-24T16:54:44Z"
+    },
+    "BJ": {
+      "wikidata_id": "Q962",
+      "title": "Benin",
+      "revision_id": 1387213564,
+      "revision_timestamp": "2026-11-23T01:33:07Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387213564",
+      "sha256": "814fb71630e7705b334e720bd6c0c109f7098b3d31a287c4b9e1ed28f72cc787",
+      "characters": 42079,
+      "retrieved_at_utc": "2026-11-24T16:54:48Z"
+    },
+    "BN": {
+      "wikidata_id": "Q921",
+      "title": "Brunei",
+      "revision_id": 1387197180,
+      "revision_timestamp": "2026-11-23T00:22:55Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387197180",
+      "sha256": "5a7d46bf1938da38bed04e760a6c0f536d549c4097d8fef6b91f6fc060cd5354",
+      "characters": 54861,
+      "retrieved_at_utc": "2026-11-24T16:54:52Z"
+    },
+    "BO": {
+      "wikidata_id": "Q750",
+      "title": "Bolivia",
+      "revision_id": 1386633077,
+      "revision_timestamp": "2026-11-19T16:36:04Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386633077",
+      "sha256": "562f0387d4716a25b8a6a5e3dc568034a4f8973fc590498f4a101ac33349aaa8",
+      "characters": 74928,
+      "retrieved_at_utc": "2026-11-24T16:54:56Z"
+    },
+    "BR": {
+      "wikidata_id": "Q155",
+      "title": "Brazil",
+      "revision_id": 1387089671,
+      "revision_timestamp": "2026-11-22T12:45:18Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387089671",
+      "sha256": "454079a9b859d0f7d3c971894bed41121eb0c6abe70ef37e0c19026390f013da",
+      "characters": 89656,
+      "retrieved_at_utc": "2026-11-24T16:55:01Z"
+    },
+    "BS": {
+      "wikidata_id": "Q778",
+      "title": "The Bahamas",
+      "revision_id": 1386618792,
+      "revision_timestamp": "2026-11-19T14:35:08Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386618792",
+      "sha256": "cddfe4666f437754efd46a45b24c19a80dca4ebf1af3fe682680bc2d82c5134e",
+      "characters": 52006,
+      "retrieved_at_utc": "2026-11-24T16:55:05Z"
+    },
+    "BT": {
+      "wikidata_id": "Q917",
+      "title": "Bhutan",
+      "revision_id": 1387405539,
+      "revision_timestamp": "2026-11-23T20:34:28Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387405539",
+      "sha256": "3bdebfb09812ee9b624b2d738e40061fc51b823bfbfd480526bd3d945796a466",
+      "characters": 85277,
+      "retrieved_at_utc": "2026-11-24T16:55:09Z"
+    },
+    "BW": {
+      "wikidata_id": "Q963",
+      "title": "Botswana",
+      "revision_id": 1386519903,
+      "revision_timestamp": "2026-11-19T00:20:54Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386519903",
+      "sha256": "e7a9ac9292ae26faa0014f684d9f91776e1e433326d9ae8b7f84b1572f2fc7dc",
+      "characters": 57356,
+      "retrieved_at_utc": "2026-11-24T16:55:13Z"
+    },
+    "BY": {
+      "wikidata_id": "Q184",
+      "title": "Belarus",
+      "revision_id": 1386390043,
+      "revision_timestamp": "2026-11-18T06:56:09Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386390043",
+      "sha256": "730c25e2aa3623941dea1e35e120792523b581abeb0b16122181f2b72cf2abc7",
+      "characters": 64714,
+      "retrieved_at_utc": "2026-11-24T16:55:18Z"
+    },
+    "BZ": {
+      "wikidata_id": "Q242",
+      "title": "Belize",
+      "revision_id": 1387244514,
+      "revision_timestamp": "2026-11-23T03:47:36Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387244514",
+      "sha256": "a287082e02f342b3ef3caa002ce5ea107646225693713b1deadd8aee230cd3d9",
+      "characters": 79295,
+      "retrieved_at_utc": "2026-11-24T16:55:22Z"
+    },
+    "CA": {
+      "wikidata_id": "Q16",
+      "title": "Canada",
+      "revision_id": 1386955497,
+      "revision_timestamp": "2026-11-21T18:05:34Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386955497",
+      "sha256": "7157765d549cf70729515b8b893d50a1d7c118c5d33c6fc39c0c962177025331",
+      "characters": 69098,
+      "retrieved_at_utc": "2026-11-24T16:55:26Z"
+    },
+    "CD": {
+      "wikidata_id": "Q974",
+      "title": "Democratic Republic of the Congo",
+      "revision_id": 1386520971,
+      "revision_timestamp": "2026-11-19T00:26:30Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386520971",
+      "sha256": "7ffc91142479830410f97982fd74d5866a5b4b3a8e17c041c39ee42e2d870c78",
+      "characters": 78634,
+      "retrieved_at_utc": "2026-11-24T16:55:31Z"
+    },
+    "CF": {
+      "wikidata_id": "Q929",
+      "title": "Central African Republic",
+      "revision_id": 1386829548,
+      "revision_timestamp": "2026-11-20T21:30:27Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386829548",
+      "sha256": "fffa6193bc631b49cc41b7cee1789e6fcca5757852a5ba0ec96bfeb7daf1c112",
+      "characters": 41954,
+      "retrieved_at_utc": "2026-11-24T16:55:36Z"
+    },
+    "CG": {
+      "wikidata_id": "Q971",
+      "title": "Republic of the Congo",
+      "revision_id": 1387476797,
+      "revision_timestamp": "2026-11-24T02:56:37Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387476797",
+      "sha256": "7a1434ec999c3437ff63921a15dd3123e627ab141b32cee2c3f9fd19070d1c0d",
+      "characters": 27313,
+      "retrieved_at_utc": "2026-11-24T16:55:40Z"
+    },
+    "CH": {
+      "wikidata_id": "Q39",
+      "title": "Switzerland",
+      "revision_id": 1387363466,
+      "revision_timestamp": "2026-11-23T16:46:25Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387363466",
+      "sha256": "72fb3d7881c58cceaafa32a4cdc094e18ff9ca5a4bd7db5749fa3a5e3660a358",
+      "characters": 85942,
+      "retrieved_at_utc": "2026-11-24T16:55:44Z"
+    },
+    "CI": {
+      "wikidata_id": "Q1008",
+      "title": "Ivory Coast",
+      "revision_id": 1386527247,
+      "revision_timestamp": "2026-11-19T01:03:35Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386527247",
+      "sha256": "349efc51307e83a5802a3a723f66c1639456b3d4938aad7fd29e63f5e67d95ad",
+      "characters": 57259,
+      "retrieved_at_utc": "2026-11-24T16:55:48Z"
+    },
+    "CL": {
+      "wikidata_id": "Q298",
+      "title": "Chile",
+      "revision_id": 1386516788,
+      "revision_timestamp": "2026-11-19T00:04:11Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386516788",
+      "sha256": "4261c43e1233ce554236f550f6a04f63f617250b881dd404cf8271dcbfbaef82",
+      "characters": 92492,
+      "retrieved_at_utc": "2026-11-24T16:55:52Z"
+    },
+    "CM": {
+      "wikidata_id": "Q1009",
+      "title": "Cameroon",
+      "revision_id": 1386797023,
+      "revision_timestamp": "2026-11-20T17:30:12Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386797023",
+      "sha256": "02920b4a11307c4a4990972ee7f4e6aa9f5c81caeef6899ee48e36694f69cc20",
+      "characters": 54016,
+      "retrieved_at_utc": "2026-11-24T16:55:56Z"
+    },
+    "CN": {
+      "wikidata_id": "Q148",
+      "title": "China",
+      "revision_id": 1386921412,
+      "revision_timestamp": "2026-11-21T12:43:32Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386921412",
+      "sha256": "f6f82a6661227abefdcb37d51fba55840fde7b51986b98b78e67df099aebfea8",
+      "characters": 65075,
+      "retrieved_at_utc": "2026-11-24T16:56:01Z"
+    },
+    "CO": {
+      "wikidata_id": "Q739",
+      "title": "Colombia",
+      "revision_id": 1386517347,
+      "revision_timestamp": "2026-11-19T00:07:27Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386517347",
+      "sha256": "1744604493073b101efce87fb359487ecbb963c799e0546fe66e1e734067ff8d",
+      "characters": 85122,
+      "retrieved_at_utc": "2026-11-24T16:56:08Z"
+    },
+    "CR": {
+      "wikidata_id": "Q800",
+      "title": "Costa Rica",
+      "revision_id": 1387456945,
+      "revision_timestamp": "2026-11-24T01:00:58Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387456945",
+      "sha256": "e552b98e27aa31e3a44dddffb9729269aa9656e526e5a6af59043bf093c9d1fb",
+      "characters": 49039,
+      "retrieved_at_utc": "2026-11-24T16:56:13Z"
+    },
+    "CU": {
+      "wikidata_id": "Q241",
+      "title": "Cuba",
+      "revision_id": 1387337275,
+      "revision_timestamp": "2026-11-23T13:42:11Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387337275",
+      "sha256": "853c45d7b8b08b7eae84868a2245f259eef2cf53c23512f6a05561c595490f67",
+      "characters": 90479,
+      "retrieved_at_utc": "2026-11-24T16:56:18Z"
+    },
+    "CV": {
+      "wikidata_id": "Q1011",
+      "title": "Cape Verde",
+      "revision_id": 1387051229,
+      "revision_timestamp": "2026-11-22T05:14:22Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387051229",
+      "sha256": "fff78b5c0d8c2e0abca5dc5a6121029993aafe0a13206d2d9962a41a1a72c6f0",
+      "characters": 46379,
+      "retrieved_at_utc": "2026-11-24T16:56:23Z"
+    },
+    "CY": {
+      "wikidata_id": "Q229",
+      "title": "Cyprus",
+      "revision_id": 1386657521,
+      "revision_timestamp": "2026-11-19T19:50:44Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386657521",
+      "sha256": "321d0789feee971f37ef84c2a8bc35df7b1237e19cc9c485ba75d316bff7bd4a",
+      "characters": 78529,
+      "retrieved_at_utc": "2026-11-24T16:56:30Z"
+    },
+    "CZ": {
+      "wikidata_id": "Q213",
+      "title": "Czech Republic",
+      "revision_id": 1387567902,
+      "revision_timestamp": "2026-11-24T15:57:01Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387567902",
+      "sha256": "38572495c158100bbb9e8a441c92077843a07b991efe2342ec73dc676dc7915f",
+      "characters": 66491,
+      "retrieved_at_utc": "2026-11-24T16:56:35Z"
+    },
+    "DE": {
+      "wikidata_id": "Q183",
+      "title": "Germany",
+      "revision_id": 1386659789,
+      "revision_timestamp": "2026-11-19T20:09:56Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386659789",
+      "sha256": "7b2c02358fd4a76c04be91cea757986a2d27403350f7ac2901dff810383290fd",
+      "characters": 57807,
+      "retrieved_at_utc": "2026-11-24T16:56:40Z"
+    },
+    "DJ": {
+      "wikidata_id": "Q977",
+      "title": "Djibouti",
+      "revision_id": 1386521185,
+      "revision_timestamp": "2026-11-19T00:27:32Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386521185",
+      "sha256": "749ed241779520b444c9fb308341493f74dbd72e873e7047a2c7ad8137367107",
+      "characters": 80267,
+      "retrieved_at_utc": "2026-11-24T16:56:45Z"
+    },
+    "DK": {
+      "wikidata_id": "Q35",
+      "title": "Denmark",
+      "revision_id": 1386658021,
+      "revision_timestamp": "2026-11-19T19:54:43Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386658021",
+      "sha256": "81abbc983dc85cfae1cde30aeed782ab437f35b42f6da83a4032a38a49756a8c",
+      "characters": 82057,
+      "retrieved_at_utc": "2026-11-24T16:56:49Z"
+    },
+    "DM": {
+      "wikidata_id": "Q784",
+      "title": "Dominica",
+      "revision_id": 1387283045,
+      "revision_timestamp": "2026-11-23T07:52:57Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387283045",
+      "sha256": "01151728a6447f0272d3a759ac300a685b7ad56dfcbcb70997f08dc4928fdbfb",
+      "characters": 54629,
+      "retrieved_at_utc": "2026-11-24T16:56:53Z"
+    },
+    "DO": {
+      "wikidata_id": "Q786",
+      "title": "Dominican Republic",
+      "revision_id": 1387526456,
+      "revision_timestamp": "2026-11-24T10:30:42Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387526456",
+      "sha256": "9e601f4623dacca103fbdd892b809a3f6073abfa3778164d7da45ceb67ee460d",
+      "characters": 90162,
+      "retrieved_at_utc": "2026-11-24T16:56:57Z"
+    },
+    "DZ": {
+      "wikidata_id": "Q262",
+      "title": "Algeria",
+      "revision_id": 1387102140,
+      "revision_timestamp": "2026-11-22T15:03:08Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387102140",
+      "sha256": "a1eb847fa2da37e9619e131a46388d46df61dfef0390929a8ea683da1d9fffad",
+      "characters": 75338,
+      "retrieved_at_utc": "2026-11-24T16:57:01Z"
+    },
+    "EC": {
+      "wikidata_id": "Q736",
+      "title": "Ecuador",
+      "revision_id": 1387522942,
+      "revision_timestamp": "2026-11-24T09:58:07Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387522942",
+      "sha256": "7bb3e036cbb4a440c427b6f72e90c62fd0e283aed19faa10868fab464e43b4a7",
+      "characters": 89498,
+      "retrieved_at_utc": "2026-11-24T16:57:07Z"
+    },
+    "EE": {
+      "wikidata_id": "Q191",
+      "title": "Estonia",
+      "revision_id": 1386658878,
+      "revision_timestamp": "2026-11-19T20:02:32Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386658878",
+      "sha256": "7a62f620a39638461f7833981d1f1430f4b8c4cad73e39085cd4130947dc5913",
+      "characters": 97915,
+      "retrieved_at_utc": "2026-11-24T16:57:13Z"
+    },
+    "EG": {
+      "wikidata_id": "Q79",
+      "title": "Egypt",
+      "revision_id": 1386524597,
+      "revision_timestamp": "2026-11-19T00:47:01Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386524597",
+      "sha256": "81fa87ebdac8b7151a9628cdd64803798bb557b8c2a3740a23b697fc5ccadf26",
+      "characters": 105589,
+      "retrieved_at_utc": "2026-11-24T16:57:18Z"
+    },
+    "ER": {
+      "wikidata_id": "Q986",
+      "title": "Eritrea",
+      "revision_id": 1386524695,
+      "revision_timestamp": "2026-11-19T00:47:38Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386524695",
+      "sha256": "7601f7a1bb107776d3bb5400d51cff5d325236cb5fddf2e615003cd86e60a953",
+      "characters": 72073,
+      "retrieved_at_utc": "2026-11-24T16:57:23Z"
+    },
+    "ES": {
+      "wikidata_id": "Q29",
+      "title": "Spain",
+      "revision_id": 1387396658,
+      "revision_timestamp": "2026-11-23T19:50:42Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387396658",
+      "sha256": "d378c533736a7d611210329fbd5564969b5b89a298a25ec2b9239e2402a96ab7",
+      "characters": 101529,
+      "retrieved_at_utc": "2026-11-24T16:57:29Z"
+    },
+    "ET": {
+      "wikidata_id": "Q115",
+      "title": "Ethiopia",
+      "revision_id": 1387037186,
+      "revision_timestamp": "2026-11-22T03:18:42Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387037186",
+      "sha256": "60ba29a120246a6222ec8335edd20925c45a3a1b60a99ca73e846ad487d5a49b",
+      "characters": 91010,
+      "retrieved_at_utc": "2026-11-24T16:57:37Z"
+    },
+    "FI": {
+      "wikidata_id": "Q33",
+      "title": "Finland",
+      "revision_id": 1386808336,
+      "revision_timestamp": "2026-11-20T18:58:10Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386808336",
+      "sha256": "f534caf58c8994af0935630cf09ca42b346b655e1eef1f5e59fa8b119d0997a4",
+      "characters": 87439,
+      "retrieved_at_utc": "2026-11-24T16:57:41Z"
+    },
+    "FJ": {
+      "wikidata_id": "Q712",
+      "title": "Fiji",
+      "revision_id": 1387337851,
+      "revision_timestamp": "2026-11-23T13:46:14Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387337851",
+      "sha256": "827b5dad43a92d02fff33c469ddf68fa86573620480eab588ea8e35720305bb9",
+      "characters": 85890,
+      "retrieved_at_utc": "2026-11-24T16:57:45Z"
+    },
+    "FM": {
+      "wikidata_id": "Q702",
+      "title": "Federated States of Micronesia",
+      "revision_id": 1387576873,
+      "revision_timestamp": "2026-11-24T16:54:26Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387576873",
+      "sha256": "0967eb99fc62ee816d1646115bfc89df9da075c5b1816c28bbb8a4723266b290",
+      "characters": 21926,
+      "retrieved_at_utc": "2026-11-24T16:57:49Z"
+    },
+    "FR": {
+      "wikidata_id": "Q142",
+      "title": "France",
+      "revision_id": 1387308289,
+      "revision_timestamp": "2026-11-23T10:11:23Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387308289",
+      "sha256": "b46245c22ed2a00de56a0d639252152a9d218c7a8d7387b7d8f3cd91794d5c5f",
+      "characters": 95726,
+      "retrieved_at_utc": "2026-11-24T16:57:54Z"
+    },
+    "GA": {
+      "wikidata_id": "Q1000",
+      "title": "Gabon",
+      "revision_id": 1387551486,
+      "revision_timestamp": "2026-11-24T13:50:41Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387551486",
+      "sha256": "868074f25dda5350b4e916a7050b63b467dfec9ffabc7e44d4194462301d8222",
+      "characters": 48798,
+      "retrieved_at_utc": "2026-11-24T16:57:57Z"
+    },
+    "GB": {
+      "wikidata_id": "Q145",
+      "title": "United Kingdom",
+      "revision_id": 1387392358,
+      "revision_timestamp": "2026-11-23T19:30:50Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387392358",
+      "sha256": "e77ae38c0a8aa3e9702de78eda42e6cdd2d324b1b3fa76246026e8043d6eb5d3",
+      "characters": 98432,
+      "retrieved_at_utc": "2026-11-24T16:58:03Z"
+    },
+    "GD": {
+      "wikidata_id": "Q769",
+      "title": "Grenada",
+      "revision_id": 1387152800,
+      "revision_timestamp": "2026-11-22T20:20:35Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387152800",
+      "sha256": "53f0d954b465a0f2431db53b7c4cbec63042b0cbda3dd2a395adf00314cfe81e",
+      "characters": 42508,
+      "retrieved_at_utc": "2026-11-24T16:58:07Z"
+    },
+    "GE": {
+      "wikidata_id": "Q230",
+      "title": "Georgia (country)",
+      "revision_id": 1387309543,
+      "revision_timestamp": "2026-11-23T10:18:29Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387309543",
+      "sha256": "8bd9a1a978ad517e3e501eb206f333b30d3fdb169553376e431e223e213d8b2c",
+      "characters": 92998,
+      "retrieved_at_utc": "2026-11-24T16:58:11Z"
+    },
+    "GH": {
+      "wikidata_id": "Q117",
+      "title": "Ghana",
+      "revision_id": 1386526916,
+      "revision_timestamp": "2026-11-19T01:01:08Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386526916",
+      "sha256": "9128ffa7b9d3c91745bf1c34b161ae2a60cb5d2e2d5f25e648540d1f8946456e",
+      "characters": 51233,
+      "retrieved_at_utc": "2026-11-24T16:58:15Z"
+    },
+    "GM": {
+      "wikidata_id": "Q1005",
+      "title": "The Gambia",
+      "revision_id": 1386755637,
+      "revision_timestamp": "2026-11-20T10:15:12Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386755637",
+      "sha256": "790fa884a614a2ca652b3cc501f86099dac784ac2cb6cde16baa6c43922f68e1",
+      "characters": 51582,
+      "retrieved_at_utc": "2026-11-24T16:58:19Z"
+    },
+    "GN": {
+      "wikidata_id": "Q1006",
+      "title": "Guinea",
+      "revision_id": 1387485321,
+      "revision_timestamp": "2026-11-24T04:00:22Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387485321",
+      "sha256": "ad04fb5cb6469119e6b7c6eec4ce4c38a78c78965252197f4d38326a8d3afaec",
+      "characters": 46488,
+      "retrieved_at_utc": "2026-11-24T16:58:23Z"
+    },
+    "GQ": {
+      "wikidata_id": "Q983",
+      "title": "Equatorial Guinea",
+      "revision_id": 1386219100,
+      "revision_timestamp": "2026-11-17T09:02:57Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386219100",
+      "sha256": "c6721fa648df29a46406920f2ee0328a95c16cb536016bfd632ae9d7e77fc7b6",
+      "characters": 52625,
+      "retrieved_at_utc": "2026-11-24T16:58:26Z"
+    },
+    "GR": {
+      "wikidata_id": "Q41",
+      "title": "Greece",
+      "revision_id": 1387047893,
+      "revision_timestamp": "2026-11-22T04:49:10Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387047893",
+      "sha256": "73e65e54610bd9fcb64ff90f658ba780d9dd1a7c0d18ceb63cb5d5dba01dfc29",
+      "characters": 102360,
+      "retrieved_at_utc": "2026-11-24T16:58:31Z"
+    },
+    "GT": {
+      "wikidata_id": "Q774",
+      "title": "Guatemala",
+      "revision_id": 1386660107,
+      "revision_timestamp": "2026-11-19T20:12:47Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386660107",
+      "sha256": "f3248b913d31b81926b4a631640acd798f101d9cdcf86df9e604cc8218932bc7",
+      "characters": 86807,
+      "retrieved_at_utc": "2026-11-24T16:58:36Z"
+    },
+    "GW": {
+      "wikidata_id": "Q1007",
+      "title": "Guinea-Bissau",
+      "revision_id": 1386652123,
+      "revision_timestamp": "2026-11-19T19:08:14Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386652123",
+      "sha256": "e1ea3654057e20de76f02032f1b623ce08dc5fd5e20296b7e0e886ea479d4813",
+      "characters": 39116,
+      "retrieved_at_utc": "2026-11-24T16:58:40Z"
+    },
+    "GY": {
+      "wikidata_id": "Q734",
+      "title": "Guyana",
+      "revision_id": 1387383846,
+      "revision_timestamp": "2026-11-23T18:51:15Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387383846",
+      "sha256": "4712f03eff6f0ae14e8cc0716f5e3add3cd396488a8b279d42f4107001546f4e",
+      "characters": 44775,
+      "retrieved_at_utc": "2026-11-24T16:58:44Z"
+    },
+    "HN": {
+      "wikidata_id": "Q783",
+      "title": "Honduras",
+      "revision_id": 1386660795,
+      "revision_timestamp": "2026-11-19T20:18:06Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386660795",
+      "sha256": "1aa25c5e2dd0a240e1dfc7bc36c3f6e36f57d6c14d1dda07cfb121468caba81c",
+      "characters": 70053,
+      "retrieved_at_utc": "2026-11-24T16:58:47Z"
+    },
+    "HR": {
+      "wikidata_id": "Q224",
+      "title": "Croatia",
+      "revision_id": 1386875743,
+      "revision_timestamp": "2026-11-21T04:12:12Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386875743",
+      "sha256": "ab3907034abbcaf3cfcbed887c25dd6e3807e94e75d2ba05f95c8e61a5164b36",
+      "characters": 75169,
+      "retrieved_at_utc": "2026-11-24T16:58:53Z"
+    },
+    "HT": {
+      "wikidata_id": "Q790",
+      "title": "Haiti",
+      "revision_id": 1387529357,
+      "revision_timestamp": "2026-11-24T10:55:37Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387529357",
+      "sha256": "f240f6ad0a4415c742bd81bb5c8c513828b86827524f5fb339b4e5d96498fffb",
+      "characters": 92382,
+      "retrieved_at_utc": "2026-11-24T16:59:02Z"
+    },
+    "HU": {
+      "wikidata_id": "Q28",
+      "title": "Hungary",
+      "revision_id": 1386743400,
+      "revision_timestamp": "2026-11-20T08:04:56Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386743400",
+      "sha256": "34a31650e720dafd9dbb27c8054036843c1acbbaebb859f0f6427118dd5d3941",
+      "characters": 87566,
+      "retrieved_at_utc": "2026-11-24T16:59:06Z"
+    },
+    "ID": {
+      "wikidata_id": "Q252",
+      "title": "Indonesia",
+      "revision_id": 1387513704,
+      "revision_timestamp": "2026-11-24T08:29:16Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387513704",
+      "sha256": "4a47974d728af5cf6cb2c035eefd0b760e478a67045772ca08931ec0d0380579",
+      "characters": 121933,
+      "retrieved_at_utc": "2026-11-24T16:59:11Z"
+    },
+    "IE": {
+      "wikidata_id": "Q27",
+      "title": "Republic of Ireland",
+      "revision_id": 1386711656,
+      "revision_timestamp": "2026-11-20T02:58:20Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386711656",
+      "sha256": "018e223e825bce867ca8568f7b28b08bb68fcd941ceaa4a2db53428d1487c3f1",
+      "characters": 81523,
+      "retrieved_at_utc": "2026-11-24T16:59:15Z"
+    },
+    "IL": {
+      "wikidata_id": "Q801",
+      "title": "Israel",
+      "revision_id": 1387224087,
+      "revision_timestamp": "2026-11-23T02:13:49Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387224087",
+      "sha256": "627e1a74e2ff153f17f4f043a907b0321120dd31829b8a3a4e1cf384e9b5a15d",
+      "characters": 99986,
+      "retrieved_at_utc": "2026-11-24T16:59:23Z"
+    },
+    "IN": {
+      "wikidata_id": "Q668",
+      "title": "India",
+      "revision_id": 1387442879,
+      "revision_timestamp": "2026-11-23T23:43:45Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387442879",
+      "sha256": "bd6a7b7c0210aa623214e48a4d14de77ac2c2337e53cd4b6ed66fe4ff61402f4",
+      "characters": 113192,
+      "retrieved_at_utc": "2026-11-24T16:59:28Z"
+    },
+    "IQ": {
+      "wikidata_id": "Q796",
+      "title": "Iraq",
+      "revision_id": 1386892650,
+      "revision_timestamp": "2026-11-21T06:43:40Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386892650",
+      "sha256": "aa36bbd975176cc8c012991c9bda44aa5292ebf3fb76a941521c79c297d23d3e",
+      "characters": 89013,
+      "retrieved_at_utc": "2026-11-24T16:59:33Z"
+    },
+    "IR": {
+      "wikidata_id": "Q794",
+      "title": "Iran",
+      "revision_id": 1387549311,
+      "revision_timestamp": "2026-11-24T13:30:36Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387549311",
+      "sha256": "3e1c196ba3662e23114105d52858f8d2251c424b8f5431fc3f421368457637cb",
+      "characters": 105357,
+      "retrieved_at_utc": "2026-11-24T16:59:40Z"
+    },
+    "IS": {
+      "wikidata_id": "Q189",
+      "title": "Iceland",
+      "revision_id": 1387100920,
+      "revision_timestamp": "2026-11-22T14:50:20Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387100920",
+      "sha256": "ae4ebf20128260eb83218ef79605a643af438fd9c0b1409a3a30b2a1ddefe245",
+      "characters": 85461,
+      "retrieved_at_utc": "2026-11-24T16:59:44Z"
+    },
+    "IT": {
+      "wikidata_id": "Q38",
+      "title": "Italy",
+      "revision_id": 1387396112,
+      "revision_timestamp": "2026-11-23T19:48:04Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387396112",
+      "sha256": "b1f6fba455f74786d03120ae184372ba3bfef013eca972dbe821b1ad96124618",
+      "characters": 97494,
+      "retrieved_at_utc": "2026-11-24T16:59:49Z"
+    },
+    "JM": {
+      "wikidata_id": "Q766",
+      "title": "Jamaica",
+      "revision_id": 1387116729,
+      "revision_timestamp": "2026-11-22T16:59:38Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387116729",
+      "sha256": "9d536230695d440e1ff781996c49b5dc169eeca252d088a9c793369cdae55c28",
+      "characters": 71833,
+      "retrieved_at_utc": "2026-11-24T16:59:53Z"
+    },
+    "JO": {
+      "wikidata_id": "Q810",
+      "title": "Jordan",
+      "revision_id": 1386539751,
+      "revision_timestamp": "2026-11-19T02:24:24Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386539751",
+      "sha256": "feaee6d7c9bbed2e5d3cb914f5518b2acae3cdd56b87a1ad678c7b859696a4a1",
+      "characters": 73981,
+      "retrieved_at_utc": "2026-11-24T16:59:57Z"
+    },
+    "JP": {
+      "wikidata_id": "Q17",
+      "title": "Japan",
+      "revision_id": 1386695311,
+      "revision_timestamp": "2026-11-20T01:04:33Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386695311",
+      "sha256": "cbd66ca62b448c272980184671a70074f5886559b136efab3e1acbcaf1dceda3",
+      "characters": 54571,
+      "retrieved_at_utc": "2026-11-24T17:00:02Z"
+    },
+    "KE": {
+      "wikidata_id": "Q114",
+      "title": "Kenya",
+      "revision_id": 1386733570,
+      "revision_timestamp": "2026-11-20T06:41:39Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386733570",
+      "sha256": "0093170584cf325b6a3afb59fb7e2ce677a1c4f7e4a7183dc43bd504a400f4e4",
+      "characters": 88017,
+      "retrieved_at_utc": "2026-11-24T17:00:06Z"
+    },
+    "KG": {
+      "wikidata_id": "Q813",
+      "title": "Kyrgyzstan",
+      "revision_id": 1386540807,
+      "revision_timestamp": "2026-11-19T02:31:30Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386540807",
+      "sha256": "bb5ae4848b9d84a921eb8d809d1e968762cee5b130da9ff2bd3aa5f3227745cf",
+      "characters": 61764,
+      "retrieved_at_utc": "2026-11-24T17:00:10Z"
+    },
+    "KH": {
+      "wikidata_id": "Q424",
+      "title": "Cambodia",
+      "revision_id": 1386814437,
+      "revision_timestamp": "2026-11-20T19:43:10Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386814437",
+      "sha256": "2c856048294b7f804404c2922f64be3b027833146f40b7418c487ff0f70b7f98",
+      "characters": 62125,
+      "retrieved_at_utc": "2026-11-24T17:00:14Z"
+    },
+    "KI": {
+      "wikidata_id": "Q710",
+      "title": "Kiribati",
+      "revision_id": 1387317888,
+      "revision_timestamp": "2026-11-23T11:16:06Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387317888",
+      "sha256": "b297a0a6503df228b926e2f330066839f38edbb15fc442f21f5db3784e02023f",
+      "characters": 63524,
+      "retrieved_at_utc": "2026-11-24T17:00:18Z"
+    },
+    "KM": {
+      "wikidata_id": "Q970",
+      "title": "Comoros",
+      "revision_id": 1387528841,
+      "revision_timestamp": "2026-11-24T10:52:22Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387528841",
+      "sha256": "889af1ac4739deb984e2d728cdbef988107c1b627a92f5ce6aa7b30f16a302ae",
+      "characters": 42989,
+      "retrieved_at_utc": "2026-11-24T17:00:22Z"
+    },
+    "KN": {
+      "wikidata_id": "Q763",
+      "title": "Saint Kitts and Nevis",
+      "revision_id": 1387205780,
+      "revision_timestamp": "2026-11-23T01:04:07Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387205780",
+      "sha256": "c96a758c2dc621c4ee6cf1e130044c2e8df96852a7cf6f7e7e23d79e5bc22724",
+      "characters": 31198,
+      "retrieved_at_utc": "2026-11-24T17:00:25Z"
+    },
+    "KP": {
+      "wikidata_id": "Q423",
+      "title": "North Korea",
+      "revision_id": 1387437092,
+      "revision_timestamp": "2026-11-23T23:08:58Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387437092",
+      "sha256": "19a0000c71f7684b61af8e12d9084e2febf1e1fc5fb9c6b37afb19639082e722",
+      "characters": 80079,
+      "retrieved_at_utc": "2026-11-24T17:00:30Z"
+    },
+    "KR": {
+      "wikidata_id": "Q884",
+      "title": "South Korea",
+      "revision_id": 1387504645,
+      "revision_timestamp": "2026-11-24T07:02:42Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387504645",
+      "sha256": "d6b34542ce99a8dd728dc82fd2d969b1ad89941e2adae57e0bc6ab4ad9decfa8",
+      "characters": 87599,
+      "retrieved_at_utc": "2026-11-24T17:00:34Z"
+    },
+    "KW": {
+      "wikidata_id": "Q817",
+      "title": "Kuwait",
+      "revision_id": 1386540550,
+      "revision_timestamp": "2026-11-19T02:29:27Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386540550",
+      "sha256": "0d400632fe107efeb85765d4d817d123dddead4143aacef25b37289b6e2d3b47",
+      "characters": 79465,
+      "retrieved_at_utc": "2026-11-24T17:00:40Z"
+    },
+    "KZ": {
+      "wikidata_id": "Q232",
+      "title": "Kazakhstan",
+      "revision_id": 1386817491,
+      "revision_timestamp": "2026-11-20T20:03:51Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386817491",
+      "sha256": "767c2dedac5b020fbcfe69bdd916f7373cb3800ad939df9a68cab838259147a2",
+      "characters": 111763,
+      "retrieved_at_utc": "2026-11-24T17:00:45Z"
+    },
+    "LA": {
+      "wikidata_id": "Q819",
+      "title": "Laos",
+      "revision_id": 1387564650,
+      "revision_timestamp": "2026-11-24T15:36:28Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387564650",
+      "sha256": "1dfb717b874efaa22a08aa11d23012b7508aa441ca1f4f79b0bb6d4facb615a2",
+      "characters": 45589,
+      "retrieved_at_utc": "2026-11-24T17:00:49Z"
+    },
+    "LB": {
+      "wikidata_id": "Q822",
+      "title": "Lebanon",
+      "revision_id": 1387277552,
+      "revision_timestamp": "2026-11-23T07:17:55Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387277552",
+      "sha256": "033c157040a9bd9a2117ec7d5a837c33b7df8384b1e4648bdfe2bc08f4ab44f7",
+      "characters": 90400,
+      "retrieved_at_utc": "2026-11-24T17:00:53Z"
+    },
+    "LC": {
+      "wikidata_id": "Q760",
+      "title": "Saint Lucia",
+      "revision_id": 1386665552,
+      "revision_timestamp": "2026-11-19T20:55:10Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386665552",
+      "sha256": "3ece5bbe7f007612550edadb63728de65a6c0e88e73da43f97715b7503669380",
+      "characters": 31111,
+      "retrieved_at_utc": "2026-11-24T17:00:57Z"
+    },
+    "LI": {
+      "wikidata_id": "Q347",
+      "title": "Liechtenstein",
+      "revision_id": 1387292490,
+      "revision_timestamp": "2026-11-23T08:41:59Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387292490",
+      "sha256": "789fdee25ddedb5d68f02a82f3754ad518c56c685b879a76a4b72638f2aafd28",
+      "characters": 51219,
+      "retrieved_at_utc": "2026-11-24T17:01:01Z"
+    },
+    "LK": {
+      "wikidata_id": "Q854",
+      "title": "Sri Lanka",
+      "revision_id": 1386651170,
+      "revision_timestamp": "2026-11-19T19:00:02Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386651170",
+      "sha256": "a68aef57eb3d5b171f8b7355a3e489b41b32d28578d9d1e7b71f25b3ab8996ea",
+      "characters": 82089,
+      "retrieved_at_utc": "2026-11-24T17:01:06Z"
+    },
+    "LR": {
+      "wikidata_id": "Q1014",
+      "title": "Liberia",
+      "revision_id": 1386527591,
+      "revision_timestamp": "2026-11-19T01:05:52Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386527591",
+      "sha256": "000207d2a0dd60d3b500a50c33e3c704504e919bf3b6df505584ceffe36c4602",
+      "characters": 70819,
+      "retrieved_at_utc": "2026-11-24T17:01:10Z"
+    },
+    "LS": {
+      "wikidata_id": "Q1013",
+      "title": "Lesotho",
+      "revision_id": 1386527343,
+      "revision_timestamp": "2026-11-19T01:04:13Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386527343",
+      "sha256": "af40499e0652bb15b190075c7911ff8ca40d64e156af26738dcc0370422b0fae",
+      "characters": 39718,
+      "retrieved_at_utc": "2026-11-24T17:01:13Z"
+    },
+    "LT": {
+      "wikidata_id": "Q37",
+      "title": "Lithuania",
+      "revision_id": 1387330607,
+      "revision_timestamp": "2026-11-23T12:55:18Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387330607",
+      "sha256": "2a3ff8c0bceade321e286a1169675e753279a47ef9a4e23b11e0f686ebf04181",
+      "characters": 93734,
+      "retrieved_at_utc": "2026-11-24T17:01:18Z"
+    },
+    "LU": {
+      "wikidata_id": "Q32",
+      "title": "Luxembourg",
+      "revision_id": 1386806693,
+      "revision_timestamp": "2026-11-20T18:44:56Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386806693",
+      "sha256": "dd3c51d10ab0af7c6b7cf78d00ba3e953b0ee5a332076813b86151d878393579",
+      "characters": 55946,
+      "retrieved_at_utc": "2026-11-24T17:01:22Z"
+    },
+    "LV": {
+      "wikidata_id": "Q211",
+      "title": "Latvia",
+      "revision_id": 1386414791,
+      "revision_timestamp": "2026-11-18T11:34:59Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386414791",
+      "sha256": "bad19377d73d2803aab62efa7e3c82fdac67d0f941bee3934f25490f46d62890",
+      "characters": 75073,
+      "retrieved_at_utc": "2026-11-24T17:01:26Z"
+    },
+    "LY": {
+      "wikidata_id": "Q1016",
+      "title": "Libya",
+      "revision_id": 1387475554,
+      "revision_timestamp": "2026-11-24T02:48:29Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387475554",
+      "sha256": "ee24ff2c143ae8923d715ada3482666bfbe3be1155e418e75daa4e416a1e9691",
+      "characters": 84440,
+      "retrieved_at_utc": "2026-11-24T17:01:30Z"
+    },
+    "MA": {
+      "wikidata_id": "Q1028",
+      "title": "Morocco",
+      "revision_id": 1386681245,
+      "revision_timestamp": "2026-11-19T23:18:10Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386681245",
+      "sha256": "5e230b701994061a38fbf3b4bfe24cddeb123e91eae500396f815a9cec114f99",
+      "characters": 91792,
+      "retrieved_at_utc": "2026-11-24T17:01:35Z"
+    },
+    "MC": {
+      "wikidata_id": "Q235",
+      "title": "Monaco",
+      "revision_id": 1386583504,
+      "revision_timestamp": "2026-11-19T08:01:06Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386583504",
+      "sha256": "53f269be52a638aba72f155c45d9ea4188b7ab7de3ada07b1d8c4e25e58552c3",
+      "characters": 53488,
+      "retrieved_at_utc": "2026-11-24T17:01:39Z"
+    },
+    "MD": {
+      "wikidata_id": "Q217",
+      "title": "Moldova",
+      "revision_id": 1384370439,
+      "revision_timestamp": "2026-11-07T22:53:37Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1384370439",
+      "sha256": "382333449020f513855edeaa7a6fab0b6ffa35439de7450354e8f1fce3569a76",
+      "characters": 81204,
+      "retrieved_at_utc": "2026-11-24T17:01:44Z"
+    },
+    "ME": {
+      "wikidata_id": "Q236",
+      "title": "Montenegro",
+      "revision_id": 1386797497,
+      "revision_timestamp": "2026-11-20T17:33:32Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386797497",
+      "sha256": "c33fc4779984e3d033c360b91cef767c9a87a89d88fb7341812441a9edf889a2",
+      "characters": 54220,
+      "retrieved_at_utc": "2026-11-24T17:01:48Z"
+    },
+    "MG": {
+      "wikidata_id": "Q1019",
+      "title": "Madagascar",
+      "revision_id": 1387417125,
+      "revision_timestamp": "2026-11-23T21:32:56Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387417125",
+      "sha256": "791f7e235e8d5c1a98720090e5af02a95264ce342bd35523020c9367324c78c4",
+      "characters": 90037,
+      "retrieved_at_utc": "2026-11-24T17:01:55Z"
+    },
+    "MH": {
+      "wikidata_id": "Q709",
+      "title": "Marshall Islands",
+      "revision_id": 1387161863,
+      "revision_timestamp": "2026-11-22T21:10:55Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387161863",
+      "sha256": "5aaf55533ac7541a43dc3bdfcd57519f5cd3180eb396d7328c18a3b050cd8016",
+      "characters": 53776,
+      "retrieved_at_utc": "2026-11-24T17:01:59Z"
+    },
+    "MK": {
+      "wikidata_id": "Q221",
+      "title": "North Macedonia",
+      "revision_id": 1386821926,
+      "revision_timestamp": "2026-11-20T20:34:51Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386821926",
+      "sha256": "587ac5e1d13dead60773967fd84067332abb14ddad8374e744b09201b9a95f10",
+      "characters": 62943,
+      "retrieved_at_utc": "2026-11-24T17:02:04Z"
+    },
+    "ML": {
+      "wikidata_id": "Q912",
+      "title": "Mali",
+      "revision_id": 1387479598,
+      "revision_timestamp": "2026-11-24T03:19:31Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387479598",
+      "sha256": "3d2849fb79e7f7843e2b835e47ece5cf7fb156584561842348b5629fe43364f5",
+      "characters": 64489,
+      "retrieved_at_utc": "2026-11-24T17:02:08Z"
+    },
+    "MM": {
+      "wikidata_id": "Q836",
+      "title": "Myanmar",
+      "revision_id": 1387250278,
+      "revision_timestamp": "2026-11-23T04:23:17Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387250278",
+      "sha256": "4d34da8f9c2516a5c927da01e0898b497fc9afa08c81819be07e2be546b34e48",
+      "characters": 86912,
+      "retrieved_at_utc": "2026-11-24T17:02:14Z"
+    },
+    "MN": {
+      "wikidata_id": "Q711",
+      "title": "Mongolia",
+      "revision_id": 1386605533,
+      "revision_timestamp": "2026-11-19T12:20:12Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386605533",
+      "sha256": "22cc5a0faabf3db195f252eea2d621d85653f8e421a38a3fe0a5e2656ba52112",
+      "characters": 62259,
+      "retrieved_at_utc": "2026-11-24T17:02:18Z"
+    },
+    "MR": {
+      "wikidata_id": "Q1025",
+      "title": "Mauritania",
+      "revision_id": 1387314538,
+      "revision_timestamp": "2026-11-23T10:50:25Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387314538",
+      "sha256": "88cf5cb90b6c276eab08468288f863f24a1de103f8e5895172ad28f8cf2062de",
+      "characters": 47275,
+      "retrieved_at_utc": "2026-11-24T17:02:22Z"
+    },
+    "MT": {
+      "wikidata_id": "Q233",
+      "title": "Malta",
+      "revision_id": 1386793970,
+      "revision_timestamp": "2026-11-20T17:06:39Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386793970",
+      "sha256": "4cfebe7f7457ac77e5e78be2537f3b2d1ee1d409afa660e48cdf418aa67d48b7",
+      "characters": 54879,
+      "retrieved_at_utc": "2026-11-24T17:02:26Z"
+    },
+    "MU": {
+      "wikidata_id": "Q1027",
+      "title": "Mauritius",
+      "revision_id": 1386712081,
+      "revision_timestamp": "2026-11-20T03:00:59Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386712081",
+      "sha256": "3eca85b32ac56d36bee1db3fed5dee07916556d7372c0c47ef4139f96d286e45",
+      "characters": 84173,
+      "retrieved_at_utc": "2026-11-24T17:02:30Z"
+    },
+    "MV": {
+      "wikidata_id": "Q826",
+      "title": "Maldives",
+      "revision_id": 1386804387,
+      "revision_timestamp": "2026-11-20T18:28:43Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386804387",
+      "sha256": "e207f584a830ec61d2e789cdd0efea1fbb7269ff26fdd26c85c266dad4c0238a",
+      "characters": 70732,
+      "retrieved_at_utc": "2026-11-24T17:02:35Z"
+    },
+    "MW": {
+      "wikidata_id": "Q1020",
+      "title": "Malawi",
+      "revision_id": 1387040197,
+      "revision_timestamp": "2026-11-22T03:41:41Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387040197",
+      "sha256": "ea0b0e74e48b621506b8ff89b3804ee3354346bf3d048cbcc1c9cf414934d912",
+      "characters": 42864,
+      "retrieved_at_utc": "2026-11-24T17:02:39Z"
+    },
+    "MX": {
+      "wikidata_id": "Q96",
+      "title": "Mexico",
+      "revision_id": 1386663480,
+      "revision_timestamp": "2026-11-19T20:38:24Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386663480",
+      "sha256": "179b3ba6c8fd4eebc2bb389c7d1d88bc4f3d30b88dcdc80c7f5ee89e01c90525",
+      "characters": 95851,
+      "retrieved_at_utc": "2026-11-24T17:02:45Z"
+    },
+    "MY": {
+      "wikidata_id": "Q833",
+      "title": "Malaysia",
+      "revision_id": 1386774920,
+      "revision_timestamp": "2026-11-20T14:21:09Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386774920",
+      "sha256": "c8daaae9224ffbacc4431eba242188ae0b8d8a0290f73b62d6451ba5615ed918",
+      "characters": 65370,
+      "retrieved_at_utc": "2026-11-24T17:02:50Z"
+    },
+    "MZ": {
+      "wikidata_id": "Q1029",
+      "title": "Mozambique",
+      "revision_id": 1387374599,
+      "revision_timestamp": "2026-11-23T18:01:50Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387374599",
+      "sha256": "a06dfd2fd76c78738ce5adff86596d8b252c3aaf3ccb262258fdc30980f2b6b4",
+      "characters": 55684,
+      "retrieved_at_utc": "2026-11-24T17:02:54Z"
+    },
+    "NA": {
+      "wikidata_id": "Q1030",
+      "title": "Namibia",
+      "revision_id": 1386720009,
+      "revision_timestamp": "2026-11-20T04:26:11Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386720009",
+      "sha256": "69f0316b207b1f2f7e08354c549dc006bd2d45de24c2aaba070a92121c9448e6",
+      "characters": 67072,
+      "retrieved_at_utc": "2026-11-24T17:02:58Z"
+    },
+    "NE": {
+      "wikidata_id": "Q1032",
+      "title": "Niger",
+      "revision_id": 1387378412,
+      "revision_timestamp": "2026-11-23T18:23:41Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387378412",
+      "sha256": "bb0402ad522618748599e9b0f1778faa6d3be94a9679b8379de105c862a6d080",
+      "characters": 62242,
+      "retrieved_at_utc": "2026-11-24T17:03:02Z"
+    },
+    "NG": {
+      "wikidata_id": "Q1033",
+      "title": "Nigeria",
+      "revision_id": 1387129868,
+      "revision_timestamp": "2026-11-22T18:20:29Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387129868",
+      "sha256": "8f6a4cecd815f7b6192f26593a36c2fc77c029f3f60c1013a41dffb6abba4199",
+      "characters": 103035,
+      "retrieved_at_utc": "2026-11-24T17:03:07Z"
+    },
+    "NI": {
+      "wikidata_id": "Q811",
+      "title": "Nicaragua",
+      "revision_id": 1386603292,
+      "revision_timestamp": "2026-11-19T11:55:06Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386603292",
+      "sha256": "954f1c1894d2e5905c1f1fb7d36651a91c52d681d6a67d088a86a319b7c0be88",
+      "characters": 82788,
+      "retrieved_at_utc": "2026-11-24T17:03:11Z"
+    },
+    "NL": {
+      "wikidata_id": "Q29999",
+      "title": "Kingdom of the Netherlands",
+      "revision_id": 1383758000,
+      "revision_timestamp": "2026-11-04T17:48:23Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1383758000",
+      "sha256": "264049e5fc97b6a0989b450065cc89aa7cdf057a604205bc63d46aad44348f5b",
+      "characters": 38833,
+      "retrieved_at_utc": "2026-11-24T17:03:14Z"
+    },
+    "NO": {
+      "wikidata_id": "Q20",
+      "title": "Norway",
+      "revision_id": 1387327474,
+      "revision_timestamp": "2026-11-23T12:30:46Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387327474",
+      "sha256": "dcc83c0504592690d8382d5486be8ba75ea377dab8b95a53f3e55ba9ed3ed2bd",
+      "characters": 97954,
+      "retrieved_at_utc": "2026-11-24T17:03:19Z"
+    },
+    "NP": {
+      "wikidata_id": "Q837",
+      "title": "Nepal",
+      "revision_id": 1387264121,
+      "revision_timestamp": "2026-11-23T05:42:51Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387264121",
+      "sha256": "d9f52d23caae53d91187025adf85f6216f7471fa31382fa6bd4fdb2e01bb2813",
+      "characters": 86312,
+      "retrieved_at_utc": "2026-11-24T17:03:24Z"
+    },
+    "NR": {
+      "wikidata_id": "Q697",
+      "title": "Nauru",
+      "revision_id": 1387047475,
+      "revision_timestamp": "2026-11-22T04:45:21Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387047475",
+      "sha256": "104cdf30135cd0eb4c13b2e3d8fc85472262ff17ff9ffd8c41f3fabf774c969a",
+      "characters": 35810,
+      "retrieved_at_utc": "2026-11-24T17:03:28Z"
+    },
+    "NZ": {
+      "wikidata_id": "Q664",
+      "title": "New Zealand",
+      "revision_id": 1386664297,
+      "revision_timestamp": "2026-11-19T20:45:33Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386664297",
+      "sha256": "a55588a8a079cd4287fbc8cfc5c43ce91ca0f8b83907ff85440fad3567becdef",
+      "characters": 68849,
+      "retrieved_at_utc": "2026-11-24T17:03:32Z"
+    },
+    "OM": {
+      "wikidata_id": "Q842",
+      "title": "Oman",
+      "revision_id": 1387381416,
+      "revision_timestamp": "2026-11-23T18:39:16Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387381416",
+      "sha256": "c79d4adfb4ab9de18079e21691048ea491a454b779128c85043f88c23f80af1d",
+      "characters": 84352,
+      "retrieved_at_utc": "2026-11-24T17:03:37Z"
+    },
+    "PA": {
+      "wikidata_id": "Q804",
+      "title": "Panama",
+      "revision_id": 1386607284,
+      "revision_timestamp": "2026-11-19T12:43:55Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386607284",
+      "sha256": "0e4826e2626918b8855f1ca2c19ca0af05749d6d81f71d6d29fe9e36942919cf",
+      "characters": 65874,
+      "retrieved_at_utc": "2026-11-24T17:03:41Z"
+    },
+    "PE": {
+      "wikidata_id": "Q419",
+      "title": "Peru",
+      "revision_id": 1387566010,
+      "revision_timestamp": "2026-11-24T15:44:57Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387566010",
+      "sha256": "436e70b8696def282545a3bfa7ec95ee74a965741d7d7377a8b9346cef5ffefa",
+      "characters": 97639,
+      "retrieved_at_utc": "2026-11-24T17:03:45Z"
+    },
+    "PG": {
+      "wikidata_id": "Q691",
+      "title": "Papua New Guinea",
+      "revision_id": 1387527752,
+      "revision_timestamp": "2026-11-24T10:42:06Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387527752",
+      "sha256": "16e4c711bab40c25319801444c56c278fa8217717e2f57bcdb24d0a84056f093",
+      "characters": 77026,
+      "retrieved_at_utc": "2026-11-24T17:03:49Z"
+    },
+    "PH": {
+      "wikidata_id": "Q928",
+      "title": "Philippines",
+      "revision_id": 1387522554,
+      "revision_timestamp": "2026-11-24T09:54:39Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387522554",
+      "sha256": "fbf342a7a8b9312e010ee08936d073488b2a78e1ae61c9067f7cb703444fd299",
+      "characters": 72926,
+      "retrieved_at_utc": "2026-11-24T17:03:56Z"
+    },
+    "PK": {
+      "wikidata_id": "Q843",
+      "title": "Pakistan",
+      "revision_id": 1386776478,
+      "revision_timestamp": "2026-11-20T14:35:31Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386776478",
+      "sha256": "9013bb9eb4a7bf732ae90a6cc95e08a4ea681d7871951bb7b35ba7c7f18d8cb7",
+      "characters": 164682,
+      "retrieved_at_utc": "2026-11-24T17:04:02Z"
+    },
+    "PL": {
+      "wikidata_id": "Q36",
+      "title": "Poland",
+      "revision_id": 1387144480,
+      "revision_timestamp": "2026-11-22T19:41:26Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387144480",
+      "sha256": "3e05a343ebad97fbe198192f5b6d49810d5ad39cbd620c624cfdac1455446361",
+      "characters": 83233,
+      "retrieved_at_utc": "2026-11-24T17:04:07Z"
+    },
+    "PT": {
+      "wikidata_id": "Q45",
+      "title": "Portugal",
+      "revision_id": 1387141060,
+      "revision_timestamp": "2026-11-22T19:24:19Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387141060",
+      "sha256": "38ed74ad8207d435158fb479d1e288d5eae920688096a2ceab3c3ec148564948",
+      "characters": 57071,
+      "retrieved_at_utc": "2026-11-24T17:04:13Z"
+    },
+    "PW": {
+      "wikidata_id": "Q695",
+      "title": "Palau",
+      "revision_id": 1386664533,
+      "revision_timestamp": "2026-11-19T20:47:26Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386664533",
+      "sha256": "1804b5bd8a1c850761434c3d1149ecaddd7898e61988d5336d1411f3db129f1d",
+      "characters": 33516,
+      "retrieved_at_utc": "2026-11-24T17:04:17Z"
+    },
+    "PY": {
+      "wikidata_id": "Q733",
+      "title": "Paraguay",
+      "revision_id": 1387485480,
+      "revision_timestamp": "2026-11-24T04:01:59Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387485480",
+      "sha256": "e74499a79576511b5f9babe9d1c31a0367bd7c19ed5230668113a8809966ef84",
+      "characters": 55013,
+      "retrieved_at_utc": "2026-11-24T17:04:21Z"
+    },
+    "QA": {
+      "wikidata_id": "Q846",
+      "title": "Qatar",
+      "revision_id": 1387163233,
+      "revision_timestamp": "2026-11-22T21:21:02Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387163233",
+      "sha256": "e8366b3d6012d236234431ea982a2fa3f03fddf970fe7dc211bd901c6cdc9573",
+      "characters": 77626,
+      "retrieved_at_utc": "2026-11-24T17:04:26Z"
+    },
+    "RO": {
+      "wikidata_id": "Q218",
+      "title": "Romania",
+      "revision_id": 1386638816,
+      "revision_timestamp": "2026-11-19T17:22:30Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386638816",
+      "sha256": "5234a8af10d6e7d69facd53d21daf8e27f1ec2419a0545d0abbb100f6e0a1bd1",
+      "characters": 70341,
+      "retrieved_at_utc": "2026-11-24T17:04:30Z"
+    },
+    "RS": {
+      "wikidata_id": "Q403",
+      "title": "Serbia",
+      "revision_id": 1387330173,
+      "revision_timestamp": "2026-11-23T12:52:10Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387330173",
+      "sha256": "31fcd9305960364af4392ca9f1269fe79e2706a85565e60dbd60a1f069fe9781",
+      "characters": 104031,
+      "retrieved_at_utc": "2026-11-24T17:04:35Z"
+    },
+    "RU": {
+      "wikidata_id": "Q159",
+      "title": "Russia",
+      "revision_id": 1385581049,
+      "revision_timestamp": "2026-11-14T01:25:25Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1385581049",
+      "sha256": "2aafac4d3cb2fedf6883f91dc21a54807ba0b1440e378d5cbda324ab9b7936e9",
+      "characters": 101110,
+      "retrieved_at_utc": "2026-11-24T17:04:41Z"
+    },
+    "RW": {
+      "wikidata_id": "Q1037",
+      "title": "Rwanda",
+      "revision_id": 1387332417,
+      "revision_timestamp": "2026-11-23T13:08:20Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387332417",
+      "sha256": "8765f777d11b55c2a8feeb583bd3ac1f58b22e4606fab2f8828625e5ca86e61b",
+      "characters": 114067,
+      "retrieved_at_utc": "2026-11-24T17:04:47Z"
+    },
+    "SA": {
+      "wikidata_id": "Q851",
+      "title": "Saudi Arabia",
+      "revision_id": 1387561729,
+      "revision_timestamp": "2026-11-24T15:13:39Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387561729",
+      "sha256": "799999244dec4a8988d058d6d8ab048562bd91da4209af2c94a1c1d7973008bf",
+      "characters": 98370,
+      "retrieved_at_utc": "2026-11-24T17:04:53Z"
+    },
+    "SB": {
+      "wikidata_id": "Q685",
+      "title": "Solomon Islands",
+      "revision_id": 1386987659,
+      "revision_timestamp": "2026-11-21T21:36:55Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386987659",
+      "sha256": "3462f16ceac423bd716e4ef9f1d5e6660bf33b11f0a36110a785b27440573aee",
+      "characters": 66101,
+      "retrieved_at_utc": "2026-11-24T17:04:57Z"
+    },
+    "SC": {
+      "wikidata_id": "Q1042",
+      "title": "Seychelles",
+      "revision_id": 1384594059,
+      "revision_timestamp": "2026-11-09T01:30:51Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1384594059",
+      "sha256": "73ccf01d7933f5959585df1b11bf635038de7ea775e50c9652fb9382d5d65d64",
+      "characters": 43204,
+      "retrieved_at_utc": "2026-11-24T17:05:01Z"
+    },
+    "SD": {
+      "wikidata_id": "Q1049",
+      "title": "Sudan",
+      "revision_id": 1387422738,
+      "revision_timestamp": "2026-11-23T21:59:56Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387422738",
+      "sha256": "ffd8602b9a54fd62be8c2c2ff749cacb1a3c26d438dea38a1f766c70e59f7a6a",
+      "characters": 86886,
+      "retrieved_at_utc": "2026-11-24T17:05:05Z"
+    },
+    "SE": {
+      "wikidata_id": "Q34",
+      "title": "Sweden",
+      "revision_id": 1386797447,
+      "revision_timestamp": "2026-11-20T17:33:05Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386797447",
+      "sha256": "cfdf6ea9d77645e10984ddbdab9ea5c60b70229b48c06a93325d182204099700",
+      "characters": 97232,
+      "retrieved_at_utc": "2026-11-24T17:05:10Z"
+    },
+    "SG": {
+      "wikidata_id": "Q334",
+      "title": "Singapore",
+      "revision_id": 1387277074,
+      "revision_timestamp": "2026-11-23T07:14:57Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387277074",
+      "sha256": "25053627502d2883c7bfc4be71b09169fb2da72e6f9030c098912777ad261883",
+      "characters": 90148,
+      "retrieved_at_utc": "2026-11-24T17:05:15Z"
+    },
+    "SI": {
+      "wikidata_id": "Q215",
+      "title": "Slovenia",
+      "revision_id": 1384819716,
+      "revision_timestamp": "2026-11-10T05:09:20Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1384819716",
+      "sha256": "5cb0f2d0f5402c5a5b3f56b5442a97145145e7b8b4e08cb5117e55dc3d9ac776",
+      "characters": 92142,
+      "retrieved_at_utc": "2026-11-24T17:05:20Z"
+    },
+    "SK": {
+      "wikidata_id": "Q214",
+      "title": "Slovakia",
+      "revision_id": 1386665858,
+      "revision_timestamp": "2026-11-19T20:57:38Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386665858",
+      "sha256": "a388626560ed1bbddb182da072e409b1c56bfa1ebea60a34e4abb1521c2a28b7",
+      "characters": 91981,
+      "retrieved_at_utc": "2026-11-24T17:05:24Z"
+    },
+    "SL": {
+      "wikidata_id": "Q1044",
+      "title": "Sierra Leone",
+      "revision_id": 1386657754,
+      "revision_timestamp": "2026-11-19T19:52:49Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386657754",
+      "sha256": "7122f957a6a4a5016325c382954565aab4b73968b4f1b40fba676b23c7e6a4ba",
+      "characters": 98067,
+      "retrieved_at_utc": "2026-11-24T17:05:29Z"
+    },
+    "SM": {
+      "wikidata_id": "Q238",
+      "title": "San Marino",
+      "revision_id": 1387477655,
+      "revision_timestamp": "2026-11-24T03:03:56Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387477655",
+      "sha256": "80482ab126cc0ed4480918195882f0462449f86b66de71576f45f85fe593fc66",
+      "characters": 48196,
+      "retrieved_at_utc": "2026-11-24T17:05:33Z"
+    },
+    "SN": {
+      "wikidata_id": "Q1041",
+      "title": "Senegal",
+      "revision_id": 1387100495,
+      "revision_timestamp": "2026-11-22T14:45:50Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387100495",
+      "sha256": "6d02b00e8ae21a673898db7746252effac6e6a9431e2cf3ec2ff5f5fce270555",
+      "characters": 46757,
+      "retrieved_at_utc": "2026-11-24T17:05:38Z"
+    },
+    "SO": {
+      "wikidata_id": "Q1045",
+      "title": "Somalia",
+      "revision_id": 1387204125,
+      "revision_timestamp": "2026-11-23T00:57:12Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387204125",
+      "sha256": "1d833586f653a2a49280c6f0002ddf258a781e1337c1bebd1a4b5c6734d90963",
+      "characters": 91551,
+      "retrieved_at_utc": "2026-11-24T17:05:42Z"
+    },
+    "SR": {
+      "wikidata_id": "Q730",
+      "title": "Suriname",
+      "revision_id": 1387564812,
+      "revision_timestamp": "2026-11-24T15:37:29Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387564812",
+      "sha256": "8177da4adc76fe6df5eae39a883d01eba611658d4d7eb536ae439758d47acb4e",
+      "characters": 55498,
+      "retrieved_at_utc": "2026-11-24T17:05:46Z"
+    },
+    "SS": {
+      "wikidata_id": "Q958",
+      "title": "South Sudan",
+      "revision_id": 1386532146,
+      "revision_timestamp": "2026-11-19T01:38:47Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386532146",
+      "sha256": "e2e8c6acabd74d67655855654189177508f83f820b4d5ffafa8229f0f5ce8656",
+      "characters": 70980,
+      "retrieved_at_utc": "2026-11-24T17:05:50Z"
+    },
+    "ST": {
+      "wikidata_id": "Q1039",
+      "title": "São Tomé and Príncipe",
+      "revision_id": 1387091944,
+      "revision_timestamp": "2026-11-22T13:09:44Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387091944",
+      "sha256": "7f68c7ed3e6a608dbde1cacb16994adeb9520a4cb8067e08e37ab6fb4b752d6e",
+      "characters": 43135,
+      "retrieved_at_utc": "2026-11-24T17:05:54Z"
+    },
+    "SV": {
+      "wikidata_id": "Q792",
+      "title": "El Salvador",
+      "revision_id": 1387305786,
+      "revision_timestamp": "2026-11-23T09:58:15Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387305786",
+      "sha256": "b8ef720b1e007f6f1d9cd9fdad066b4b813f7a15c497c2c031523176e5ba29b0",
+      "characters": 79953,
+      "retrieved_at_utc": "2026-11-24T17:05:59Z"
+    },
+    "SY": {
+      "wikidata_id": "Q858",
+      "title": "Syria",
+      "revision_id": 1386680380,
+      "revision_timestamp": "2026-11-19T23:10:03Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386680380",
+      "sha256": "ca4c458763d1c599c07d12795b0148f34fd9c009fedf9b2c52f7f3186ef0f687",
+      "characters": 102437,
+      "retrieved_at_utc": "2026-11-24T17:06:05Z"
+    },
+    "SZ": {
+      "wikidata_id": "Q1050",
+      "title": "Eswatini",
+      "revision_id": 1386378834,
+      "revision_timestamp": "2026-11-18T05:35:05Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386378834",
+      "sha256": "ed1dd90577fb53bcb9ae2c90ef38371c951e5fab9ef16020f63f666c399f1241",
+      "characters": 50768,
+      "retrieved_at_utc": "2026-11-24T17:06:09Z"
+    },
+    "TD": {
+      "wikidata_id": "Q657",
+      "title": "Chad",
+      "revision_id": 1386520706,
+      "revision_timestamp": "2026-11-19T00:25:07Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386520706",
+      "sha256": "f57ae8e3858676f5ac7c4318428fb730d3632932aecff4294510741d400eb217",
+      "characters": 43181,
+      "retrieved_at_utc": "2026-11-24T17:06:12Z"
+    },
+    "TG": {
+      "wikidata_id": "Q945",
+      "title": "Togo",
+      "revision_id": 1386611432,
+      "revision_timestamp": "2026-11-19T13:25:13Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386611432",
+      "sha256": "10b9626468c52e91f55fe0a7c48b823cb4f35ddc9b3c8704c9d8e1438306cde9",
+      "characters": 45269,
+      "retrieved_at_utc": "2026-11-24T17:06:16Z"
+    },
+    "TH": {
+      "wikidata_id": "Q869",
+      "title": "Thailand",
+      "revision_id": 1387463176,
+      "revision_timestamp": "2026-11-24T01:38:55Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387463176",
+      "sha256": "d5fcf12db0070d044e6323e714076c4291e98ed6a24ebb3e999863bf95178b24",
+      "characters": 74751,
+      "retrieved_at_utc": "2026-11-24T17:06:21Z"
+    },
+    "TJ": {
+      "wikidata_id": "Q863",
+      "title": "Tajikistan",
+      "revision_id": 1387577231,
+      "revision_timestamp": "2026-11-24T16:56:46Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387577231",
+      "sha256": "f1614c00a417d04d09dbbe003e48b55174cdaa68c77516ed51d4c09d464d705d",
+      "characters": 47947,
+      "retrieved_at_utc": "2026-11-24T17:06:25Z"
+    },
+    "TL": {
+      "wikidata_id": "Q574",
+      "title": "Timor-Leste",
+      "revision_id": 1386997697,
+      "revision_timestamp": "2026-11-21T22:39:10Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386997697",
+      "sha256": "37dabf73e0b03f33b95ccd580efe5055681eca37272a66b608fadd63850a45f2",
+      "characters": 53203,
+      "retrieved_at_utc": "2026-11-24T17:06:30Z"
+    },
+    "TM": {
+      "wikidata_id": "Q874",
+      "title": "Turkmenistan",
+      "revision_id": 1386548462,
+      "revision_timestamp": "2026-11-19T03:15:08Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386548462",
+      "sha256": "4db166a30b5350c6b5cfbdcf15d042ce8037e48921a4d185e3fbe21fddea7e3f",
+      "characters": 64089,
+      "retrieved_at_utc": "2026-11-24T17:06:35Z"
+    },
+    "TN": {
+      "wikidata_id": "Q948",
+      "title": "Tunisia",
+      "revision_id": 1386700637,
+      "revision_timestamp": "2026-11-20T01:39:43Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386700637",
+      "sha256": "49b6e6a9f5e12e4f6f45afecb96540763c49d0a1c341dc4df2e14d6a1418e1e8",
+      "characters": 67696,
+      "retrieved_at_utc": "2026-11-24T17:06:40Z"
+    },
+    "TO": {
+      "wikidata_id": "Q678",
+      "title": "Tonga",
+      "revision_id": 1386987676,
+      "revision_timestamp": "2026-11-21T21:37:03Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386987676",
+      "sha256": "419215b11595e32c333d326448ef8b989cdaf5168630993810dd8e0cb5a7fc67",
+      "characters": 44459,
+      "retrieved_at_utc": "2026-11-24T17:06:43Z"
+    },
+    "TR": {
+      "wikidata_id": "Q43",
+      "title": "Turkey",
+      "revision_id": 1386446668,
+      "revision_timestamp": "2026-11-18T16:20:59Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386446668",
+      "sha256": "854d7fefe804bb662cbb60a810c948938bff83a3acee8f7bed17c92b1f6d6677",
+      "characters": 93226,
+      "retrieved_at_utc": "2026-11-24T17:06:50Z"
+    },
+    "TT": {
+      "wikidata_id": "Q754",
+      "title": "Trinidad and Tobago",
+      "revision_id": 1386733559,
+      "revision_timestamp": "2026-11-20T06:41:39Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386733559",
+      "sha256": "20406376fdddf8761d3892036d41e16ec5a262fc0c4251d3e2c218b31ae7b99e",
+      "characters": 89437,
+      "retrieved_at_utc": "2026-11-24T17:06:55Z"
+    },
+    "TV": {
+      "wikidata_id": "Q672",
+      "title": "Tuvalu",
+      "revision_id": 1386987689,
+      "revision_timestamp": "2026-11-21T21:37:07Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386987689",
+      "sha256": "75d4107d877e2e5c43c76218f52a1ed37530a3fb2284d7679606c9163e6cb319",
+      "characters": 88656,
+      "retrieved_at_utc": "2026-11-24T17:07:00Z"
+    },
+    "TW": {
+      "wikidata_id": "Q865",
+      "title": "Taiwan",
+      "revision_id": 1387240897,
+      "revision_timestamp": "2026-11-23T03:25:42Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387240897",
+      "sha256": "465aaef687f6b80814ca97ae5635fead20dfb0054afefff9a8c2a07530cb1f24",
+      "characters": 102985,
+      "retrieved_at_utc": "2026-11-24T17:07:04Z"
+    },
+    "TZ": {
+      "wikidata_id": "Q924",
+      "title": "Tanzania",
+      "revision_id": 1387468955,
+      "revision_timestamp": "2026-11-24T02:13:59Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387468955",
+      "sha256": "7bd7ce2824e4c0b7df0ac5a05ba0dbbdd43297978a1a1842b5609e2ec3717dfe",
+      "characters": 82334,
+      "retrieved_at_utc": "2026-11-24T17:07:09Z"
+    },
+    "UA": {
+      "wikidata_id": "Q212",
+      "title": "Ukraine",
+      "revision_id": 1386666930,
+      "revision_timestamp": "2026-11-19T21:05:55Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386666930",
+      "sha256": "a241fcee5e28d81212ecf49e3401a8a3d045bdb6768c6486503b9c930e34d955",
+      "characters": 92000,
+      "retrieved_at_utc": "2026-11-24T17:07:14Z"
+    },
+    "UG": {
+      "wikidata_id": "Q1036",
+      "title": "Uganda",
+      "revision_id": 1386579643,
+      "revision_timestamp": "2026-11-19T07:05:15Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386579643",
+      "sha256": "298b836b8e4cc1fcac5b926468c63b3882c3bb55a59788da708bddba4d786d55",
+      "characters": 78291,
+      "retrieved_at_utc": "2026-11-24T17:07:18Z"
+    },
+    "US": {
+      "wikidata_id": "Q30",
+      "title": "United States",
+      "revision_id": 1387230683,
+      "revision_timestamp": "2026-11-23T02:39:53Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387230683",
+      "sha256": "3e49fb726600133c61a3d30da0645091e25ebe1c3ea5c799931d15e227e8f43f",
+      "characters": 96833,
+      "retrieved_at_utc": "2026-11-24T17:07:24Z"
+    },
+    "UY": {
+      "wikidata_id": "Q77",
+      "title": "Uruguay",
+      "revision_id": 1387338426,
+      "revision_timestamp": "2026-11-23T13:50:33Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387338426",
+      "sha256": "32f9b64a22a26d245d052cdf117deb11bde6a1013a017e4ca5e41dafbba2d81e",
+      "characters": 60601,
+      "retrieved_at_utc": "2026-11-24T17:07:28Z"
+    },
+    "UZ": {
+      "wikidata_id": "Q265",
+      "title": "Uzbekistan",
+      "revision_id": 1386699456,
+      "revision_timestamp": "2026-11-20T01:31:13Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386699456",
+      "sha256": "2fceac603d916a5f806fecceb0138f5a72d75d9e7d9664a246053f4c7aa9f1ac",
+      "characters": 73441,
+      "retrieved_at_utc": "2026-11-24T17:07:32Z"
+    },
+    "VC": {
+      "wikidata_id": "Q757",
+      "title": "Saint Vincent and the Grenadines",
+      "revision_id": 1386665587,
+      "revision_timestamp": "2026-11-19T20:55:35Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386665587",
+      "sha256": "b8c29ebbad3721845546b401627209db377d3d3d8b7475c0992dc29b3e0818b4",
+      "characters": 26835,
+      "retrieved_at_utc": "2026-11-24T17:07:36Z"
+    },
+    "VE": {
+      "wikidata_id": "Q717",
+      "title": "Venezuela",
+      "revision_id": 1387495424,
+      "revision_timestamp": "2026-11-24T05:27:18Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387495424",
+      "sha256": "a751848100d6965b4bee89714836eb9bc81036434e44546e1c6dfc5786b4898d",
+      "characters": 104450,
+      "retrieved_at_utc": "2026-11-24T17:07:42Z"
+    },
+    "VN": {
+      "wikidata_id": "Q881",
+      "title": "Vietnam",
+      "revision_id": 1386938611,
+      "revision_timestamp": "2026-11-21T16:02:38Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386938611",
+      "sha256": "eea1acc86f72accae924633ddaa6849279e4303d1a2c1caf96342c9b6287f4fb",
+      "characters": 153517,
+      "retrieved_at_utc": "2026-11-24T17:07:47Z"
+    },
+    "VU": {
+      "wikidata_id": "Q686",
+      "title": "Vanuatu",
+      "revision_id": 1387233935,
+      "revision_timestamp": "2026-11-23T02:53:04Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387233935",
+      "sha256": "7bccc11cce5a899c8908f8c5cb12d8e3235f9280e02da7b3cc8415fa27571154",
+      "characters": 65037,
+      "retrieved_at_utc": "2026-11-24T17:07:51Z"
+    },
+    "WS": {
+      "wikidata_id": "Q683",
+      "title": "Samoa",
+      "revision_id": 1386202220,
+      "revision_timestamp": "2026-11-17T06:35:43Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386202220",
+      "sha256": "1aefc8c115324998e8c4680845f89791d6a6167d8080db72e0be2ecb8886d14e",
+      "characters": 49967,
+      "retrieved_at_utc": "2026-11-24T17:07:55Z"
+    },
+    "YE": {
+      "wikidata_id": "Q805",
+      "title": "Yemen",
+      "revision_id": 1387513451,
+      "revision_timestamp": "2026-11-24T08:26:49Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387513451",
+      "sha256": "9fa47b1bc20d0534b438de70ec4203123341f729e83c634c9fc7cbd67b10074e",
+      "characters": 73256,
+      "retrieved_at_utc": "2026-11-24T17:07:59Z"
+    },
+    "ZA": {
+      "wikidata_id": "Q258",
+      "title": "South Africa",
+      "revision_id": 1387149923,
+      "revision_timestamp": "2026-11-22T20:07:25Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387149923",
+      "sha256": "2c4c6e724129af922b95883dcd3e5c2017b5e77eef6ca8227084f3a96857115a",
+      "characters": 92269,
+      "retrieved_at_utc": "2026-11-24T17:08:04Z"
+    },
+    "ZM": {
+      "wikidata_id": "Q953",
+      "title": "Zambia",
+      "revision_id": 1386970070,
+      "revision_timestamp": "2026-11-21T19:42:43Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1386970070",
+      "sha256": "3e3c54ae9931ea386ffc054f48e20272474dfd47fd4bcf85f64564314c07f385",
+      "characters": 59838,
+      "retrieved_at_utc": "2026-11-24T17:08:07Z"
+    },
+    "ZW": {
+      "wikidata_id": "Q954",
+      "title": "Zimbabwe",
+      "revision_id": 1387255429,
+      "revision_timestamp": "2026-11-23T04:49:08Z",
+      "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387255429",
+      "sha256": "266fd9f4e87f09518b27fd4f59edfb1c447383a091b1c60f4ae622dd619bbdc2",
+      "characters": 83353,
+      "retrieved_at_utc": "2026-11-24T17:08:13Z"
+    }
+  },
+  "complete": true
+}
