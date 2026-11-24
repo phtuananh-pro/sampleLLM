@@ -92,7 +92,8 @@ def test_inference_loads_every_learned_stage(complete_smoke_root, directory, sta
 
 
 def test_auto_mode_resolves_from_checkpoint_stage() -> None:
-    assert resolve_inference_mode("auto", "pretrained") == "completion"\n    assert resolve_inference_mode("auto", "cpt") == "completion"
+    assert resolve_inference_mode("auto", "pretrained") == "completion"
+    assert resolve_inference_mode("auto", "cpt") == "completion"
     assert resolve_inference_mode("auto", "sft") == "chat"
     assert resolve_inference_mode("auto", "dpo") == "chat"
     assert resolve_inference_mode("completion", "dpo") == "completion"
