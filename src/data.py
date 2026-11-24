@@ -14,7 +14,6 @@ from typing import Any, Iterable
 from datasets import Dataset
 
 from .chat_template import validate_messages
-from .constants import EOS_TOKEN
 
 
 def require_file(path: str | Path, purpose: str) -> Path:
@@ -55,18 +54,6 @@ def load_text(path: str | Path) -> str:
     if not text.strip():
         raise ValueError(f"Text corpus is empty: {source}")
     return text
-
-
-def validate_eos_tokenizer(tokenizer: Any) -> None:
-    """Require the literal corpus EOS marker to be one registered token ID."""
-
-    encoded = tokenizer(EOS_TOKEN, add_special_tokens=False)["input_ids"]
-    expected = [tokenizer.eos_token_id]
-    if encoded != expected:
-        raise ValueError(
-            f"Tokenizer must encode literal {EOS_TOKEN!r} as exactly "
-            f"[eos_token_id]={expected}; got {encoded}"
-        )
 
 
 def validate_sft_record(record: dict[str, Any], location: str = "SFT record") -> None:

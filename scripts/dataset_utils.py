@@ -10,27 +10,9 @@ from typing import Any, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.constants import EOS_TOKEN
 
 MIXTURE_GENERATOR_VERSION = "geography-mix-v1"
 BASE_MIXTURE_GENERATOR_VERSION = "geography-base-eos-v1"
-
-
-def write_pretraining_document(handle: Any, text: str) -> bool:
-    """Write one logical Base document with exactly one trailing EOS marker."""
-
-    value = (text or "").strip()
-    if not value:
-        return False
-    while value.endswith(EOS_TOKEN):
-        value = value[: -len(EOS_TOKEN)].rstrip()
-    if not value:
-        return False
-    handle.write(value)
-    handle.write("\n")
-    handle.write(EOS_TOKEN)
-    handle.write("\n")
-    return True
 
 
 def sha256(path: Path) -> str:

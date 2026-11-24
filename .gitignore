@@ -1,11 +1,9 @@
 # Private files
 instructions/*
-# Generated stage datasets (canonical source lives in geography/source/).
+# Generated training datasets; the canonical country index and Wikipedia snapshot remain committed.
 data/
 
-# Model outputs
-# models/
-tokenizer/
+# Downloaded Qwen weights and learned adapter checkpoints
 checkpoints/*
 !checkpoints/.gitkeep
 reports/
@@ -47,6 +45,4 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
-# Raw Wikidata extraction drafts must be reviewed, not accidentally committed
-geography/source/*.candidate.jsonl
-geography/source/*.candidate.json
+# Country-index regeneration is intentionally not part of this repo.
