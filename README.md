@@ -1,244 +1,163 @@
 # sampleLLM — Funny Geography Chatbot
 
-A **small, from-scratch decoder-only language model** illustrating the lifecycle
-**Base pretraining → supervised fine-tuning (SFT) → direct preference optimization (DPO)**.
-The objective is to *observe model behavior changing through three independently
-loadable checkpoints*, not to claim production-quality geographic accuracy.
+A practical, small-scale illustration of **[Frontier Models Guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/)**, using a **pretrained foundation model** instead of repeating the from-scratch pretraining already illustrated by `sampleGPT` and `sampleJokesGPT`.
 
-The experiment is related to [Frontier Models Guide — Part V](https://frontiermodels.guide).
-There is **no RAG, runtime retrieval, Wikipedia lookup at inference, or pretrained model**.
-
-## Architecture
+**Goal:** compare four independently loadable model states, keeping all geography knowledge *inside the weights* at inference. No retrieval, RAG, web queries or agent runtime.
 
 ```text
-ONE-TIME MAINTAINER WORK                       CLONING READER
-------------------------                       --------------
-194-country index (CC0)
-        |
-        +--> Wikipedia article snapshot ------- committed geography/knowledge/
-                       (CC BY-SA 4.0)                       |
-                                                             +-----------------+
-                                                     scripts/prepare_data.py   |
-                                                             |                 |
-                        FineWeb-Edu (pinned) -----------------+                 |
-                                                             |                 |
-                              Base  <--- Wiki article paragraphs + FineWeb ----+
-                              SFT   <--- grounded Q&A from facts and articles
-                              DPO   <--- preferred correct + playful vs plain
-                              Eval  <--- held-out phrasing of factual questions
-                                                             |
-                            tokenizer + random tiny Llama -> 01_base
-                                           01_base + SFT    -> 02_sft
-                                           02_sft + DPO    -> 03_dpo
-                                                             |
-                                                Direct checkpoint inference
+COMMITTED INPUT                          MODEL LIFECYCLE
+geography/source/   (Wikidata CC0)       00_pretrained  Qwen3-0.6B-Base
+geography/knowledge/ (Wikipedia CC BY-SA)       |
+         |                                      v
+         +-> deterministic datasets   01_cpt   continued pretraining (LoRA)
+                      |                         |
+                      +---- grounded Q&A ------> 02_sft   supervised fine-tuning
+                      |                         |
+                      +---- ranked responses -> 03_dpo   preference optimization
+                                                |
+                                           direct inference
 ```
 
-**Important:** The committed article snapshot is the knowledge base. Generated
-`data/` is *derived training data* and is deliberately Git-ignored. No reader
-should fetch Wikipedia or run Wikidata queries to prepare data.
+`00_pretrained` contains the downloaded immutable upstream model and its tokenizer. `01_cpt`, `02_sft`, and `03_dpo` are **cumulative LoRA adapters**, not three copies of the full 0.6B backbone.
 
-## For readers — prepare everything with ONE command
+## 1. Install
 
-Prerequisites: Python 3.11+, suitable PyTorch/CUDA and the dependencies
-in `requirements.txt`. Use a dedicated virtual environment for this repo.
+Python 3.12 is recommended. Use a dedicated virtual environment, with NVIDIA CUDA support for GPU training (tested target: **RTX 3060 12 GB**, but VRAM fit still requires a local pilot).
 
-PowerShell:
+Windows PowerShell, from the repository root:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python -c "import torch,peft,trl; print('CUDA:',torch.cuda.is_available()); print('GPU:',torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU only')"
+```
 
-# First, a small data/pipeline pilot:
+On Linux, activate with `source .venv/bin/activate` instead. The repo pins Transformers/TRL/Torch versions in `requirements.txt`; use a compatible CUDA wheel for your OS/driver. Initial installation needs internet.
+
+## 2. Prepare datasets
+
+**All 194 country articles are already committed to Git.** Do not run Wikipedia/Wikidata download scripts. One local command creates four stage datasets:
+
+```powershell
 python scripts/prepare_data.py --profile test
-
-# Then the full preparation when you are ready:
-python scripts/prepare_data.py --profile full
-```
-
-Bash:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python scripts/prepare_data.py --profile test
-python scripts/prepare_data.py --profile full
-```
-
-The command:
-
-1. Verifies every article, its SHA-256 and source revision against
-   `geography/knowledge/manifest.json` and the country index.
-2. Builds **Base** paragraph-level train/validation data from Wikipedia.
-3. Builds **SFT** factual questions plus Wikipedia-extracted country overviews.
-4. Builds **DPO** preference pairs holding the factual answer fixed while adding
-   a light, deterministic joke to the preferred answer.
-5. Builds **held-out evaluation prompts** with distinct phrasings.
-6. Downloads/reuses a **pinned FineWeb-Edu subset**, mixes it with the Wikipedia
-   paragraphs **without duplicating Wikipedia paragraphs**, and validates all
-   generated stages.
-
-No training occurs during this command. FineWeb-Edu is downloaded only when
-the local cache is missing or `--force` is requested. `test` targets
-8,000 FineWeb training tokens and 1,000 validation tokens. `full` currently
-targets 95 million and 1 million respectively; that download and subsequent
-training can be substantial.
-
-Outputs (all Git-ignored):
-
-```text
-data/
-  base/
-    wikipedia_train.jsonl
-    wikipedia_validation.jsonl
-    wikipedia_manifest.json
-    public/fineweb_train.jsonl
-    public/fineweb_validation.jsonl
-    public/source_manifest.json
-    train.txt
-    validation.txt
-    dataset_manifest.json
-  sft/train.jsonl, validation.jsonl, dataset_manifest.json
-  dpo/train.jsonl, validation.jsonl, dataset_manifest.json
-  eval/geography_eval.jsonl, dataset_manifest.json
-```
-
-`data/base/dataset_manifest.json` records the **realized Wikipedia share**.
-`--geography-share 0.10` is only an *advisory goal*; unlike the old synthetic
-generator, the mixer does **not** repeat country paragraphs to force that
-percentage. Larger FineWeb datasets can therefore dilute geographic facts.
-Inspect the actual share before expensive training.
-
-## For the maintainer — create the committed knowledge snapshot ONCE
-
-**This source-building step is separate from the reader workflow.** The
-scripts, not the articles, can be committed before the first download.
-
-```powershell
-python -m pip install beautifulsoup4
-python scripts/fetch_wikipedia_knowledge.py --limit 2   # optional test
-python scripts/fetch_wikipedia_knowledge.py             # resumes, completes all 194
-```
-
-The downloader:
-
-- Reads the existing **194-country index** (`geography/source/countries.jsonl`).
-- Resolves each country's correct English Wikipedia title from its Wikidata
-  sitelink; this avoids ambiguous manual titles.
-- Downloads the **article at a specific revision ID** via the Wikipedia API.
-- Converts article text (headings, prose, lists, readable infobox fields) to
-  Markdown in `geography/knowledge/articles/AD.md`, `AU.md`, etc.
-- Writes `geography/knowledge/manifest.json` containing the permalink,
-  revision ID/time, timestamp, country ID and exact article-file SHA-256.
-- Resumes after interruptions and respects API backoff. A descriptive
-  User-Agent with a working contact is required by Wikimedia; use
-  `--user-agent "sampleLLM/1.0 (contact@example.org)"` as appropriate.
-
-Before committing, inspect sample articles, confirm **194/194 entries** and
-`complete: true`, then run:
-
-```powershell
-python scripts/validate_wikipedia_knowledge.py
-git add geography/knowledge
-git commit -m "data: freeze English Wikipedia country-article snapshot"
-git push
-```
-
-**A snapshot does not automatically become part of Git.** Review it first.
-Downloaded article text is copyrighted under **CC BY-SA 4.0**, not the
-repository's Apache-2.0 source-code license. See
-[knowledge attribution and license](geography/knowledge/README.md). Articles
-were transformed to Markdown; the permanent revision URLs let readers
-review the source and contributor history. Images are not included.
-
-Do not rerun the downloader just to prepare models. Revisions are meant to be
-stable between experiments; refreshing them is an explicit maintainer update
-and requires regenerating derived datasets. The original country dataset and
-Wikidata extraction utilities remain solely as a structured factual index.
-
-## Train: one model, three checkpoints
-
-First inspect `data/` and complete the tiny CPU smoke check:
-
-```powershell
 python scripts/validate_datasets.py all
-.\scripts\run_smoke_pipeline.ps1
 ```
 
-On Linux/macOS: `bash scripts/run_smoke_pipeline.sh`.
-
-For a **quick Base GPU mechanics check** on a separate checkpoint:
+For the full source corpus:
 
 ```powershell
-python -m src.train_tokenizer --input data/base/train.txt --output data/base/tokenizer_pilot --vocab-size 4096 --model-max-length 1024
-python -m src.pretrain --config configs/tiny_llama.json --tokenizer data/base/tokenizer_pilot --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/base_pilot --max-steps 10 --batch-size 2 --device auto --log-steps 1 --disable-tqdm
+python scripts/prepare_data.py --profile full
 ```
 
-After verifying quality and sizing, train the normal three-stage lineage:
+The process checks the article revisions and SHA-256 hashes, then produces:
+
+| Folder (Git-ignored) | Use |
+|---|---|
+| `data/cpt/train.txt`, `validation.txt` | Wikipedia paragraphs for next-token continued pretraining |
+| `data/sft/train.jsonl`, `validation.jsonl` | Geography questions + correct answers |
+| `data/dpo/train.jsonl`, `validation.jsonl` | Accurate playful vs accurate plain response pairs |
+| `data/eval/geography_eval.jsonl` | Differently worded held-out evaluation prompts |
+
+Each stage has a source-fingerprint manifest. `test` uses fewer article paragraphs for a mechanics check; `full` uses the complete cleaned text. **No FineWeb-Edu download, new tokenizer training, or artificial Wikipedia repetition is required.**
+
+The SFT/DPO examples are deliberately educational rather than production-grade: chiefly capitals, continents and short Wikipedia excerpts; DPO uses simple deterministic humor variants. Article coverage is much broader than the Q&A coverage. Eval phrasing is held out, but underlying country facts overlap with training.
+
+## 3. Training
+
+First download the upstream **Base, not Instruct** model once:
 
 ```powershell
-python scripts/run_pipeline.py --stages all --profile full
+python -m src.download_pretrained
 ```
 
-The orchestrator revalidates its datasets, creates one tokenizer from the mixed
-Base corpus, and saves separately loadable `checkpoints/01_base`,
-`02_sft` and `03_dpo`. **Existing checkpoints are never silently overwritten.**
+This pins the resolved Hugging Face revision of [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base) under `checkpoints/00_pretrained/`, with a provenance manifest. Model weights are Git-ignored.
 
-Or train Base directly after building your final tokenizer:
+### Recommended RTX 3060 pilot
+
+Run **a few CPT optimizer steps** before launching a whole pipeline. The separate output name preserves the real lineage paths:
 
 ```powershell
-python -m src.train_tokenizer --input data/base/train.txt --output tokenizer --vocab-size 4096 --model-max-length 1024
-python -m src.pretrain --config configs/tiny_llama.json --tokenizer tokenizer --train-data data/base/train.txt --validation-data data/base/validation.txt --output checkpoints/01_base --device auto
+python -m src.train --stage cpt --output checkpoints/01_cpt_pilot --max-steps 3 --context-length 512 --batch-size 1 --gradient-accumulation-steps 8 --device cuda --log-steps 1 --disable-tqdm
 ```
 
-Each trainer prints timestamp, current optimizer step/total steps, loss,
-learning rate, elapsed time and approximate ETA. The final checkpoint
-summaries include parameter counts, model architecture, device, metrics,
-disk size and total time. `--log-steps 1` prints each update.
-
-### Compare checkpoints
+For full stage execution, start with no `checkpoints/01_cpt`, `02_sft`, or `03_dpo` directories:
 
 ```powershell
-python -m src.infer --checkpoint checkpoints/01_base --mode completion --prompt "Denmark is"
-python -m src.infer --checkpoint checkpoints/02_sft --prompt "What is the capital of Denmark?"
-python -m src.infer --checkpoint checkpoints/03_dpo --prompt "What is the capital of Denmark?"
-python -m src.compare_stages --eval-data data/eval/geography_eval.jsonl --max-prompts 10
+python scripts/run_pipeline.py --stages all --profile full --device cuda
 ```
 
-## What the experiment demonstrates (and does NOT demonstrate)
+The pipeline prepares the datasets, downloads/reuses the pinned source model, trains CPT → SFT → DPO, compares checkpoints and records a report in `reports/`. Existing trained checkpoint directories are **never silently overwritten**.
 
-| Stage | What changes | Evidence |
-|---|---|---|
-| Base | Random weights learn to continue real Wikipedia/FineWeb text | Next-token training loss, checkpoint |
-| SFT | A checkpoint learns to answer grounded questions | Held-out prompts, answers |
-| DPO | A frozen SFT reference and trainable policy learn chosen/rejected preferences | Preference margins and side-by-side outputs |
+Individual stages can also be run after the previous checkpoint exists:
 
-**Limitations:** A tiny model trained from scratch may not recall even common
-facts. The article corpus is much richer than the generated SFT/DPO questions;
-the first SFT/DPO generator is intentionally simple and mainly covers capitals,
-continents and extractive country summaries. The jokes are deterministic
-**placeholders to demonstrate DPO mechanics**, not a validated funny dataset.
-Review generated Q&A and preferences before serious training, and extend them
-with grounded, human-reviewed examples if quality matters. Same-country
-held-out text tests new wording, not truly unseen knowledge.
+```powershell
+python -m src.train --stage cpt --device cuda
+python -m src.train --stage sft --device cuda
+python -m src.train --stage dpo --device cuda
+```
 
-Wikipedia article text and its derived datasets may carry share-alike
-obligations; do not label them Apache-2.0. The code itself is
-[Apache-2.0](LICENSE); Wikidata structured facts are CC0.
+**Default memory-first settings:** batch size 1, gradient accumulation 8, sequence cap 512 tokens, LoRA rank 16, no 4-bit quantization. BF16 is used if supported by the GPU, otherwise FP16. Actual VRAM usage depends on software versions and batch lengths. If a pilot exceeds 12 GB, reduce `--context-length` (for example 256) before changing anything else.
 
-## Repository layout
+Each stage prints local timestamps, **optimizer step / total steps**, loss, learning rate, elapsed time, approximate ETA, checkpoint architecture, trainable parameter count, and total elapsed duration. `stage_manifest.json` records checkpoint ancestry, tokenizer identity, training arguments, data fingerprint, steps and measured losses.
 
-- `geography/source/`: stable structured country index (194 entries)
-- `geography/knowledge/`: committed English Wikipedia article snapshots
-- `scripts/fetch_wikipedia_knowledge.py`: **maintainer-only** acquisition
-- `scripts/validate_wikipedia_knowledge.py`: source completeness and hashes
-- `scripts/prepare_data.py`: **one-command reader preparation**
-- `scripts/build_wikipedia_datasets.py`: Base, SFT, DPO and evaluation examples
-- `scripts/prepare_base_public.py`: pinned FineWeb-Edu collector
-- `scripts/build_base_dataset.py`: non-repeating mixed next-token corpus
-- `src/train_tokenizer.py`, `src/pretrain.py`: tokenizer and Base
-- `src/posttrain_sft.py`, `src/posttrain_dpo.py`: post-training
-- `src/infer.py`, `src/compare_stages.py`: inference and comparison
-- `tests/`: reproducibility, structure, source and checkpoint mechanics
+## 4. Inference and comparison
+
+Run each **fixed-weight** checkpoint independently (GPU or CPU):
+
+```powershell
+python -m src.infer --checkpoint checkpoints/00_pretrained --mode completion --prompt "France is a country"
+python -m src.infer --checkpoint checkpoints/01_cpt --mode completion --prompt "France is a country"
+python -m src.infer --checkpoint checkpoints/02_sft --prompt "What is the capital of France?"
+python -m src.infer --checkpoint checkpoints/03_dpo --prompt "What is the capital of France?"
+```
+
+Omit `--prompt` to use the interactive terminal chatbot. In automatic mode, the pretrained/CPT states perform **text completion**, and SFT/DPO perform **chat** via the **original Qwen tokenizer's chat template**.
+
+```powershell
+python -m src.compare_stages --max-prompts 10 --device cuda
+```
+
+This prints the same evaluation questions across all four checkpoints, with simple factual diagnostics; humor and factual reliability still require independent review. A small trained model can hallucinate even well-known facts.
+
+## 5. What this teaches from FMg Part V
+
+This repository operationalizes the **model-state/checkpoint lifecycle**, not the whole production runtime described in Part V. Read [FMg](https://frontiermodels.guide/) → **Part V: LLMs in Reality**, especially:
+
+| FMg chapter / concept | Code / experiment |
+|---|---|
+| **V.2–V.4 — data collection, cleaning and mixture** | Reviewed country index, frozen Wikipedia revisions, deterministic examples, data/provenance manifests |
+| **V.5 §16 — continued pretraining** | `01_cpt`: next-token optimization on geography text; measures whether domain adaptation helps |
+| **V.6 — post-training (SFT)** | `02_sft`: completion-only supervised loss to teach answers, not just continuations |
+| **V.6 §9 — Direct Preference Optimization** | `03_dpo`: increase the chosen/rejected preference margin relative to a frozen SFT reference |
+| **V.6 §18 — LoRA / parameter-efficient adaptation** | Frozen Qwen backbone plus trainable low-rank matrices, `W' = W + AB` |
+| **V.7 — evaluation** | Held-out prompts, factual regression checks, before/after checkpoint comparison |
+| **V.8–V.9 — inference and model artifacts** | Fixed checkpoint weights; reusable adapter files and traceable tokenizer/model lineage |
+
+**CPT** modifies a pretrained language-model distribution using domain text; it may improve geographic continuation but can also cause forgetting. **SFT** changes the response policy through explicit examples. **DPO** changes relative answer preference, not the underlying facts. **LoRA** keeps the large weight matrix frozen and trains small added low-rank updates, reducing GPU memory use. In DPO, two named adapters on one backbone make the frozen **SFT reference** visible without loading a second full Qwen backbone.
+
+**Critical experiments:** Compare CPT against the original Base and DPO against SFT on the *same* prompts. A lower training loss alone is not evidence of better factuality, humor, or generalization. Training changes weights; inference and any external application runtime do not.
+
+Related examples: [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT) illustrate Part IV-scale training from scratch. `sampleFMgLLM` separately addresses retrieval and application runtime, which are intentionally absent here.
+
+## 6. Script arguments — quick reference
+
+| Script | Key arguments |
+|---|---|
+| `scripts/prepare_data.py` | `--profile test\|full` (default full); `--seed 42`; `--force` regenerates derived local files |
+| `python -m src.download_pretrained` | `--revision main\|<sha>`; `--output checkpoints/00_pretrained` |
+| `python -m src.train` | **Required** `--stage cpt\|sft\|dpo`; optional `--checkpoint`, `--output`, `--train-data`, `--validation-data` |
+| `src.train` optimization | `--epochs 1`; `--max-steps -1` (epochs), `--learning-rate`, `--weight-decay 0.01`; `--seed 42` |
+| `src.train` memory | `--device auto\|cuda\|cpu`; `--context-length 512`; `--batch-size 1`; `--eval-batch-size 1`; `--gradient-accumulation-steps 8` |
+| `src.train` LoRA/DPO | CPT: `--lora-rank 16`, `--lora-alpha 32`, `--lora-dropout 0.05`; DPO: `--beta 0.1`. SFT/DPO inherit the CPT adapter layout |
+| `src.train` logging | `--log-steps 25`, `--disable-tqdm`, `--max-train-examples`, `--max-eval-examples` |
+| `scripts/run_pipeline.py` | `--stages all\|cpt\|cpt+sft\|sft\|sft+dpo\|dpo`; `--profile test\|full`; `--device`; `--max-steps`; `--context-length`; `--force-data`; `--skip-compare` |
+| `python -m src.infer` | `--checkpoint`; `--mode auto\|completion\|chat`; `--prompt`; `--system`; `--max-new-tokens 100`; `--temperature 0`; `--device`; `--show-context-text` |
+| `python -m src.compare_stages` | `--pretrained`, `--cpt`, `--sft`, `--assistant`; `--eval-data`; `--max-prompts`; `--max-new-tokens 100`; `--device` |
+
+Use `--help` on any script for the authoritative parser defaults.
+
+## Licensing
+
+Program code: [Apache-2.0](LICENSE). Structured geography facts: Wikidata **CC0**. Frozen/adapted Wikipedia articles and derivatives: **CC BY-SA 4.0**, with per-article attribution and source revisions in [geography/knowledge/manifest.json](geography/knowledge/manifest.json). Upstream Qwen model and external datasets retain their respective licenses. Do not relabel Wikipedia content as Apache-2.0.
