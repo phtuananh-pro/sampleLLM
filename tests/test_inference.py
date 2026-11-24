@@ -82,25 +82,25 @@ def test_prepared_input_exposes_the_exact_left_truncated_model_ids() -> None:
 
 @pytest.mark.parametrize(
     ("directory", "stage"),
-    [("01_base", "pretraining"), ("02_sft", "sft"), ("03_dpo", "dpo")],
+    [("00_pretrained", "pretrained"), ("01_cpt", "cpt"), ("02_sft", "sft"), ("03_dpo", "dpo")],
 )
 def test_inference_loads_every_learned_stage(complete_smoke_root, directory, stage) -> None:
     model, tokenizer, manifest = load_for_inference(complete_smoke_root / directory, "cpu")
     assert manifest["stage"] == stage
-    assert tokenizer.vocab_size == model.config.vocab_size
+    assert len(tokenizer) == model.config.vocab_size
     assert all(not parameter.requires_grad for parameter in model.parameters())
 
 
-def test_auto_mode_resolves_from_checkpoint_stage(complete_smoke_root) -> None:
-    assert resolve_inference_mode("auto", "pretraining") == "completion"
+def test_auto_mode_resolves_from_checkpoint_stage() -> None:
+    assert resolve_inference_mode("auto", "pretrained") == "completion"\n    assert resolve_inference_mode("auto", "cpt") == "completion"
     assert resolve_inference_mode("auto", "sft") == "chat"
     assert resolve_inference_mode("auto", "dpo") == "chat"
     assert resolve_inference_mode("completion", "dpo") == "completion"
-    assert resolve_inference_mode("chat", "pretraining") == "chat"
+    assert resolve_inference_mode("chat", "pretrained") == "chat"
 
 
 def test_completion_and_chat_formatting_have_distinct_inputs(complete_smoke_root) -> None:
-    base_model, base_tokenizer, _ = load_for_inference(complete_smoke_root / "01_base", "cpu")
+    base_model, base_tokenizer, _ = load_for_inference(complete_smoke_root / "01_cpt", "cpu")
     del base_model
     sft_model, chat_tokenizer, _ = load_for_inference(complete_smoke_root / "02_sft", "cpu")
     del sft_model
@@ -111,8 +111,8 @@ def test_completion_and_chat_formatting_have_distinct_inputs(complete_smoke_root
     assert raw == "Paris is the capital of"
     assert "<|user|>" not in raw
     assert "<|assistant|>" not in raw
-    assert "<|user|>" in chat
-    assert "<|assistant|>" in chat
+    assert "<|im_start|>user" in chat
+    assert "<|im_start|>assistant" in chat
 
 
 def test_inference_has_no_optimizer_or_weight_update(complete_smoke_root) -> None:

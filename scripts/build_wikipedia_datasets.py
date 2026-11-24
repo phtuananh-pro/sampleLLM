@@ -290,8 +290,8 @@ def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Generate Base/SFT/DPO/eval datasets from committed Wikipedia snapshot")
-    ap.add_argument("--stage", choices=["base", "sft", "dpo", "eval", "all"], default="all")
+    ap = argparse.ArgumentParser(description="Generate CPT/SFT/DPO/eval datasets from committed Wikipedia snapshot")
+    ap.add_argument("--stage", choices=["cpt", "sft", "dpo", "eval", "all"], default="all")
     ap.add_argument("--profile", choices=["test", "full"], default="full")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--force", action="store_true", help="regenerate deterministic dataset; no checkpoint changes")

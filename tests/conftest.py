@@ -13,7 +13,7 @@ def smoke_root() -> Path:
 
 @pytest.fixture
 def complete_smoke_root(smoke_root: Path) -> Path:
-    required = [smoke_root / name for name in ("01_base", "02_sft", "03_dpo")]
+    required = [smoke_root / name for name in ("00_pretrained", "01_cpt", "02_sft", "03_dpo")]
     if not all((path / "stage_manifest.json").is_file() for path in required):
         pytest.skip("Run scripts/run_smoke_pipeline.sh to create the checkpoint lineage")
     return smoke_root

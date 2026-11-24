@@ -104,12 +104,12 @@ def test_markdown_sections_and_grounded_preference_data(tmp_path):
 def test_one_generation_creates_all_stage_manifests(tmp_path):
     source, root, _ = fixture_snapshot(tmp_path)
     results = generate(root, source, tmp_path / "data", "all", "test", 42)
-    assert set(results) == {"base", "sft", "dpo", "eval"}
-    assert (tmp_path / "data/base/wikipedia_train.jsonl").is_file()
+    assert set(results) == {"cpt", "sft", "dpo", "eval"}
+    assert (tmp_path / "data/cpt/wikipedia_train.jsonl").is_file()
     assert (tmp_path / "data/sft/train.jsonl").is_file()
     assert (tmp_path / "data/dpo/validation.jsonl").is_file()
     assert (tmp_path / "data/eval/geography_eval.jsonl").is_file()
-    assert results["base"]["knowledge_manifest_sha256"] == sha256(root / "manifest.json")
+    assert results["cpt"]["knowledge_manifest_sha256"] == sha256(root / "manifest.json")
 
 
 def test_cpt_corpus_uses_every_paragraph_once(tmp_path):
@@ -126,7 +126,7 @@ def test_cpt_corpus_uses_every_paragraph_once(tmp_path):
 
 def test_article_html_conversion_uses_source_text_only():
     pytest.importorskip("bs4")
-    from scripts.fetch_wikipedia_knowledge import html_to_markdown
+    from geography_generation.fetch_wikipedia_knowledge import html_to_markdown
     html = (
         '<div class="mw-parser-output">'
         '<table class="infobox"><tr><th>Capital</th><td>Copenhagen</td></tr></table>'

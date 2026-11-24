@@ -116,6 +116,15 @@ def trainer_arguments(args, folder, lr):
     return common
 
 
+def reference_adapter_is_frozen(model) -> bool:
+    """Verify the named LoRA reference is present and has no trainable weights."""
+    members = [
+        param for name, param in model.named_parameters()
+        if ".reference." in name
+    ]
+    return bool(members) and all(not param.requires_grad for param in members)
+
+
 def train(args: argparse.Namespace) -> Path:
     clock=time.perf_counter()
     checkpoint, output, train_path, val_path, rate=configure(args)
@@ -168,7 +177,7 @@ def train(args: argparse.Namespace) -> Path:
         # Two tiny named adapters share one frozen Qwen backbone on 12GB GPUs.
         model.load_adapter(str(checkpoint),adapter_name="reference",is_trainable=False)
         model.set_adapter("default")
-        if any(".reference." in name and parameter.requires_grad for name,parameter in model.named_parameters()):
+        if not reference_adapter_is_frozen(model):
             raise RuntimeError("The DPO SFT reference adapter must be frozen")
         config=DPOConfig(**common,max_length=target,beta=args.beta,
                          model_adapter_name="default",ref_adapter_name="reference")

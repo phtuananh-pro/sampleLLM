@@ -1,8 +1,8 @@
 #!/usr/bin/env pwsh
 [CmdletBinding()]
 param(
-    [Alias('Stage')][ValidateSet('all', 'base', 'base+sft', 'sft', 'sft+dpo', 'dpo')][string]$Stages = 'all',
-    [ValidateSet('full', 'test')][string]$Profile = 'full',
+    [Alias('Stage')][ValidateSet('all', 'cpt', 'cpt+sft', 'sft', 'sft+dpo', 'dpo')][string]$Stages = 'all',
+    [ValidateSet('full', 'test')][string]$Profile = 'test',
     [switch]$ForceData,
     [switch]$SkipCompare
 )
