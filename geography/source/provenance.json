@@ -6,6 +6,6 @@
   "query": "paste full SPARQL query or URL of the saved query",
   "scope": "193 current UN member states, matched to ISO 3166-1 alpha-2",
   "scope_verification": "record the UN-membership verification source and date",
-  "content_sha256": "8699d2889cbd38b53eede90076a47427b85f7d2ee9a8052902226445e9adbdaf",
+  "content_sha256": "b8b87f7b4dd27e2a83c6c12f3780a3121836a881245219ff0d2dd82d43738c08",
   "notes": "reviewed exceptions, historical-property filtering, cross-continent and capital policies"
 }
