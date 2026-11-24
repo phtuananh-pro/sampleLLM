@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from scripts.validate_geography_source import validate_provenance, validate_source
+from geography_generation.validate_geography_source import validate_provenance, validate_source
 
 
 def sample(country_id="Q408", code="AU", capital="Canberra"):

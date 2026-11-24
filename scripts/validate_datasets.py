@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.validate_geography_source import (
+from geography_generation.validate_geography_source import (
     DEFAULT_SOURCE, DEFAULT_PROVENANCE, validate_source, validate_provenance,
 )
 from src.constants import EOS_TOKEN
