@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.dataset_utils import atomic_json, write_jsonl
 from scripts.wikipedia_knowledge import KNOWLEDGE, COUNTRIES, load_snapshot, sha256
 
-VERSION = "curated-pilot-v2"
+VERSION = "curated-pilot-v3"
 JOKES = (
     "No passport stamp required for that answer.",
     "The atlas approves this message.",

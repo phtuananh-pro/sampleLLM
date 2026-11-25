@@ -17,3 +17,7 @@ from copying this source alone.
 Planned source split: `cpt/`, `sft/`, `dpo/geography/`,
 `dpo/humor/`, and `eval/`; freeze with provenance, deduplication,
 review status, quality metrics and train/validation leakage guards.
+
+## France factual SFT v3
+
+`sft/FR.jsonl` replaces v2 with 1,240 train and 85 validation pairs. Each of the 260 original source-backed questions has five distinct formulations (one original and four manually authored English alternatives); five overview questions each have five formulations, all in train. There are 240 distinct train fact IDs and 17 validation fact IDs, disjoint across splits. The 16 existing held-out prompts are unchanged; they are prompt-held-out, not guaranteed fact-held-out. All completions equal the factual answer, with no intentional humor. Existing evidence, source revision and split membership are preserved, with new overview evidence from `geography/knowledge/articles/FR.md`. The dataset is AI-curated, not human-reviewed. Other countries, CPT and DPO remain unchanged.

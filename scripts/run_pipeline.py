@@ -121,6 +121,9 @@ def build_parser()->argparse.ArgumentParser:
                     help="curated countries used by every prepared dataset")
     ap.add_argument("--device",choices=["auto","cuda","cpu"],default="auto")
     ap.add_argument("--max-steps",type=int,help="optional per-stage optimizer-step cap, e.g. 3 for pilot")
+    ap.add_argument("--sft-epochs",type=float,default=1.0,help="number of SFT epochs; CPT and DPO unchanged")
+    ap.add_argument("--sft-learning-rate",type=float,help="override only SFT learning rate")
+    ap.add_argument("--sft-epoch-checkpoints",action="store_true",help="evaluate/save each SFT epoch and publish best validation-loss adapter")
     ap.add_argument("--log-steps",type=int,default=25)
     ap.add_argument("--context-length",type=int,default=512)
     ap.add_argument("--force-data",action="store_true")
@@ -138,6 +141,8 @@ def main()->None:
     error=None
     selected=SEQUENCES[args.stages]
     try:
+        if args.sft_epochs <= 0 or (args.sft_learning_rate is not None and args.sft_learning_rate <= 0):
+            raise ValueError("SFT epochs and learning rate must be positive")
         preflight_outputs(selected, overwrite=args.overwrite_checkpoints)
         run_command(["-m","src.download_pretrained"],commands)
         run_command(["scripts/prepare_data.py","--profile",args.profile,"--countries",*args.countries,*(
@@ -148,6 +153,12 @@ def main()->None:
             params=["-m","src.train","--stage",stage,
                     "--device",args.device,"--log-steps",str(args.log_steps),
                     "--context-length",str(args.context_length)]
+            if stage=="sft":
+                params += ["--epochs",str(args.sft_epochs)]
+                if args.sft_learning_rate is not None:
+                    params += ["--learning-rate",str(args.sft_learning_rate)]
+                if args.sft_epoch_checkpoints:
+                    params.append("--epoch-checkpoints")
             if args.max_steps is not None:
                 params += ["--max-steps",str(args.max_steps)]
             if args.overwrite_checkpoints:

@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import unicodedata
 from pathlib import Path
 import sys
 
@@ -103,6 +105,28 @@ def normalized_prompt(row):
     return json.dumps(row.get("prompt"),ensure_ascii=False,sort_keys=True,separators=(",",":"))
 
 
+def normalized_question(row):
+    text = row["prompt"][-1]["content"]
+    return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold()))
+
+
+def validate_france_factual_sft(rows_train, rows_val):
+    """France v3: factual-only completions and fact-group holdout."""
+    train = [r for r in rows_train if r["country_code"] == "FR"]
+    val = [r for r in rows_val if r["country_code"] == "FR"]
+    rows = train + val
+    questions = [normalized_question(r) for r in rows]
+    if len(set(questions)) != len(questions):
+        raise ValueError("FR SFT: duplicate normalized question")
+    if {r["fact_id"] for r in train} & {r["fact_id"] for r in val}:
+        raise ValueError("FR SFT: fact-group leakage between splits")
+    for row in rows:
+        if (row.get("style") != "direct_factual" or len(row["prompt"]) != 1
+                or len(row["completion"]) != 1
+                or row["completion"][0]["content"] != row["factual_answer"]):
+            raise ValueError(f"FR SFT: expected factual single-turn record: {row['id']}")
+
+
 def validate_training_format(stage, records, tokenizer, context_length=512):
     from src.infer import termination_token_ids
     end_ids = set(termination_token_ids(tokenizer))
@@ -161,10 +185,17 @@ def validate_stage(stage, selected, tokenizer):
     if m.get("knowledge_manifest_sha256") != wiki_sha256(KNOWLEDGE / "manifest.json"):
         raise ValueError(f"{stage}: Wikipedia snapshot fingerprint missing or stale")
     curated = _selected_rows(stage, selected)
+    # Smoke preparation intentionally retains only the first two train and one validation rows per country.
+    if m.get("profile") == "test":
+        curated = {code: ([r for r in rows if r["split"] == "train"][:2] +
+                          [r for r in rows if r["split"] == "validation"][:1])
+                   for code, rows in curated.items()}
     for split, records in (("train", rows_train), ("validation", rows_val)):
         expected = {row["id"] for country_rows in curated.values() for row in country_rows if row["split"] == split}
         if {row["id"] for row in records} != expected:
             raise ValueError(f"{stage} {split}: prepared IDs differ from curated source")
+    if stage == "sft" and "FR" in selected:
+        validate_france_factual_sft(rows_train, rows_val)
     sections = {row["section"] for country_rows in curated.values() for row in country_rows if row["split"] == "train"}
     subsections = {row.get("subsection", "") for country_rows in curated.values() for row in country_rows
                    if row["split"] == "train" and row.get("subsection")}

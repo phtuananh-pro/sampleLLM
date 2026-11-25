@@ -216,3 +216,19 @@ python -m src.eval_geography --device cuda
 Evaluates all 48 held-out questions and 51 SFT validation prompts across pretrained, CPT, SFT and DPO checkpoints; scores all 51 DPO validation preferences against SFT. Reports aggregate and per-country lexical metrics, preference margins, individual generations and inference statistics in `reports/geography_eval/report.json`. The full pipeline invokes this evaluator automatically unless `--skip-compare` is used. Use a distinct `--output` directory to preserve previous reports.
 
 Lexical overlap is not factual accuracy. Review `human_review.csv` against evidence: factual accuracy 0=wrong, 1=partial, 2=correct; humor 0=absent/inappropriate, 1=mild, 2=contextual and effective; relevance 0=off-topic, 1=partial, 2=direct. Blank scores mean unreviewed, not zero. No external judge or API is used. The old prototype probe remains available for its original diagnostic purpose.
+
+### France factual SFT experiment
+
+France SFT v3 contains 1,240 training and 85 validation examples. It uses factual, concise completions, human-readable question variants and fact-group holdout, not humor. The previous France CPT, DPO and 16 held-out prompts are unchanged. DPO is intentionally skipped for this experiment. Reuse the existing France-only CPT checkpoint:
+
+```powershell
+python scripts/run_pipeline.py --profile full --countries FR --stages sft --device cuda --sft-epochs 10 --sft-learning-rate 5e-5 --sft-epoch-checkpoints --skip-compare --overwrite-checkpoints
+```
+
+The pipeline rebuilds derived datasets, validates them, evaluates and saves SFT at each epoch, retains the raw Trainer snapshots in a unique `.trainer-02_sft-epochs-*` workspace, and publishes the best validation-loss adapter to `checkpoints/02_sft` with a stage manifest. The archived previous SFT remains available. Raw epoch snapshots are Trainer artifacts, not standalone sampleLLM inference checkpoints. The old DPO checkpoint belongs to the previous SFT experiment and must not be treated as a descendant of the new SFT weights. Inference matching the training prompt format, without decoding guards:
+
+```powershell
+python -m src.infer --checkpoint checkpoints/02_sft --device cuda --system= --no-repeat-ngram-size 0
+```
+
+Evaluate factual accuracy and actual stop-token generation before any new DPO run. Ten epochs is a maximum experimental budget, not an assertion that it will generalize or reach loss 0.6.

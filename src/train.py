@@ -54,10 +54,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--eval-batch-size",type=int,default=1)
     parser.add_argument("--gradient-accumulation-steps",type=int,default=8)
     parser.add_argument("--epochs",type=float,default=1.0)
+    parser.add_argument("--epoch-checkpoints",action="store_true",help="SFT: evaluate and save at every epoch, publish the lowest validation-loss adapter")
     parser.add_argument("--max-steps",type=int,default=-1,help="optimizer updates; -1 trains for epochs")
     parser.add_argument("--max-train-examples",type=int)
     parser.add_argument("--max-eval-examples",type=int)
-    parser.add_argument("--learning-rate",type=float,help="stage defaults: CPT 1e-4, SFT 2e-4, DPO 5e-6")
+    parser.add_argument("--learning-rate",type=float,help="stage defaults: CPT 1e-4, SFT 5e-5, DPO 5e-6")
     parser.add_argument("--weight-decay",type=float,default=0.01)
     parser.add_argument("--lora-rank",type=int,default=16,help="CPT only; later stages reuse rank")
     parser.add_argument("--lora-alpha",type=int,default=32,help="CPT only; later stages reuse alpha")
@@ -85,6 +86,8 @@ def configure(args: argparse.Namespace) -> tuple[Path,Path,Path,Path,float]:
         raise ValueError("--max-steps must be -1 or >=1")
     if args.epochs <= 0:
         raise ValueError("--epochs must be positive")
+    if args.epoch_checkpoints and stage != "sft":
+        raise ValueError("--epoch-checkpoints is supported only for SFT")
     if checkpoint.resolve() == output.resolve():
         raise ValueError("Output must not be the input checkpoint")
     prepare_output(output, overwrite=args.overwrite_checkpoint)
@@ -119,6 +122,10 @@ def trainer_arguments(args, folder, lr):
         "gradient_checkpointing":True,
         "gradient_checkpointing_kwargs":{"use_reentrant":False},
     }
+    if getattr(args,"epoch_checkpoints",False):
+        common.update(eval_strategy="epoch", save_strategy="epoch",
+                      load_best_model_at_end=True, metric_for_best_model="eval_loss",
+                      greater_is_better=False, save_only_model=True)
     return common
 
 
@@ -177,6 +184,9 @@ def train(args: argparse.Namespace) -> Path:
     if hasattr(model,"enable_input_require_grads"):
         model.enable_input_require_grads()
     folder=output.parent/f".trainer-{output.name}"
+    if args.epoch_checkpoints:
+        # Unique workspace; retain raw trainer epoch snapshots after publication.
+        folder=output.parent/f".trainer-{output.name}-epochs-{time.time_ns()}"
     common=trainer_arguments(args,folder,rate)
     print_checkpoint_summary(checkpoint,model,heading=f"INPUT {args.stage.upper()} / PREVIOUS STATE",
                              extra={"context_tokens":target,"learning_rate":rate,
@@ -227,6 +237,11 @@ def train(args: argparse.Namespace) -> Path:
     metrics.update(useful_metrics(trainer.evaluate(),prefix="initial"))
     result=trainer.train()
     metrics.update(useful_metrics(result.metrics,prefix="train"))
+    if args.epoch_checkpoints:
+        metrics["epoch_evaluations"]=[useful_metrics(row) for row in trainer.state.log_history
+                                      if "eval_loss" in row and row.get("epoch",0)>0]
+        metrics["best_eval_loss"]=trainer.state.best_metric
+        metrics["best_model_checkpoint"]=trainer.state.best_model_checkpoint
     metrics.update(useful_metrics(trainer.evaluate(),prefix="final"))
     # Save to a new sibling first; leave previous output intact until validated.
     staged = pending_output(output)
@@ -246,6 +261,8 @@ def train(args: argparse.Namespace) -> Path:
         "gradient_accumulation_steps":args.gradient_accumulation_steps,
         "learning_rate":rate,
         "epochs":args.epochs,
+        "epoch_checkpoints":args.epoch_checkpoints,
+        "epoch_checkpoint_dir":str(folder) if args.epoch_checkpoints else None,
         "max_steps":args.max_steps,
         "weight_decay":args.weight_decay,
         "lora_rank":model.peft_config["default"].r,
@@ -266,7 +283,10 @@ def train(args: argparse.Namespace) -> Path:
     from .checkpoint_manifest import validate_checkpoint
     validate_checkpoint(staged)
     backup = publish_output(staged, output, overwrite=args.overwrite_checkpoint)
-    cleanup_trainer_dir(folder)
+    if not args.epoch_checkpoints:
+        cleanup_trainer_dir(folder)
+    else:
+        print(f"Retained epoch snapshots: {folder}",flush=True)
     print_checkpoint_summary(output,trainer.model,heading=f"OUTPUT {args.stage.upper()}",
                              manifest=manifest,
                              extra={"training_steps":trainer.state.global_step,

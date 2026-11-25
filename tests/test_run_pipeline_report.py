@@ -30,3 +30,10 @@ def test_report_includes_hardware_commands_and_four_stage_lineage(tmp_path,monke
     assert "01_cpt" in content
     assert "final_eval_loss" in content
     assert "12.5" not in content or "00:00:12" in content
+
+
+def test_sft_epoch_controls():
+    args = pipeline.build_parser().parse_args(["--stages", "sft", "--countries", "FR",
+        "--sft-epochs", "10", "--sft-learning-rate", "5e-5", "--sft-epoch-checkpoints"])
+    assert args.sft_epochs == 10 and args.sft_learning_rate == 5e-5
+    assert args.sft_epoch_checkpoints and args.countries == ["FR"]

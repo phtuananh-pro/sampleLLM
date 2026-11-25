@@ -132,8 +132,12 @@ def test_curated_rows_can_select_france_without_other_countries():
     rows = curated_rows(ROOT / "geography/dataset", "full", 42, ("FR",))
     assert len(rows["base_train"]) == 167
     assert len(rows["base_validation"]) == 16
-    assert len(rows["sft_train"]) == 243
-    assert len(rows["sft_validation"]) == 17
+    assert len(rows["sft_train"]) == 1240
+    assert len(rows["sft_validation"]) == 85
+    from scripts.validate_datasets import validate_france_factual_sft
+    validate_france_factual_sft(rows["sft_train"], rows["sft_validation"])
+    assert len({r["section"] for r in rows["sft_train"]}) == 8
+    assert len(rows["eval"]) == 16
     assert all(row["country_code"] == "FR" for records in rows.values() for row in records)
 
 
@@ -160,8 +164,8 @@ def test_committed_curated_pilot():
     full = curated_rows(ROOT / "geography/dataset", "full", 42)
     smoke = curated_rows(ROOT / "geography/dataset", "test", 42)
     assert {k: len(v) for k, v in full.items()} == {
-        "base_train": 446, "base_validation": 43, "sft_train": 730,
-        "sft_validation": 51, "dpo_train": 730, "dpo_validation": 51, "eval": 48,
+        "base_train": 446, "base_validation": 43, "sft_train": 1727,
+        "sft_validation": 119, "dpo_train": 730, "dpo_validation": 51, "eval": 48,
     }
     for records in full.values():
         assert {r["country_code"] for r in records} == {"FR", "VN", "US"}
