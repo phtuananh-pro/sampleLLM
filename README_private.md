@@ -74,7 +74,21 @@ Checkpoint lineage:
 
 All three trained adapters use the **same rank/targets/tokenizer**. DPO uses **two tiny named adapters attached to one Qwen backbone**, avoiding a second large reference model. The SFT reference is frozen and must not be updated by optimizer steps.
 
-The pipeline refuses to overwrite existing checkpoints; after a pilot use a distinct output path. Do not manually delete a completed checkpoint without first checking `stage_manifest.json`, the dataset hashes and `reports/`.
+By default, a checkpoint collision is rejected **in pipeline preflight**, before wasting time on earlier stages. A deliberate `--overwrite-checkpoints` permits replacement of only selected stages. `src.train --overwrite-checkpoint` is the corresponding single-stage flag. Existing output remains untouched throughout training; a validated new adapter is saved under `.pending-<stage>`, then the old output is renamed `<stage>.backup-YYYYMMDD_HHMMSS` and the new directory is published. Backups are retained, with restoration attempted if publishing fails.
+
+Example for a **completed CPT and SFT with an old `03_dpo` directory**:
+
+```powershell
+python scripts/run_pipeline.py --stages dpo --profile full --device cuda --overwrite-checkpoints
+```
+
+This does not retrain CPT or SFT. In PowerShell wrapper form:
+
+```powershell
+.\scripts\run_pipeline.ps1 -Stages dpo -Profile full -OverwriteCheckpoints
+```
+
+**Do not use `--stages all --overwrite-checkpoints` unless you intend to retrain CPT and SFT.** Also note that `.trainer-03_dpo` or `.pending-03_dpo` left by an incomplete prior run still blocks launch; inspect it and remove it deliberately, never automatically.
 
 **Quality gates:** report CPT and SFT/DPO initial/final eval loss, train loss, global optimizer steps, frozen reference parameters, factual accuracy on held-out prompts, and manual joke preference. Stronger DPO style with worse facts is not success. Also compare original Base → SFT without CPT in a later controlled ablation to isolate CPT's true contribution.
 
@@ -112,8 +126,8 @@ This repo does **not** teach training-from-scratch mechanisms (covered by `sampl
 | `src.train` optimizer | `--learning-rate` (CPT 1e-4, SFT 2e-4, DPO 5e-6), `--epochs 1`, `--max-steps -1`, `--weight-decay 0.01`, `--seed 42` |
 | `src.train` GPU | `--device auto\|cuda\|cpu`, `--context-length 512`, `--batch-size 1`, `--eval-batch-size 1`, `--gradient-accumulation-steps 8` |
 | `src.train` LoRA | CPT `--lora-rank 16`, `--lora-alpha 32`, `--lora-dropout 0.05`; DPO `--beta 0.1` |
-| `src.train` diagnostics | `--log-steps 25`, `--disable-tqdm`, `--max-train-examples`, `--max-eval-examples` |
-| `python scripts/run_pipeline.py` | `--stages`, `--profile`, `--device`, `--max-steps`, `--log-steps`, `--context-length`, `--force-data`, `--skip-compare` |
+| `src.train` diagnostics / overwrite | `--log-steps 25`, `--disable-tqdm`, `--max-train-examples`, `--max-eval-examples`; `--overwrite-checkpoint` |
+| `python scripts/run_pipeline.py` | `--stages`, `--profile`, `--device`, `--max-steps`, `--log-steps`, `--context-length`, `--force-data`, `--skip-compare`, `--overwrite-checkpoints` |
 | `python -m src.infer` | `--checkpoint`, `--mode auto\|completion\|chat`, `--prompt`, `--system`, `--max-new-tokens 100`, `--temperature 0`, `--device`, `--show-context-text` |
 | `python -m src.compare_stages` | `--pretrained`, `--cpt`, `--sft`, `--assistant`, `--eval-data`, `--max-prompts`, `--max-new-tokens`, `--device` |
 

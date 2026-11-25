@@ -90,6 +90,24 @@ python scripts/run_pipeline.py --stages all --profile full --device cuda
 
 The pipeline prepares the datasets, downloads/reuses the pinned source model, trains CPT → SFT → DPO, compares checkpoints and records a report in `reports/`. Existing trained checkpoint directories are **never silently overwritten**.
 
+### Rerun one stage and replace an existing checkpoint
+
+For example, **rerun DPO using your existing CPT and SFT checkpoints** (CPT and SFT are not retrained):
+
+```powershell
+python scripts/run_pipeline.py --stages dpo --profile full --device cuda --overwrite-checkpoints
+```
+
+Or replace a single training output directly:
+
+```powershell
+python -m src.train --stage dpo --device cuda --overwrite-checkpoint
+```
+
+Without the overwrite flag, a checkpoint collision fails **before the pipeline begins training**. With the flag, only stages selected by `--stages` may be replaced. The old checkpoint remains intact until the new adapter/tokenizer/manifest is saved and validated in `checkpoints/.pending-03_dpo`; then it is moved to `03_dpo.backup-YYYYMMDD_HHMMSS` before the new checkpoint is published. Backups are not deleted automatically.
+
+**Do not use `--stages all --overwrite-checkpoints` to rerun only DPO**: it explicitly retrains and replaces **CPT and SFT as well**, potentially spending hours unnecessarily. If a previous run crashed and left `checkpoints/.trainer-03_dpo` or `checkpoints/.pending-03_dpo`, inspect those unfinished directories first; overwrite does not silently remove them.
+
 Individual stages can also be run after the previous checkpoint exists:
 
 ```powershell
@@ -151,8 +169,8 @@ Related examples: [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [s
 | `src.train` optimization | `--epochs 1`; `--max-steps -1` (epochs), `--learning-rate`, `--weight-decay 0.01`; `--seed 42` |
 | `src.train` memory | `--device auto\|cuda\|cpu`; `--context-length 512`; `--batch-size 1`; `--eval-batch-size 1`; `--gradient-accumulation-steps 8` |
 | `src.train` LoRA/DPO | CPT: `--lora-rank 16`, `--lora-alpha 32`, `--lora-dropout 0.05`; DPO: `--beta 0.1`. SFT/DPO inherit the CPT adapter layout |
-| `src.train` logging | `--log-steps 25`, `--disable-tqdm`, `--max-train-examples`, `--max-eval-examples` |
-| `scripts/run_pipeline.py` | `--stages all\|cpt\|cpt+sft\|sft\|sft+dpo\|dpo`; `--profile test\|full`; `--device`; `--max-steps`; `--context-length`; `--force-data`; `--skip-compare` |
+| `src.train` logging/overwrite | `--log-steps 25`, `--disable-tqdm`, `--max-train-examples`, `--max-eval-examples`, `--overwrite-checkpoint` (opt-in safe replacement) |
+| `scripts/run_pipeline.py` | `--stages all\|cpt\|cpt+sft\|sft\|sft+dpo\|dpo`; `--profile test\|full`; `--device`; `--max-steps`; `--context-length`; `--force-data`; `--skip-compare`; `--overwrite-checkpoints` |
 | `python -m src.infer` | `--checkpoint`; `--mode auto\|completion\|chat`; `--prompt`; `--system`; `--max-new-tokens 100`; `--temperature 0`; `--device`; `--show-context-text` |
 | `python -m src.compare_stages` | `--pretrained`, `--cpt`, `--sft`, `--assistant`; `--eval-data`; `--max-prompts`; `--max-new-tokens 100`; `--device` |
 
