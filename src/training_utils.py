@@ -29,21 +29,72 @@ def resolve_use_cpu(device: str) -> bool:
     return device == "cpu" or (device == "auto" and not torch.cuda.is_available())
 
 
-def prepare_output(output: str | Path) -> tuple[Path, Path]:
-    """Protect conceptual checkpoints and isolate disposable Trainer state."""
+def pending_output(output: str | Path) -> Path:
+    """Sibling staging directory; same relative parent links as final checkpoint."""
+    destination = Path(output)
+    return destination.parent / f".pending-{destination.name}"
 
+
+def prepare_output(output: str | Path, *, overwrite: bool = False) -> tuple[Path, Path]:
+    """Preflight before expensive training. Never touch an existing checkpoint."""
     destination = Path(output)
     if destination.exists():
-        raise FileExistsError(
-            f"Output checkpoint already exists: {destination}. Refusing to overwrite learned state."
-        )
+        if not overwrite:
+            raise FileExistsError(
+                f"Output checkpoint already exists: {destination}. "
+                "Use --overwrite-checkpoint to archive and replace it AFTER successful training."
+            )
+        if not destination.is_dir() or destination.is_symlink():
+            raise ValueError(f"Refusing to replace a non-directory or symlink: {destination}")
+    if destination.name in {"", ".", ".."}:
+        raise ValueError(f"Invalid checkpoint output path: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     trainer_dir = destination.parent / f".trainer-{destination.name}"
-    if trainer_dir.exists():
-        raise FileExistsError(
-            f"Temporary trainer directory already exists: {trainer_dir}. Remove it after checking the prior run."
-        )
+    pending = pending_output(destination)
+    for path in (trainer_dir, pending):
+        if path.exists():
+            raise FileExistsError(
+                f"Previous incomplete training workspace exists: {path}. "
+                "Inspect it before removing it manually; --overwrite-checkpoint "
+                "does not erase unfinished work."
+            )
     return destination, trainer_dir
+
+
+def publish_output(staged: str | Path, destination: str | Path, *, overwrite: bool = False) -> Path | None:
+    """Publish only an already-saved checkpoint; archive old weights on replacement.
+
+    The previous checkpoint remains usable throughout training. Once the new
+    checkpoint is ready, rename old -> unique backup, staged -> destination.
+    Restore the old checkpoint if the publish move fails. Never delete backups.
+    """
+    staged, destination = Path(staged), Path(destination)
+    if staged != pending_output(destination) or not staged.is_dir() or staged.is_symlink():
+        raise ValueError(f"Unexpected or missing staged checkpoint: {staged}")
+    if not (staged / "stage_manifest.json").is_file():
+        raise ValueError(f"Staged checkpoint lacks stage_manifest.json: {staged}")
+    backup = None
+    if destination.exists():
+        if not overwrite:
+            raise FileExistsError(f"Refusing to overwrite checkpoint: {destination}")
+        if not destination.is_dir() or destination.is_symlink():
+            raise ValueError(f"Refusing to replace non-directory/symlink checkpoint: {destination}")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup = destination.with_name(f"{destination.name}.backup-{timestamp}")
+        index = 2
+        while backup.exists():
+            backup = destination.with_name(f"{destination.name}.backup-{timestamp}-{index}")
+            index += 1
+        destination.rename(backup)
+    try:
+        staged.rename(destination)
+    except BaseException:
+        if backup is not None and not destination.exists():
+            backup.rename(destination)
+        raise
+    if backup is not None:
+        print(f"[{clock_timestamp()}] Archived previous checkpoint: {backup}", flush=True)
+    return backup
 
 
 def cleanup_trainer_dir(path: str | Path) -> None:

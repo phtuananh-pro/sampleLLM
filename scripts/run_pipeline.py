@@ -93,6 +93,24 @@ def write_report(
     return filename
 
 
+def preflight_outputs(stages: tuple[str, ...], *, overwrite: bool = False) -> None:
+    """Refuse conflicts BEFORE training any selected stage.
+
+    Overwrite is scoped to chosen stages; existing earlier checkpoints
+    are reused as parents in downstream-only runs.
+    """
+    for stage in stages:
+        output = STAGE_OUTPUTS[stage]
+        if output.exists() and not overwrite:
+            raise FileExistsError(
+                f"Checkpoint already exists: {output}. "
+                "Use --overwrite-checkpoints to archive and replace checkpoints "
+                "in the selected --stages range, or choose only missing stages."
+            )
+        if output.exists() and (not output.is_dir() or output.is_symlink()):
+            raise ValueError(f"Cannot replace non-directory/symlink checkpoint: {output}")
+
+
 def build_parser()->argparse.ArgumentParser:
     ap=argparse.ArgumentParser(description="Qwen3 pretrained -> CPT -> SFT -> DPO")
     ap.add_argument("--stages",choices=tuple(SEQUENCES),default="all")
@@ -102,6 +120,7 @@ def build_parser()->argparse.ArgumentParser:
     ap.add_argument("--log-steps",type=int,default=25)
     ap.add_argument("--context-length",type=int,default=512)
     ap.add_argument("--force-data",action="store_true")
+    ap.add_argument("--overwrite-checkpoints",action="store_true",help="archive and replace existing checkpoints for SELECTED stages only; defaults to no overwrite")
     ap.add_argument("--skip-compare",action="store_true")
     return ap
 
@@ -115,19 +134,20 @@ def main()->None:
     error=None
     selected=SEQUENCES[args.stages]
     try:
+        preflight_outputs(selected, overwrite=args.overwrite_checkpoints)
         run_command(["-m","src.download_pretrained"],commands)
         run_command(["scripts/prepare_data.py","--profile",args.profile,*(
             ["--force"] if args.force_data else [])],commands)
         for stage in selected:
             output=STAGE_OUTPUTS[stage]
-            if output.exists():
-                raise FileExistsError(f"Refusing to overwrite learned checkpoint: {output}")
             t0=time.perf_counter()
             params=["-m","src.train","--stage",stage,
                     "--device",args.device,"--log-steps",str(args.log_steps),
                     "--context-length",str(args.context_length)]
             if args.max_steps is not None:
                 params += ["--max-steps",str(args.max_steps)]
+            if args.overwrite_checkpoints:
+                params.append("--overwrite-checkpoint")
             run_command(params,commands)
             m=json.loads((output/"stage_manifest.json").read_text(encoding="utf-8"))
             records.append({"stage":stage,"status":"completed","seconds":time.perf_counter()-t0,

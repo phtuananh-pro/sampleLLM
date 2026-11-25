@@ -26,7 +26,7 @@ from .data import pack_causal_file, load_sft_dataset, load_dpo_dataset, require_
 from .model import create_lora_model, load_checkpoint, base_checkpoint_for, training_dtype
 from .training_utils import (
     TrainingProgressCallback, clock_timestamp, format_duration, prepare_output,
-    cleanup_trainer_dir, resolve_use_cpu, seed_everything, useful_metrics,
+    cleanup_trainer_dir, pending_output, publish_output, resolve_use_cpu, seed_everything, useful_metrics,
 )
 
 STAGES = {
@@ -41,7 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser=argparse.ArgumentParser(description="Qwen3-0.6B-Base + LoRA training: CPT, SFT or DPO")
     parser.add_argument("--stage",choices=tuple(STAGES),required=True)
     parser.add_argument("--checkpoint",help="input checkpoint; defaults to previous stage")
-    parser.add_argument("--output",help="new stage adapter checkpoint; refuses overwrite")
+    parser.add_argument("--output",help="stage adapter checkpoint path")
+    parser.add_argument("--overwrite-checkpoint",action="store_true",help="after successful training, archive and replace an existing output checkpoint (never delete its backup)")
     parser.add_argument("--train-data",help="dataset path override")
     parser.add_argument("--validation-data",help="validation dataset path override")
     parser.add_argument("--device",choices=["auto","cuda","cpu"],default="auto")
@@ -81,7 +82,9 @@ def configure(args: argparse.Namespace) -> tuple[Path,Path,Path,Path,float]:
         raise ValueError("--max-steps must be -1 or >=1")
     if args.epochs <= 0:
         raise ValueError("--epochs must be positive")
-    prepare_output(output)
+    if checkpoint.resolve() == output.resolve():
+        raise ValueError("Output must not be the input checkpoint")
+    prepare_output(output, overwrite=args.overwrite_checkpoint)
     return checkpoint, output, train_path, val_path, args.learning_rate or LEARNING_RATES[stage]
 
 
@@ -193,13 +196,15 @@ def train(args: argparse.Namespace) -> Path:
     result=trainer.train()
     metrics.update(useful_metrics(result.metrics,prefix="train"))
     metrics.update(useful_metrics(trainer.evaluate(),prefix="final"))
-    output.mkdir(parents=True,exist_ok=False)
+    # Save to a new sibling first; leave previous output intact until validated.
+    staged = pending_output(output)
+    staged.mkdir(parents=True,exist_ok=False)
     if args.stage=="dpo":
-        trainer.model.save_pretrained(output,selected_adapters=["default"])
+        trainer.model.save_pretrained(staged,selected_adapters=["default"])
     else:
-        trainer.model.save_pretrained(output)
-    tokenizer.save_pretrained(output)
-    assert_same_tokenizer(checkpoint,output)
+        trainer.model.save_pretrained(staged)
+    tokenizer.save_pretrained(staged)
+    assert_same_tokenizer(checkpoint,staged)
     extra={
         "objective":{"cpt":"Wikipedia next-token loss","sft":"assistant completion loss",
                      "dpo":"reference-adjusted chosen/rejected preference"}[args.stage],
@@ -221,11 +226,14 @@ def train(args: argparse.Namespace) -> Path:
                       "reference_adapter_name":"reference"})
         metrics["reference_trainable_parameters"]=0
     manifest=write_manifest(
-        output,stage=args.stage,parent=checkpoint,base_checkpoint=base,
+        staged,stage=args.stage,parent=checkpoint,base_checkpoint=base,
         dataset=train_path,seed=args.seed,training_examples=len(train_set),
         training_steps=trainer.state.global_step,metrics=metrics,
         model=trainer.model,tokenizer=tokenizer,training_arguments=extra,
     )
+    from .checkpoint_manifest import validate_checkpoint
+    validate_checkpoint(staged)
+    backup = publish_output(staged, output, overwrite=args.overwrite_checkpoint)
     cleanup_trainer_dir(folder)
     print_checkpoint_summary(output,trainer.model,heading=f"OUTPUT {args.stage.upper()}",
                              manifest=manifest,
@@ -234,7 +242,8 @@ def train(args: argparse.Namespace) -> Path:
                                     "initial_eval_loss":metrics.get("initial_eval_loss"),
                                     "final_eval_loss":metrics.get("final_eval_loss")})
     print(f"[{clock_timestamp()}] {args.stage.upper()} total elapsed: "
-          f"{format_duration(time.perf_counter()-clock)} | saved {output}",flush=True)
+          f"{format_duration(time.perf_counter()-clock)} | saved {output}"
+          + (f" | previous archived at {backup}" if backup else ""),flush=True)
     return output
 
 

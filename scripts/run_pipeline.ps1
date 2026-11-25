@@ -4,6 +4,7 @@ param(
     [Alias('Stage')][ValidateSet('all', 'cpt', 'cpt+sft', 'sft', 'sft+dpo', 'dpo')][string]$Stages = 'all',
     [ValidateSet('full', 'test')][string]$Profile = 'test',
     [switch]$ForceData,
+    [switch]$OverwriteCheckpoints,
     [switch]$SkipCompare
 )
 
@@ -20,5 +21,6 @@ function Invoke-Python {
 
 $arguments = @("scripts/run_pipeline.py", "--stages", $Stages, "--profile", $Profile)
 if ($ForceData) { $arguments += "--force-data" }
+if ($OverwriteCheckpoints) { $arguments += "--overwrite-checkpoints" }
 if ($SkipCompare) { $arguments += "--skip-compare" }
 Invoke-Python $arguments
