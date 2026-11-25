@@ -47,10 +47,16 @@ def build(folder: Path, seed: int) -> dict:
                 f.write(text + "\n\n")
         counts[split] = len(documents)
     origin = json.loads(meta_path.read_text(encoding="utf-8"))
+    countries = origin.get("countries") or sorted({
+        item.get("country_code") for docs in rows.values() for item in docs if item.get("country_code")
+    })
+    if countries and any(item.get("country_code") not in countries for docs in rows.values() for item in docs):
+        raise ValueError("CPT source rows do not match the selected country scope")
     manifest = {
         "stage":"cpt",
         "generator_version":"wikipedia-cpt-v1",
         "seed":seed,
+        "countries":countries,
         "canonical_source_sha256":origin["canonical_source_sha256"],
         "knowledge_manifest_sha256":origin["knowledge_manifest_sha256"],
         "wikipedia_generator_manifest_sha256":sha256(meta_path),

@@ -49,11 +49,27 @@ def check_source():
     return n, hashval
 
 
-def validate_cpt():
+def _selected_rows(stage, selected):
+    """Load the committed curated split rows for an exact provenance check."""
+    from scripts.dataset_utils import read_jsonl
+    base = Path("geography/dataset")
+    folder = {"cpt": "cpt", "sft": "sft", "dpo": "dpo/geography", "eval": "eval"}[stage]
+    return {code: read_jsonl(ROOT / base / folder / f"{code}.jsonl") for code in selected}
+
+
+def _check_country_scope(rows, selected, where):
+    actual = {row.get("country_code") for row in rows}
+    if actual != set(selected):
+        raise ValueError(f"{where}: country scope mismatch; expected={sorted(selected)}, actual={sorted(actual)}")
+
+
+def validate_cpt(selected):
     _, source_hash = check_source()
     load_snapshot()
     base = ROOT / "data/cpt"
     m=json.loads(need(base/"dataset_manifest.json").read_text(encoding="utf-8"))
+    if m.get("countries") != list(selected):
+        raise ValueError(f"CPT manifest country scope mismatch: {m.get('countries')}")
     if m.get("canonical_source_sha256") != source_hash:
         raise ValueError("CPT canonical source mismatch")
     if m.get("knowledge_manifest_sha256") != wiki_sha256(KNOWLEDGE/"manifest.json"):
@@ -72,6 +88,12 @@ def validate_cpt():
             raise ValueError(f"CPT {split} source fingerprint mismatch")
     train=load(base/"wikipedia_train.jsonl")
     validation=load(base/"wikipedia_validation.jsonl")
+    _check_country_scope(train + validation, selected, "CPT")
+    curated = _selected_rows("cpt", selected)
+    for split, records in (("train", train), ("validation", validation)):
+        expected = {row["id"] for country_rows in curated.values() for row in country_rows if row["split"] == split}
+        if {row["id"] for row in records} != expected:
+            raise ValueError(f"CPT {split}: prepared IDs differ from curated source")
     if {row["id"] for row in train} & {row["id"] for row in validation}:
         raise ValueError("CPT paragraph ID leakage")
     print(f"OK CPT: {len(train)} train / {len(validation)} validation Wikipedia passages")
@@ -81,14 +103,49 @@ def normalized_prompt(row):
     return json.dumps(row.get("prompt"),ensure_ascii=False,sort_keys=True,separators=(",",":"))
 
 
-def validate_stage(stage):
+def validate_training_format(stage, records, tokenizer, context_length=512):
+    from src.infer import termination_token_ids
+    end_ids = set(termination_token_ids(tokenizer))
+    eot_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
+    for index, row in enumerate(records, 1):
+        prompt = row["prompt"]
+        completions = (row["completion"],) if stage == "sft" else (row["chosen"], row["rejected"])
+        prompt_result = tokenizer.apply_chat_template(
+            prompt, tokenize=True, add_generation_prompt=True, return_dict=True
+        )
+        prompt_ids = prompt_result["input_ids"] if hasattr(prompt_result, "keys") else prompt_result
+        for completion in completions:
+            result = tokenizer.apply_chat_template(
+                prompt + completion, tokenize=True, add_generation_prompt=False, return_dict=True
+            )
+            ids = result["input_ids"] if hasattr(result, "keys") else result
+            if ids[:len(prompt_ids)] != prompt_ids:
+                mismatch = next((offset for offset, (left, right) in enumerate(zip(prompt_ids, ids)) if left != right), None)
+                raise ValueError(
+                    f"{stage}:{index} ({row.get('id')}): prompt tokenization is not a prefix of the completion sequence; "
+                    f"prompt_len={len(prompt_ids)} full_len={len(ids)} first_mismatch={mismatch} "
+                    f"prompt_token={prompt_ids[mismatch] if mismatch is not None else None} "
+                    f"completion_token={ids[mismatch] if mismatch is not None else None}"
+                )
+            if len(ids) > context_length:
+                raise ValueError(f"{stage}:{index}: prompt/completion would be truncated ({len(ids)} > {context_length})")
+            if not ids or eot_id not in ids[len(prompt_ids):]:
+                raise ValueError(f"{stage}:{index}: assistant end-of-turn token is absent from completion loss span")
+            if not any(token_id in end_ids for token_id in ids[len(prompt_ids):]):
+                raise ValueError(f"{stage}:{index}: no recognized termination token in completion")
+
+
+def validate_stage(stage, selected, tokenizer):
     _, source_hash = check_source()
     load_snapshot()
     base = ROOT / "data" / stage
     m = manifest(stage)
+    if m.get("countries") != list(selected):
+        raise ValueError(f"{stage} manifest country scope mismatch: {m.get('countries')}")
     rows_train = load(base / "train.jsonl")
     rows_val = load(base / "validation.jsonl")
     all_rows = rows_train + rows_val
+    _check_country_scope(all_rows, selected, stage)
     checker = validate_sft_record if stage == "sft" else validate_dpo_record
     for index, record in enumerate(all_rows, 1):
         checker(record, f"{stage}:{index}")
@@ -103,6 +160,20 @@ def validate_stage(stage):
         raise ValueError(f"{stage}: canonical source fingerprint missing or stale")
     if m.get("knowledge_manifest_sha256") != wiki_sha256(KNOWLEDGE / "manifest.json"):
         raise ValueError(f"{stage}: Wikipedia snapshot fingerprint missing or stale")
+    curated = _selected_rows(stage, selected)
+    for split, records in (("train", rows_train), ("validation", rows_val)):
+        expected = {row["id"] for country_rows in curated.values() for row in country_rows if row["split"] == split}
+        if {row["id"] for row in records} != expected:
+            raise ValueError(f"{stage} {split}: prepared IDs differ from curated source")
+    sections = {row["section"] for country_rows in curated.values() for row in country_rows if row["split"] == "train"}
+    subsections = {row.get("subsection", "") for country_rows in curated.values() for row in country_rows
+                   if row["split"] == "train" and row.get("subsection")}
+    actual_train = {row["id"]: row for row in rows_train}
+    if {row["section"] for row in actual_train.values()} != sections:
+        raise ValueError(f"{stage}: H2 section coverage mismatch")
+    if {row.get("subsection", "") for row in actual_train.values() if row.get("subsection")} != subsections:
+        raise ValueError(f"{stage}: H3 subsection coverage mismatch")
+    validate_training_format(stage, all_rows, tokenizer)
     if stage == "dpo":
         # A style comparison must hold facts constant across chosen and rejected.
         for row in all_rows:
@@ -111,17 +182,20 @@ def validate_stage(stage):
     print(f"OK {stage}: {len(rows_train)} train, {len(rows_val)} validation")
 
 
-def validate_eval():
+def validate_eval(selected):
     _, source_hash = check_source()
     load_snapshot()
     path = ROOT / "data/eval/geography_eval.jsonl"
     records = load(path)
+    _check_country_scope(records, selected, "eval")
     ids = [row.get("id") for row in records]
     if any(row.get("training_use") is not False for row in records):
         raise ValueError("eval: each row must have training_use=false")
     if len(set(ids)) != len(ids):
         raise ValueError("eval: duplicate IDs")
     eval_meta = manifest("eval")
+    if eval_meta.get("countries") != list(selected):
+        raise ValueError("eval manifest country scope mismatch")
     if eval_meta.get("knowledge_manifest_sha256") != wiki_sha256(KNOWLEDGE / "manifest.json"):
         raise ValueError("eval: Wikipedia snapshot fingerprint mismatch")
     if any(not isinstance(row.get("prompt"),list) for row in records):
@@ -143,17 +217,27 @@ def validate_eval():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage",choices=("cpt","sft","dpo","eval","all"))
+    ap.add_argument("--countries",nargs="+",choices=("FR","VN","US"),default=["FR","VN","US"])
     args = ap.parse_args()
+    selected = args.countries
+    if args.stage in ("sft", "dpo", "all") or args.stage == "eval":
+        from transformers import AutoTokenizer
+        tokenizer_path = ROOT / "checkpoints/00_pretrained"
+        if not tokenizer_path.is_dir():
+            raise FileNotFoundError("Qwen tokenizer checkpoint missing; download pretrained checkpoint before validation")
+        tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, local_files_only=True)
+    else:
+        tokenizer = None
     if args.stage == "all":
         check_source()
     if args.stage in ("cpt","all"):
-        validate_cpt()
+        validate_cpt(selected)
     if args.stage in ("sft","all"):
-        validate_stage("sft")
+        validate_stage("sft",selected,tokenizer)
     if args.stage in ("dpo","all"):
-        validate_stage("dpo")
+        validate_stage("dpo",selected,tokenizer)
     if args.stage in ("eval","all"):
-        validate_eval()
+        validate_eval(selected)
     print("Geography dataset validation passed")
 
 

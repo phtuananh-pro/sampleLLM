@@ -8,9 +8,11 @@ from src.infer import (
     build_parser,
     format_input,
     generate_reply,
+    generate_text,
     load_for_inference,
     prepare_input,
     resolve_inference_mode,
+    termination_token_ids,
 )
 
 
@@ -78,6 +80,54 @@ def test_prepared_input_exposes_the_exact_left_truncated_model_ids() -> None:
     assert prepared.model_input_text == "3 4 5"
     assert prepared.input_tokens == 3
     assert prepared.was_truncated is True
+
+
+def test_qwen_assistant_end_turn_is_a_generation_stop_token() -> None:
+    class Tokenizer:
+        eos_token_id = 2
+        unk_token_id = 0
+        pad_token_id = 0
+
+        def convert_tokens_to_ids(self, token):
+            return {"<|im_end|>": 3}.get(token, 0)
+
+        def __call__(self, text, *, return_tensors, add_special_tokens):
+            return {"input_ids": torch.tensor([[8]]), "attention_mask": torch.tensor([[1]])}
+
+        def decode(self, ids, *, skip_special_tokens=False):
+            return "Paris."
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.zeros(1))
+            self.config = type("Config", (), {"max_position_embeddings": 32})()
+            self.generation = None
+
+        def generate(self, *, input_ids, **kwargs):
+            self.generation = kwargs
+            return torch.cat((input_ids, torch.tensor([[9, 3]])), dim=1)
+
+    tokenizer = Tokenizer()
+    model = Model()
+    answer, stats = generate_text(model, tokenizer, "capital of france", max_new_tokens=20)
+
+    assert termination_token_ids(tokenizer) == [2, 3]
+    assert model.generation["eos_token_id"] == [2, 3]
+    assert "repetition_penalty" not in model.generation
+    assert model.generation["no_repeat_ngram_size"] == 3
+    assert answer == "Paris."
+    assert stats["ended_with_terminator"] is True
+    assert stats["ended_with_im_end"] is True
+    assert stats["ending_token_id"] == 3
+    assert stats["generated_token_ids"] == [9, 3]
+
+
+def test_repetition_penalty_is_configurable_and_off_by_default() -> None:
+    assert build_parser().parse_args([]).repetition_penalty == 1.0
+    assert build_parser().parse_args(["--repetition-penalty", "1.15"]).repetition_penalty == 1.15
+    assert build_parser().parse_args([]).no_repeat_ngram_size == 3
+    assert build_parser().parse_args(["--no-repeat-ngram-size", "0"]).no_repeat_ngram_size == 0
 
 
 @pytest.mark.parametrize(

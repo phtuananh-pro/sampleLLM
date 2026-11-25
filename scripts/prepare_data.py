@@ -18,14 +18,16 @@ def main():
     ap=argparse.ArgumentParser(description="Prepare all geography training stages; never download Wikipedia or FineWeb")
     ap.add_argument("--profile",choices=["test","full"],default="full")
     ap.add_argument("--seed",type=int,default=42)
+    ap.add_argument("--countries",nargs="+",choices=("FR","VN","US"),default=["FR","VN","US"],
+                    help="curated country codes to prepare (default: FR VN US)")
     ap.add_argument("--force",action="store_true",help="regenerate derived files, not source or checkpoints")
     a=ap.parse_args()
     countries,_=load_snapshot()
-    print(f"Validated {len(countries)} source articles; preparing curated FR, VN, US datasets only",flush=True)
-    options=["--profile",a.profile,"--seed",str(a.seed)]
-    run("build_wikipedia_datasets.py","--stage","all",*options)
-    run("build_cpt_corpus.py",*options)
-    run("validate_datasets.py","all")
+    print(f"Validated {len(countries)} source articles; preparing curated datasets for {', '.join(a.countries)}",flush=True)
+    common=["--profile",a.profile,"--seed",str(a.seed)]
+    run("build_wikipedia_datasets.py","--stage","all",*common,"--countries",*a.countries)
+    run("build_cpt_corpus.py",*common)
+    run("validate_datasets.py","all","--countries",*a.countries)
     print("Prepared CPT, SFT, DPO and evaluation datasets. No external download needed.",flush=True)
 
 if __name__=="__main__":

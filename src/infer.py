@@ -22,6 +22,24 @@ INFERENCE_MODES = {"auto", "completion", "chat"}
 STAGE_TO_MODE = {"pretrained": "completion", "cpt": "completion", "sft": "chat", "dpo": "chat"}
 
 
+def termination_token_ids(tokenizer: Any) -> list[int]:
+    """Return both the tokenizer EOS and Qwen3's assistant-turn terminator."""
+    values = [getattr(tokenizer, "eos_token_id", None)]
+    convert = getattr(tokenizer, "convert_tokens_to_ids", None)
+    if callable(convert):
+        end_of_turn = convert("<|im_end|>")
+        unknown = getattr(tokenizer, "unk_token_id", None)
+        if end_of_turn is not None and end_of_turn != unknown:
+            values.append(end_of_turn)
+    result: list[int] = []
+    for value in values:
+        if value is not None and int(value) not in result:
+            result.append(int(value))
+    if not result:
+        raise ValueError("Tokenizer exposes no generation termination token")
+    return result
+
+
 def choose_device(requested: str) -> torch.device:
     """Choose a serving device without changing model state semantics."""
 
@@ -170,6 +188,8 @@ def generate_text(
     *,
     max_new_tokens: int = 100,
     temperature: float = 0.0,
+    repetition_penalty: float = 1.0,
+    no_repeat_ngram_size: int = 3,
 ) -> tuple[str, dict[str, Any]]:
     """Generate from already-formatted text under torch.inference_mode."""
 
@@ -181,12 +201,21 @@ def generate_text(
     )
     device = next(model.parameters()).device
     encoded = {key: value.to(device) for key, value in prepared.encoded.items()}
+    if repetition_penalty < 1.0:
+        raise ValueError("repetition_penalty must be at least 1.0")
+    if no_repeat_ngram_size < 0:
+        raise ValueError("no_repeat_ngram_size must be non-negative")
+    stop_ids = termination_token_ids(tokenizer)
     generation = {
         "max_new_tokens": max_new_tokens,
         "pad_token_id": tokenizer.pad_token_id,
-        "eos_token_id": tokenizer.eos_token_id,
+        "eos_token_id": stop_ids,
         "do_sample": temperature > 0,
     }
+    if repetition_penalty > 1.0:
+        generation["repetition_penalty"] = repetition_penalty
+    if no_repeat_ngram_size > 0:
+        generation["no_repeat_ngram_size"] = no_repeat_ngram_size
     if temperature > 0:
         generation["temperature"] = temperature
 
@@ -204,6 +233,12 @@ def generate_text(
         "generation_seconds": elapsed,
         "tokens_per_second": count / elapsed if elapsed else 0.0,
         "max_new_tokens": max_new_tokens,
+        "termination_token_ids": stop_ids,
+        "no_repeat_ngram_size": no_repeat_ngram_size,
+        "ended_with_terminator": bool(new_ids.numel() and int(new_ids[-1]) in stop_ids),
+        "ending_token_id": int(new_ids[-1]) if new_ids.numel() and int(new_ids[-1]) in stop_ids else None,
+        "ended_with_im_end": bool(new_ids.numel() and int(new_ids[-1]) == getattr(tokenizer, "convert_tokens_to_ids", lambda _t: None)("<|im_end|>")),
+        "generated_token_ids": new_ids.detach().cpu().tolist(),
         "context_limit": prepared.context_limit,
         "input_limit": prepared.input_limit,
         "rendered_context_text": prepared.rendered_text,
@@ -222,6 +257,8 @@ def generate_reply(
     mode: str = "chat",
     max_new_tokens: int = 100,
     temperature: float = 0.0,
+    repetition_penalty: float = 1.0,
+    no_repeat_ngram_size: int = 3,
 ) -> tuple[str, dict[str, Any]]:
     """Backward-compatible shared wrapper for structured prompts.
 
@@ -236,6 +273,8 @@ def generate_reply(
         formatted,
         max_new_tokens=max_new_tokens,
         temperature=temperature,
+        repetition_penalty=repetition_penalty,
+        no_repeat_ngram_size=no_repeat_ngram_size,
     )
     stats["context_messages"] = [dict(message) for message in messages]
     return answer, stats
@@ -296,11 +335,21 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="auto: pretrained/CPT completion; SFT/DPO chat",
     )
-    parser.add_argument("--system", default="You are a friendly geography chatbot. Answer accurately and keep humor gentle.")
+    parser.add_argument(
+        "--system",
+        default=("You are an accurate geography assistant. Answer directly in no more than two concise sentences. "
+                 "Do not repeat phrases. If humor is requested, give one brief, relevant joke."),
+    )
     parser.add_argument("--prompt", help="Generate once instead of opening the interactive loop")
     parser.add_argument("--show-context-text", action="store_true")
     parser.add_argument("--max-new-tokens", type=int, default=100)
     parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--repetition-penalty", type=float, default=1.0,
+                        help="optional repetition penalty; 1.0 disables it")
+    # Earlier full-checkpoint smoke tests showed exact sentence loops, so a
+    # conservative trigram guard is enabled; pass 0 to restore unconstrained decoding.
+    parser.add_argument("--no-repeat-ngram-size", type=int, default=3,
+                        help="block repeated n-grams; use 0 to disable (default: 3)")
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     return parser
 
@@ -338,11 +387,17 @@ def main() -> None:
                 formatted,
                 max_new_tokens=args.max_new_tokens,
                 temperature=args.temperature,
+                repetition_penalty=args.repetition_penalty,
+                no_repeat_ngram_size=args.no_repeat_ngram_size,
             )
             prefix = "Completion"
         else:
             messages = build_chat_turn(args.system, user_text)
-            reply, stats = generate_reply(model, tokenizer, messages, mode=mode, max_new_tokens=args.max_new_tokens, temperature=args.temperature)
+            reply, stats = generate_reply(model, tokenizer, messages, mode=mode,
+                                          max_new_tokens=args.max_new_tokens,
+                                          temperature=args.temperature,
+                                          repetition_penalty=args.repetition_penalty,
+                                          no_repeat_ngram_size=args.no_repeat_ngram_size)
             prefix = "Geography bot"
         print(f"{prefix} > {reply or '(special-token-only output)'}")
         print(

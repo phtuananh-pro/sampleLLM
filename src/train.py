@@ -34,7 +34,10 @@ STAGES = {
     "sft": ("cpt", "checkpoints/01_cpt", "checkpoints/02_sft", "data/sft"),
     "dpo": ("sft", "checkpoints/02_sft", "checkpoints/03_dpo", "data/dpo"),
 }
-LEARNING_RATES = {"cpt": 1e-4, "sft": 2e-4, "dpo": 5e-6}
+# France-only full data has fewer than a third of the prior SFT examples. The
+# previous 2e-4 SFT run produced severe repetition and DPO validation collapsed;
+# reduce only SFT's update size to limit policy drift on the smaller corpus.
+LEARNING_RATES = {"cpt": 1e-4, "sft": 5e-5, "dpo": 5e-6}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -179,6 +182,8 @@ def train(args: argparse.Namespace) -> Path:
                              extra={"context_tokens":target,"learning_rate":rate,
                                     "batch_size":args.batch_size,"accumulation":args.gradient_accumulation_steps})
     if args.stage=="cpt":
+        # pack_causal_file fingerprints each source's content so old Arrow
+        # blocks cannot be reused after a country-scope change.
         cache=folder/"packed-data"
         train_set=pack_causal_file(tokenizer,train_path,target,max_blocks=args.max_train_examples,cache_dir=cache)
         val_set=pack_causal_file(tokenizer,val_path,target,max_blocks=args.max_eval_examples,cache_dir=cache)
@@ -191,6 +196,8 @@ def train(args: argparse.Namespace) -> Path:
     elif args.stage=="sft":
         train_set=load_sft_dataset(train_path,args.max_train_examples)
         val_set=load_sft_dataset(val_path,args.max_eval_examples)
+        # Conversational Qwen templates already serialize assistant turns with
+        # <|im_end|>. Keep the pretrained tokenizer's EOS metadata unchanged.
         config=SFTConfig(**common,max_length=target,packing=False,completion_only_loss=True,
                          eos_token=tokenizer.eos_token)
         trainer=SFTTrainer(
@@ -253,7 +260,7 @@ def train(args: argparse.Namespace) -> Path:
     manifest=write_manifest(
         staged,stage=args.stage,parent=checkpoint,base_checkpoint=base,
         dataset=train_path,seed=args.seed,training_examples=len(train_set),
-        training_steps=trainer.state.global_step,metrics=metrics,
+        validation_examples=len(val_set),training_steps=trainer.state.global_step,metrics=metrics,
         model=trainer.model,tokenizer=tokenizer,training_arguments=extra,
     )
     from .checkpoint_manifest import validate_checkpoint

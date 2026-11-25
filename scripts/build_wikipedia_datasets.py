@@ -251,13 +251,13 @@ STAGE_FILES = {
 
 PILOT_CODES = ("FR", "VN", "US")
 
-def curated_rows(raw: Path, profile: str, seed: int) -> dict[str, list[dict]]:
+def curated_rows(raw: Path, profile: str, seed: int, countries: tuple[str, ...] = PILOT_CODES) -> dict[str, list[dict]]:
     """Read reviewed-source candidates; never regenerate or mix other countries."""
     from collections import Counter
     from scripts.dataset_utils import read_jsonl
     outputs = {key: [] for keys in STAGE_FILES.values() for key in keys}
     sections = {"General", "Etymology", "History", "Geography", "Politics", "Economy", "Demographics", "Culture"}
-    for code in PILOT_CODES:
+    for code in countries:
         for stage, folder in (("cpt", "cpt"), ("sft", "sft"), ("dpo", "dpo/geography"), ("eval", "eval")):
             records = read_jsonl(raw / folder / f"{code}.jsonl")
             if not records or any(r.get("country_code") != code for r in records):
@@ -289,12 +289,25 @@ def curated_rows(raw: Path, profile: str, seed: int) -> dict[str, list[dict]]:
     return outputs
 
 
-def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed: int, *, raw: Path | None = None) -> dict:
+def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed: int, *, raw: Path | None = None, countries: tuple[str, ...] = PILOT_CODES) -> dict:
+    countries = tuple(dict.fromkeys(code.upper() for code in countries))
+    invalid = sorted(set(countries) - set(PILOT_CODES))
+    if not countries or invalid:
+        raise ValueError(f"countries must be selected from {PILOT_CODES}; invalid={invalid}")
     rows, kb = load_snapshot(root, source)
     source_hash = sha256(source)
-    created = curated_rows(raw if raw is not None else root.parent / 'dataset', profile, seed)
+    raw_path = raw if raw is not None else root.parent / 'dataset'
+    created = (curated_rows(raw_path, profile, seed) if countries == PILOT_CODES
+               else curated_rows(raw_path, profile, seed, countries))
     wanted = list(STAGE_FILES) if stage == "all" else [stage]
     result = {}
+    found_countries = sorted({
+        row.get("country_code") for records in created.values() for row in records if row.get("country_code")
+    })
+    emitted_countries = [code for code in countries if code in found_countries]
+    emitted_countries.extend(code for code in found_countries if code not in emitted_countries)
+    if not emitted_countries:
+        emitted_countries = list(countries)
     for part in wanted:
         keys = STAGE_FILES[part]
         folder = out / part
@@ -313,7 +326,7 @@ def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed
             names[key] = {"path": path.as_posix(), "rows": len(created[key]), "sha256": sha256(path)}
         manifest = {
             "generator_version": VERSION, "profile": profile, "seed": seed,
-            "countries": list(PILOT_CODES),
+            "countries": emitted_countries,
             "canonical_source_sha256": source_hash,
             "knowledge_manifest_sha256": sha256(root / "manifest.json"),
             "source": "English Wikipedia CC BY-SA 4.0 + Wikidata CC0",
@@ -335,9 +348,12 @@ def main() -> None:
     ap.add_argument("--stage", choices=["cpt", "sft", "dpo", "eval", "all"], default="all")
     ap.add_argument("--profile", choices=["test", "full"], default="full")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--countries", nargs="+", choices=PILOT_CODES, default=list(PILOT_CODES),
+                    help="curated country codes to prepare (default: FR VN US)")
     ap.add_argument("--force", action="store_true", help="regenerate deterministic dataset; no checkpoint changes")
     args = ap.parse_args()
-    generate(KNOWLEDGE, COUNTRIES, ROOT / "data", args.stage, args.profile, args.seed)
+    generate(KNOWLEDGE, COUNTRIES, ROOT / "data", args.stage, args.profile, args.seed,
+             countries=tuple(args.countries))
 
 
 if __name__ == "__main__":

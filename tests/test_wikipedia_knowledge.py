@@ -126,6 +126,17 @@ def test_cpt_corpus_uses_every_paragraph_once(tmp_path, monkeypatch):
     assert (output/"train.txt").is_file()
 
 
+def test_curated_rows_can_select_france_without_other_countries():
+    from scripts.build_wikipedia_datasets import curated_rows, ROOT
+
+    rows = curated_rows(ROOT / "geography/dataset", "full", 42, ("FR",))
+    assert len(rows["base_train"]) == 167
+    assert len(rows["base_validation"]) == 16
+    assert len(rows["sft_train"]) == 243
+    assert len(rows["sft_validation"]) == 17
+    assert all(row["country_code"] == "FR" for records in rows.values() for row in records)
+
+
 def test_article_html_conversion_uses_source_text_only():
     pytest.importorskip("bs4")
     from geography_generation.fetch_wikipedia_knowledge import html_to_markdown

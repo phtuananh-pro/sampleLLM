@@ -83,6 +83,8 @@ def write_report(
                   f"- Checkpoint: {item['output']}",
                   f"- Elapsed: {elapsed(item['seconds'])}",
                   f"- Trained steps: {m.get('training_steps', 'unknown')}",
+                  f"- Training examples: {m.get('training_examples', 'unknown')}",
+                  f"- Validation examples: {m.get('validation_examples', 'unknown')}",
                   f"- Model: {json.dumps(m.get('model',{}),ensure_ascii=False)}",
                   f"- Losses: {json.dumps(m.get('metrics',{}),ensure_ascii=False)}",""]
     lines += ["## Commands",""] + [f"- `{x}`" for x in commands]
@@ -115,6 +117,8 @@ def build_parser()->argparse.ArgumentParser:
     ap=argparse.ArgumentParser(description="Qwen3 pretrained -> CPT -> SFT -> DPO")
     ap.add_argument("--stages",choices=tuple(SEQUENCES),default="all")
     ap.add_argument("--profile",choices=["test","full"],default="test")
+    ap.add_argument("--countries",nargs="+",choices=("FR","VN","US"),default=["FR","VN","US"],
+                    help="curated countries used by every prepared dataset")
     ap.add_argument("--device",choices=["auto","cuda","cpu"],default="auto")
     ap.add_argument("--max-steps",type=int,help="optional per-stage optimizer-step cap, e.g. 3 for pilot")
     ap.add_argument("--log-steps",type=int,default=25)
@@ -136,7 +140,7 @@ def main()->None:
     try:
         preflight_outputs(selected, overwrite=args.overwrite_checkpoints)
         run_command(["-m","src.download_pretrained"],commands)
-        run_command(["scripts/prepare_data.py","--profile",args.profile,*(
+        run_command(["scripts/prepare_data.py","--profile",args.profile,"--countries",*args.countries,*(
             ["--force"] if args.force_data else [])],commands)
         for stage in selected:
             output=STAGE_OUTPUTS[stage]

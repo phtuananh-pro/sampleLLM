@@ -4,6 +4,11 @@ import json
 import scripts.run_pipeline as pipeline
 
 
+def test_pipeline_country_scope_is_configurable():
+    assert pipeline.build_parser().parse_args(["--countries", "FR"]).countries == ["FR"]
+    assert pipeline.build_parser().parse_args([]).countries == ["FR", "VN", "US"]
+
+
 def test_report_includes_hardware_commands_and_four_stage_lineage(tmp_path,monkeypatch):
     monkeypatch.setattr(pipeline,"ROOT",tmp_path)
     monkeypatch.setattr(pipeline,"hardware",lambda:{"cpu":"CPU test","gpu":"GPU test","python":"3.12"})

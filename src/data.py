@@ -8,6 +8,7 @@ remain visibly owned by their respective training stages.
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -193,6 +194,7 @@ def pack_causal_file(
     dataset = Dataset.from_generator(
         generate,
         cache_dir=str(cache_dir) if cache_dir is not None else None,
+        fingerprint=hashlib.sha256(source.read_bytes()).hexdigest(),
     )
     if len(dataset) == 0:
         raise ValueError(
