@@ -77,9 +77,10 @@ def test_stage_output_cannot_be_replaced_by_symlink_or_file(tmp_path):
 
 
 def test_pipeline_preflight_checks_all_stages_before_training(tmp_path, monkeypatch):
-    existing = tmp_path / "02_sft"
+    for stage, name in (("cpt", "01_cpt"), ("sft", "02_sft"), ("dpo", "03_dpo")):
+        monkeypatch.setitem(run_pipeline.STAGE_OUTPUTS, stage, tmp_path / name)
+    existing = run_pipeline.STAGE_OUTPUTS["sft"]
     existing.mkdir()
-    monkeypatch.setitem(run_pipeline.STAGE_OUTPUTS, "sft", existing)
     # The pipeline must detect SFT before starting a long CPT run.
     with pytest.raises(FileExistsError, match="02_sft"):
         run_pipeline.preflight_outputs(("cpt", "sft", "dpo"))
