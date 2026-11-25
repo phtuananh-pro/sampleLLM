@@ -28,6 +28,8 @@ python scripts/prepare_data.py --profile full
 
 Derived data is Git-ignored under `data/`. CPT uses **distinct Wikipedia article paragraphs**. SFT and DPO reuse **source-grounded country facts/introductions**; no AI-generated answers and no fictional facts from a second source. DPO preference pairs differ only in style (selected = same factual answer plus a small joke). Eval questions use different phrasing, **not unseen countries/facts**.
 
+**New committed humor source:** `geography/dataset/dpo/humor/` contains 1,440 English joke records + topic taxonomy copied verbatim from sampleJokesGPT, with upstream MIT license/provenance and candidate external datasets documented in `README.md`. **Not yet used by training.** Convert only reviewed, geography-relevant, context-sensitive humor examples into actual `prompt/chosen/rejected` records. Keep pure joke requests separate from factual geography prompts; don't bias a geography assistant to answer every fact question with an unrelated joke.
+
 Review a sample of each: `data/cpt/train.txt`, `data/sft/train.jsonl`, `data/dpo/train.jsonl`, `data/eval/geography_eval.jsonl`. For final training, audit correctness of multi-capital countries, cross-continental classifications, article text quality, and selected/rejected style quality. The current generator is a teaching baseline, not a validated humor benchmark.
 
 ### Maintainer-only source regeneration

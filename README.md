@@ -64,6 +64,8 @@ Each stage has a source-fingerprint manifest. `test` uses fewer article paragrap
 
 The SFT/DPO examples are deliberately educational rather than production-grade: chiefly capitals, continents and short Wikipedia excerpts; DPO uses simple deterministic humor variants. Article coverage is much broader than the Q&A coverage. Eval phrasing is held out, but underlying country facts overlap with training.
 
+**Humor dataset development:** A separate, committed [humor source library](geography/dataset/dpo/humor/README.md) now contains 1,440 English jokes and topic labels imported from sampleJokesGPT. These are **style references, not DPO preference pairs**, and are not silently mixed into current training. Improving geography-grounded witty replies requires curated `chosen/rejected` preferences and verification of factual claims. Candidate additional humor datasets and their licensing are recorded in that source README.
+
 ## 3. Training
 
 First download the upstream **Base, not Instruct** model once:
