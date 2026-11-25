@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,14 @@ from .model import load_checkpoint, training_dtype
 
 
 STAGES = (("PRETRAINED", "00_pretrained"), ("CPT", "01_cpt"), ("SFT", "02_sft"), ("DPO", "03_dpo"))
+
+
+def configure_stdout_utf8(stream=None):
+    """Keep Unicode country names and generated emoji printable on Windows."""
+    target = stream if stream is not None else sys.stdout
+    reconfigure = getattr(target, "reconfigure", None)
+    if reconfigure is not None:
+        reconfigure(encoding="utf-8", errors="replace")
 
 
 def point_coverage(text: str, points: list[str]) -> str:
@@ -101,6 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    configure_stdout_utf8()
     args = build_parser().parse_args()
     run_comparison(
         [args.pretrained, args.cpt, args.sft, args.assistant],
