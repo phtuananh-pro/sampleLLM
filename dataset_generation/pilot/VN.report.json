@@ -1,0 +1,126 @@
+{
+  "country": "VN",
+  "cpt": {
+    "train": 111,
+    "validation": 12,
+    "total": 123
+  },
+  "sft": {
+    "train": 240,
+    "validation": 15,
+    "total": 255,
+    "humorous": 77
+  },
+  "dpo": {
+    "train": 240,
+    "validation": 15,
+    "total": 255,
+    "factual_accuracy_contrasts": 6
+  },
+  "evaluation": 16,
+  "sections": {
+    "General": {
+      "sft_train": 30,
+      "sft_validation": 2,
+      "dpo_train": 30,
+      "dpo_validation": 2,
+      "subsections": [],
+      "humorous": 10
+    },
+    "Etymology": {
+      "sft_train": 30,
+      "sft_validation": 2,
+      "dpo_train": 30,
+      "dpo_validation": 2,
+      "subsections": [],
+      "humorous": 8
+    },
+    "History": {
+      "sft_train": 30,
+      "sft_validation": 2,
+      "dpo_train": 30,
+      "dpo_validation": 2,
+      "subsections": [
+        "Prehistory",
+        "Dynasties",
+        "French Indochina",
+        "First Indochina War",
+        "Vietnam War",
+        "Socialist Republic of Vietnam"
+      ],
+      "humorous": 2
+    },
+    "Geography": {
+      "sft_train": 30,
+      "sft_validation": 3,
+      "dpo_train": 30,
+      "dpo_validation": 3,
+      "subsections": [
+        "Climate",
+        "Biodiversity"
+      ],
+      "humorous": 25
+    },
+    "Politics": {
+      "sft_train": 30,
+      "sft_validation": 2,
+      "dpo_train": 30,
+      "dpo_validation": 2,
+      "subsections": [
+        "Administrative divisions",
+        "Foreign relations",
+        "Military",
+        "Human rights and sociopolitical issues"
+      ],
+      "humorous": 2
+    },
+    "Economy": {
+      "sft_train": 30,
+      "sft_validation": 1,
+      "dpo_train": 30,
+      "dpo_validation": 1,
+      "subsections": [
+        "Agriculture",
+        "Science and technology",
+        "Tourism",
+        "Transport",
+        "Energy",
+        "Telecommunication",
+        "Water supply and sanitation"
+      ],
+      "humorous": 12
+    },
+    "Demographics": {
+      "sft_train": 30,
+      "sft_validation": 1,
+      "dpo_train": 30,
+      "dpo_validation": 1,
+      "subsections": [
+        "Urbanisation",
+        "Languages",
+        "Religion",
+        "Education",
+        "Health"
+      ],
+      "humorous": 2
+    },
+    "Culture": {
+      "sft_train": 30,
+      "sft_validation": 2,
+      "dpo_train": 30,
+      "dpo_validation": 2,
+      "subsections": [
+        "Literature",
+        "Music",
+        "Media",
+        "Cuisine",
+        "Holidays and festivals",
+        "Sports"
+      ],
+      "humorous": 16
+    }
+  },
+  "source_anchor_errors": 0,
+  "missing_subsections": [],
+  "unmatched_humor_annotations": []
+}
