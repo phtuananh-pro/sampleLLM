@@ -21,5 +21,5 @@ def test_dpo_uses_frozen_sft_reference(complete_smoke_root):
     info=read_manifest(complete_smoke_root/"03_dpo")
     assert info["training_arguments"]["reference_stage"] == "sft"
     assert info["training_arguments"]["reference_frozen"] is True
-    assert info["training_arguments"]["reference_adapter_name"] == "reference"
+    assert info["training_arguments"]["reference_adapter_name"] == "ref"
     assert info["metrics"]["reference_trainable_parameters"] == 0

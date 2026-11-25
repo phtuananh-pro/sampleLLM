@@ -120,12 +120,36 @@ def trainer_arguments(args, folder, lr):
 
 
 def reference_adapter_is_frozen(model) -> bool:
-    """Verify the named LoRA reference is present and has no trainable weights."""
+    """Verify TRL's automatically cloned 'ref' adapter exists and is frozen."""
     members = [
         param for name, param in model.named_parameters()
-        if ".reference." in name
+        if ".ref." in name
     ]
     return bool(members) and all(not param.requires_grad for param in members)
+
+
+def reference_matches_starting_policy(model) -> bool:
+    """Before DPO steps, frozen reference and trainable SFT policy must be equal."""
+    parameters = dict(model.named_parameters())
+    pairs = [
+        (name, name.replace(".ref.", ".default."))
+        for name in parameters
+        if ".ref." in name
+    ]
+    return bool(pairs) and all(
+        policy_name in parameters
+        and torch.equal(parameters[ref_name].detach(), parameters[policy_name].detach())
+        for ref_name, policy_name in pairs
+    )
+
+
+def make_dpo_config(common: dict, *, max_length: int, beta: float) -> DPOConfig:
+    """TRL v1.14.1: adapter selection is handled internally by DPOTrainer.
+
+    Passing model_adapter_name/ref_adapter_name here is an unsupported legacy API.
+    DPOTrainer creates the frozen 'ref' adapter from the loaded SFT 'default'.
+    """
+    return DPOConfig(**common, max_length=max_length, beta=beta)
 
 
 def train(args: argparse.Namespace) -> Path:
@@ -176,19 +200,20 @@ def train(args: argparse.Namespace) -> Path:
     else:
         train_set=load_dpo_dataset(train_path,args.max_train_examples)
         val_set=load_dpo_dataset(val_path,args.max_eval_examples)
-        # Reference = unmodified SFT adapter, not the raw pretrained model.
-        # Two tiny named adapters share one frozen Qwen backbone on 12GB GPUs.
-        model.load_adapter(str(checkpoint),adapter_name="reference",is_trainable=False)
-        model.set_adapter("default")
-        if not reference_adapter_is_frozen(model):
-            raise RuntimeError("The DPO SFT reference adapter must be frozen")
-        config=DPOConfig(**common,max_length=target,beta=args.beta,
-                         model_adapter_name="default",ref_adapter_name="reference")
+        # TRL v1.14.1 sees an existing PEFT adapter and automatically copies
+        # 'default' (SFT weights) into a frozen 'ref' adapter on the same backbone.
+        # Loading our own 'reference' adapter is unnecessary and would be unused.
+        config=make_dpo_config(common,max_length=target,beta=args.beta)
         trainer=DPOTrainer(
             model=model,ref_model=None,args=config,
             train_dataset=train_set,eval_dataset=val_set,
             processing_class=tokenizer,callbacks=[TrainingProgressCallback("DPO")],
         )
+        trainer.model.set_adapter("default")
+        if not reference_adapter_is_frozen(trainer.model):
+            raise RuntimeError("TRL DPO reference adapter 'ref' is missing or trainable")
+        if not reference_matches_starting_policy(trainer.model):
+            raise RuntimeError("TRL DPO reference 'ref' does not match the initial SFT adapter")
     print(f"[{clock_timestamp()}] {args.stage.upper()} data: train={len(train_set)} val={len(val_set)} "
           f"context={target} tokens; trainable LoRA parameters only",flush=True)
     metrics={}
@@ -223,7 +248,7 @@ def train(args: argparse.Namespace) -> Path:
     if args.stage=="dpo":
         extra.update({"beta":args.beta,"reference_stage":"sft",
                       "reference_frozen":True,
-                      "reference_adapter_name":"reference"})
+                      "reference_adapter_name":"ref"})
         metrics["reference_trainable_parameters"]=0
     manifest=write_manifest(
         staged,stage=args.stage,parent=checkpoint,base_checkpoint=base,

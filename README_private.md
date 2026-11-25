@@ -72,7 +72,7 @@ Checkpoint lineage:
 | `02_sft` | Same backbone | Updated CPT LoRA adapter (new snapshot) | Grounded assistant completion loss |
 | `03_dpo` | Same backbone + frozen named `reference` SFT adapter | Updated policy LoRA adapter | Chosen/rejected reference-relative margin |
 
-All three trained adapters use the **same rank/targets/tokenizer**. DPO uses **two tiny named adapters attached to one Qwen backbone**, avoiding a second large reference model. The SFT reference is frozen and must not be updated by optimizer steps.
+All three trained adapters use the **same rank/targets/tokenizer**. DPO uses **two tiny named adapters attached to one Qwen backbone**, avoiding a second large reference model. The SFT reference is frozen and must not be updated by optimizer steps. **With pinned TRL 1.14.1**, `DPOTrainer` automatically clones the loaded PEFT `default` adapter into `ref` (on the same backbone) when `ref_model=None`. Do not pass `model_adapter_name` or `ref_adapter_name` to `DPOConfig`: those keywords are unsupported in this version. Training checks that `ref` is frozen and initially identical to `default` before updates.
 
 By default, a checkpoint collision is rejected **in pipeline preflight**, before wasting time on earlier stages. A deliberate `--overwrite-checkpoints` permits replacement of only selected stages. `src.train --overwrite-checkpoint` is the corresponding single-stage flag. Existing output remains untouched throughout training; a validated new adapter is saved under `.pending-<stage>`, then the old output is renamed `<stage>.backup-YYYYMMDD_HHMMSS` and the new directory is published. Backups are retained, with restoration attempted if publishing fails.
 
