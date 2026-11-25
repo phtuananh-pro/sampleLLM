@@ -49,6 +49,7 @@ def run_comparison(
 ) -> list[dict[str, Any]]:
     """Generate stage-by-stage outputs and return them for tests or other readers."""
 
+    configure_stdout_utf8()
     validate_lineage(checkpoint_paths)
     records = load_jsonl(eval_data)
     if max_prompts is not None:
