@@ -1,0 +1,121 @@
+{
+  "offset": 24,
+  "first": "BY",
+  "last": "CO",
+  "stats": [
+    {
+      "country": "BY",
+      "passages": 106,
+      "cpt": 106,
+      "sft": 50,
+      "dpo": 50,
+      "eval": 4,
+      "infobox_fields": 35
+    },
+    {
+      "country": "BZ",
+      "passages": 173,
+      "cpt": 173,
+      "sft": 69,
+      "dpo": 69,
+      "eval": 8,
+      "infobox_fields": 35
+    },
+    {
+      "country": "CA",
+      "passages": 100,
+      "cpt": 100,
+      "sft": 45,
+      "dpo": 45,
+      "eval": 5,
+      "infobox_fields": 35
+    },
+    {
+      "country": "CD",
+      "passages": 150,
+      "cpt": 150,
+      "sft": 62,
+      "dpo": 62,
+      "eval": 5,
+      "infobox_fields": 39
+    },
+    {
+      "country": "CF",
+      "passages": 74,
+      "cpt": 74,
+      "sft": 40,
+      "dpo": 40,
+      "eval": 4,
+      "infobox_fields": 32
+    },
+    {
+      "country": "CG",
+      "passages": 51,
+      "cpt": 51,
+      "sft": 27,
+      "dpo": 27,
+      "eval": 2,
+      "infobox_fields": 43
+    },
+    {
+      "country": "CH",
+      "passages": 159,
+      "cpt": 159,
+      "sft": 62,
+      "dpo": 62,
+      "eval": 7,
+      "infobox_fields": 42
+    },
+    {
+      "country": "CI",
+      "passages": 92,
+      "cpt": 92,
+      "sft": 48,
+      "dpo": 48,
+      "eval": 8,
+      "infobox_fields": 36
+    },
+    {
+      "country": "CL",
+      "passages": 166,
+      "cpt": 166,
+      "sft": 62,
+      "dpo": 62,
+      "eval": 6,
+      "infobox_fields": 37
+    },
+    {
+      "country": "CM",
+      "passages": 104,
+      "cpt": 104,
+      "sft": 48,
+      "dpo": 48,
+      "eval": 4,
+      "infobox_fields": 34
+    },
+    {
+      "country": "CN",
+      "passages": 109,
+      "cpt": 109,
+      "sft": 49,
+      "dpo": 49,
+      "eval": 2,
+      "infobox_fields": 32
+    },
+    {
+      "country": "CO",
+      "passages": 142,
+      "cpt": 142,
+      "sft": 54,
+      "dpo": 54,
+      "eval": 11,
+      "infobox_fields": 34
+    }
+  ],
+  "totals": {
+    "cpt": 1426,
+    "sft": 616,
+    "dpo": 616,
+    "eval": 66
+  }
+}
