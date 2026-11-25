@@ -1,0 +1,27 @@
+{
+  "schema_version": "pilot-curated-v2",
+  "countries": [
+    "FR",
+    "VN",
+    "US"
+  ],
+  "cpt": {
+    "train": 446,
+    "validation": 43
+  },
+  "sft": {
+    "train": 730,
+    "validation": 51,
+    "humorous": 245
+  },
+  "dpo": {
+    "train": 730,
+    "validation": 51
+  },
+  "evaluation": 48,
+  "minimum_training_pairs_per_section": 30,
+  "source_anchor_errors": 0,
+  "missing_subsections": [],
+  "human_review_completed": false,
+  "notes": "Per-country reports in dataset_generation/pilot. Evaluation prompts held out; facts may overlap. Two unmatched humor annotations omitted."
+}

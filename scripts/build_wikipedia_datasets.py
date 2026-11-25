@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.dataset_utils import atomic_json, write_jsonl
 from scripts.wikipedia_knowledge import KNOWLEDGE, COUNTRIES, load_snapshot, sha256
 
-VERSION = "wikipedia-data-v1"
+VERSION = "curated-pilot-v2"
 JOKES = (
     "No passport stamp required for that answer.",
     "The atlas approves this message.",
@@ -249,10 +249,50 @@ STAGE_FILES = {
 }
 
 
+PILOT_CODES = ("FR", "VN", "US")
+
+def curated_rows(raw: Path, profile: str, seed: int) -> dict[str, list[dict]]:
+    """Read reviewed-source candidates; never regenerate or mix other countries."""
+    from collections import Counter
+    from scripts.dataset_utils import read_jsonl
+    outputs = {key: [] for keys in STAGE_FILES.values() for key in keys}
+    sections = {"General", "Etymology", "History", "Geography", "Politics", "Economy", "Demographics", "Culture"}
+    for code in PILOT_CODES:
+        for stage, folder in (("cpt", "cpt"), ("sft", "sft"), ("dpo", "dpo/geography"), ("eval", "eval")):
+            records = read_jsonl(raw / folder / f"{code}.jsonl")
+            if not records or any(r.get("country_code") != code for r in records):
+                raise ValueError(f"{code}/{stage}: empty or mixed-country dataset")
+            if stage == "eval":
+                if any(r.get("training_use") is not False for r in records):
+                    raise ValueError("Evaluation record marked for training")
+                outputs["eval"].extend(records)
+                continue
+            if any(r.get("split") not in {"train", "validation"} for r in records):
+                raise ValueError(f"{code}/{stage}: invalid split")
+            if stage in {"sft", "dpo"}:
+                counts = Counter(r["section"] for r in records if r["split"] == "train")
+                if set(counts) != sections or min(counts.values()) < 30:
+                    raise ValueError(f"{code}/{stage}: insufficient section coverage: {counts}")
+            prefix = "base" if stage == "cpt" else stage
+            for split in ("train", "validation"):
+                selected = [r for r in records if r["split"] == split]
+                if not selected:
+                    raise ValueError(f"{code}/{stage}/{split}: empty")
+                if profile == "test":
+                    selected = selected[:(2 if split == "train" else 1)]
+                outputs[f"{prefix}_{split}"].extend(selected)
+    for key, records in outputs.items():
+        ids = [r["id"] for r in records]
+        if len(ids) != len(set(ids)):
+            raise ValueError(f"{key}: duplicate IDs")
+        random.Random(seed + sum(map(ord, key))).shuffle(records)
+    return outputs
+
+
 def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed: int) -> dict:
     rows, kb = load_snapshot(root, source)
     source_hash = sha256(source)
-    created = build_rows(rows, root, profile, seed, source_hash)
+    created = curated_rows(ROOT / 'geography/dataset', profile, seed)
     wanted = list(STAGE_FILES) if stage == "all" else [stage]
     result = {}
     for part in wanted:
@@ -273,6 +313,7 @@ def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed
             names[key] = {"path": path.as_posix(), "rows": len(created[key]), "sha256": sha256(path)}
         manifest = {
             "generator_version": VERSION, "profile": profile, "seed": seed,
+            "countries": list(PILOT_CODES),
             "canonical_source_sha256": source_hash,
             "knowledge_manifest_sha256": sha256(root / "manifest.json"),
             "source": "English Wikipedia CC BY-SA 4.0 + Wikidata CC0",

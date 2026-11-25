@@ -1,3 +1,26 @@
+## Curated three-country pilot (v2)
+
+The full profile uses only France, Vietnam and the USA from committed
+`geography/dataset/` JSONL files. It preserves their fixed splits and never
+regenerates generic questions from Wikipedia. The test profile is a tiny
+subset for smoke tests, not a quality benchmark.
+
+```powershell
+python scripts/prepare_data.py --profile full
+python scripts/run_pipeline.py --stages all --profile full --device auto
+```
+
+The pipeline prepares data automatically. For a short execution check use
+`python scripts/run_pipeline.py --stages all --profile test --max-steps 3 --skip-compare`.
+Use `--overwrite-checkpoints` only when intentionally replacing existing checkpoints.
+
+Full profile: CPT 446 train / 43 validation; SFT and DPO each 730 train /
+51 validation; 48 evaluation prompts. Every country has at least 30 training
+pairs per substantive H2 in SFT and DPO. Source-anchor checks are not independent
+human factual or humor review. Evaluation questions are held out, but facts may
+overlap training. Other countries remain archived in the raw directory and are
+not consumed by this profile.
+
 # sampleLLM — Funny Geography Chatbot
 
 A practical, small-scale illustration of **[Frontier Models Guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/)**, using a **pretrained foundation model** instead of repeating the from-scratch pretraining already illustrated by `sampleGPT` and `sampleJokesGPT`.
