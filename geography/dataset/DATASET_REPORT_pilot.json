@@ -1,0 +1,105 @@
+{
+  "generator": "dataset_generation/generate_country.mjs",
+  "country_count": 10,
+  "countries": [
+    {
+      "country": "IS",
+      "passages": 144,
+      "cpt": 144,
+      "sft": 58,
+      "dpo": 58,
+      "eval": 12,
+      "infobox_fields": 38
+    },
+    {
+      "country": "JP",
+      "passages": 91,
+      "cpt": 91,
+      "sft": 46,
+      "dpo": 46,
+      "eval": 8,
+      "infobox_fields": 28
+    },
+    {
+      "country": "VN",
+      "passages": 87,
+      "cpt": 87,
+      "sft": 50,
+      "dpo": 50,
+      "eval": 8,
+      "infobox_fields": 37
+    },
+    {
+      "country": "FR",
+      "passages": 145,
+      "cpt": 145,
+      "sft": 63,
+      "dpo": 63,
+      "eval": 6,
+      "infobox_fields": 38
+    },
+    {
+      "country": "KE",
+      "passages": 176,
+      "cpt": 176,
+      "sft": 73,
+      "dpo": 73,
+      "eval": 6,
+      "infobox_fields": 36
+    },
+    {
+      "country": "BR",
+      "passages": 154,
+      "cpt": 154,
+      "sft": 62,
+      "dpo": 62,
+      "eval": 7,
+      "infobox_fields": 39
+    },
+    {
+      "country": "NO",
+      "passages": 196,
+      "cpt": 196,
+      "sft": 71,
+      "dpo": 71,
+      "eval": 13,
+      "infobox_fields": 44
+    },
+    {
+      "country": "EG",
+      "passages": 190,
+      "cpt": 190,
+      "sft": 76,
+      "dpo": 76,
+      "eval": 7,
+      "infobox_fields": 35
+    },
+    {
+      "country": "AU",
+      "passages": 113,
+      "cpt": 113,
+      "sft": 48,
+      "dpo": 48,
+      "eval": 10,
+      "infobox_fields": 36
+    },
+    {
+      "country": "ZA",
+      "passages": 136,
+      "cpt": 136,
+      "sft": 57,
+      "dpo": 57,
+      "eval": 10,
+      "infobox_fields": 38
+    }
+  ],
+  "totals": {
+    "cpt": 1432,
+    "sft": 604,
+    "dpo": 604,
+    "eval": 87
+  },
+  "ready_for_training": false,
+  "human_review_completed": false,
+  "notes": "Pilot source-derived candidates only; training pipeline unchanged."
+}
