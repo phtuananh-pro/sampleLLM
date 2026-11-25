@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import time
+from datetime import datetime
 from pathlib import Path
 
 import torch
@@ -20,10 +21,13 @@ from trl import SFTConfig, SFTTrainer, DPOConfig, DPOTrainer
 
 from .checkpoint_info import print_checkpoint_summary
 from .checkpoint_manifest import (
-    assert_same_tokenizer, validate_input_checkpoint, write_manifest,
+    assert_same_tokenizer, dataset_provenance, validate_input_checkpoint, write_manifest,
 )
 from .data import pack_causal_file, load_sft_dataset, load_dpo_dataset, require_file
-from .model import create_lora_model, load_checkpoint, base_checkpoint_for, training_dtype
+from .model import create_lora_model, load_checkpoint, base_checkpoint_for, training_dtype, count_parameters
+from .training_report import (
+    host_info, read_cuda_peaks, stage_report_path, start_cuda_peaks, write_stage_report,
+)
 from .training_utils import (
     TrainingProgressCallback, clock_timestamp, format_duration, prepare_output,
     cleanup_trainer_dir, pending_output, publish_output, resolve_use_cpu, seed_everything, useful_metrics,
@@ -111,6 +115,8 @@ def trainer_arguments(args, folder, lr):
         "eval_strategy":"no",
         "save_strategy":"no",
         "report_to":"none",
+        # Keep Trainer from resetting CUDA peak counters during nested evals.
+        "skip_memory_metrics":True,
         "seed":args.seed,
         "data_seed":args.seed,
         "use_cpu":not cuda,
@@ -164,7 +170,10 @@ def make_dpo_config(common: dict, *, max_length: int, beta: float) -> DPOConfig:
 
 def train(args: argparse.Namespace) -> Path:
     clock=time.perf_counter()
+    started=datetime.now().astimezone()
     checkpoint, output, train_path, val_path, rate=configure(args)
+    report_path=stage_report_path(args.stage,started)
+    cuda_tracking=start_cuda_peaks(torch.cuda,not resolve_use_cpu(args.device))
     seed_everything(args.seed)
     base=base_checkpoint_for(checkpoint)
     tokenizer=AutoTokenizer.from_pretrained(checkpoint,local_files_only=True)
@@ -243,6 +252,10 @@ def train(args: argparse.Namespace) -> Path:
         metrics["best_eval_loss"]=trainer.state.best_metric
         metrics["best_model_checkpoint"]=trainer.state.best_model_checkpoint
     metrics.update(useful_metrics(trainer.evaluate(),prefix="final"))
+    metrics["gpu_memory"]=read_cuda_peaks(torch.cuda,cuda_tracking)
+    metrics["stage_report"]=str(report_path)
+    last_log=next((row for row in reversed(trainer.state.log_history) if "loss" in row),{})
+    metrics["last_train_log"]=useful_metrics(last_log)
     # Save to a new sibling first; leave previous output intact until validated.
     staged = pending_output(output)
     staged.mkdir(parents=True,exist_ok=False)
@@ -258,7 +271,16 @@ def train(args: argparse.Namespace) -> Path:
         "method":"LoRA, backbone frozen",
         "context_length":target,
         "batch_size":args.batch_size,
+        "eval_batch_size":args.eval_batch_size,
         "gradient_accumulation_steps":args.gradient_accumulation_steps,
+        "effective_batch_size":args.batch_size * args.gradient_accumulation_steps * config.world_size,
+        "optimizer":str(config.optim),
+        "scheduler":str(config.lr_scheduler_type),
+        "max_grad_norm":config.max_grad_norm,
+        "warmup_steps":config.warmup_steps,
+        "warmup_ratio":getattr(config,"warmup_ratio",None),
+        "precision":"bf16" if config.bf16 else "fp16" if config.fp16 else "fp32",
+        "seed":args.seed,
         "learning_rate":rate,
         "epochs":args.epochs,
         "epoch_checkpoints":args.epoch_checkpoints,
@@ -267,7 +289,7 @@ def train(args: argparse.Namespace) -> Path:
         "weight_decay":args.weight_decay,
         "lora_rank":model.peft_config["default"].r,
         "lora_alpha":model.peft_config["default"].lora_alpha,
-        "lora_dropout":args.lora_dropout if args.stage=="cpt" else None,
+        "lora_dropout":model.peft_config["default"].lora_dropout,
     }
     if args.stage=="dpo":
         extra.update({"beta":args.beta,"reference_stage":"sft",
@@ -287,12 +309,18 @@ def train(args: argparse.Namespace) -> Path:
         cleanup_trainer_dir(folder)
     else:
         print(f"Retained epoch snapshots: {folder}",flush=True)
-    print_checkpoint_summary(output,trainer.model,heading=f"OUTPUT {args.stage.upper()}",
-                             manifest=manifest,
-                             extra={"training_steps":trainer.state.global_step,
-                                    "training_loss":metrics.get("train_train_loss"),
-                                    "initial_eval_loss":metrics.get("initial_eval_loss"),
-                                    "final_eval_loss":metrics.get("final_eval_loss")})
+    total,trainable=count_parameters(trainer.model)
+    first_parameter=next(trainer.model.parameters(),None)
+    hardware=host_info()
+    hardware.update({"Actual model device":str(first_parameter.device) if first_parameter is not None else None,
+                     "Parameter dtype":str(first_parameter.dtype) if first_parameter is not None else None,
+                     "Total runtime parameters":total,"Trainable parameters":trainable,
+                     "Saved weights (MiB)":round(sum(item.stat().st_size for item in output.glob("*")
+                         if item.is_file() and item.suffix in {".safetensors",".bin"}) / (1024 ** 2),2)})
+    report_manifest={**manifest,"validation_dataset":dataset_provenance(val_path)}
+    write_stage_report(report_path,started=started,finished=datetime.now().astimezone(),
+                       elapsed_seconds=time.perf_counter()-clock,manifest=report_manifest,
+                       output=output,backup=backup,cli_arguments=vars(args),hardware=hardware)
     print(f"[{clock_timestamp()}] {args.stage.upper()} total elapsed: "
           f"{format_duration(time.perf_counter()-clock)} | saved {output}"
           + (f" | previous archived at {backup}" if backup else ""),flush=True)

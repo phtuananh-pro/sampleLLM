@@ -78,6 +78,7 @@ def write_report(
     lines += ["","## Stage checkpoints and metrics",""]
     for item in records:
         m=item.get("manifest",{})
+        metrics=m.get("metrics",{})
         lines += [f"### {item['stage'].upper()}",
                   f"- Status: {item['status']}",
                   f"- Checkpoint: {item['output']}",
@@ -86,7 +87,16 @@ def write_report(
                   f"- Training examples: {m.get('training_examples', 'unknown')}",
                   f"- Validation examples: {m.get('validation_examples', 'unknown')}",
                   f"- Model: {json.dumps(m.get('model',{}),ensure_ascii=False)}",
-                  f"- Losses: {json.dumps(m.get('metrics',{}),ensure_ascii=False)}",""]
+                  f"- Metrics: {json.dumps(metrics,ensure_ascii=False)}",""]
+        if metrics.get("stage_report"):
+            report_path=Path(metrics["stage_report"])
+            lines += [f"- Detailed stage report: [{report_path.name}]({report_path.name})"]
+        for gpu in metrics.get("gpu_memory",{}).get("devices",[]):
+            if "peak_allocated_bytes" in gpu and "peak_reserved_bytes" in gpu:
+                lines += [f"- CUDA {gpu['index']} peak allocated/reserved: "
+                          f"{gpu['peak_allocated_bytes'] / 1024**2:.2f} / "
+                          f"{gpu['peak_reserved_bytes'] / 1024**2:.2f} MiB (PyTorch allocator)"]
+        lines.append("")
     lines += ["## Commands",""] + [f"- `{x}`" for x in commands]
     if error:
         lines += ["",f"Error: `{error}`"]

@@ -145,6 +145,8 @@ python -m src.train --stage dpo --device cuda
 
 Each stage prints local timestamps, **optimizer step / total steps**, loss, learning rate, elapsed time, approximate ETA, checkpoint architecture, trainable parameter count, and total elapsed duration. `stage_manifest.json` records checkpoint ancestry, tokenizer identity, training arguments, data fingerprint, steps and measured losses.
 
+After every successful CPT, SFT or DPO training invocation (including direct `python -m src.train`), the same detailed Markdown report is printed to the console and saved as `reports/train_<stage>_<YYYY-MM-DD_HH-MM-SS_microseconds>.md`. It includes initial/final validation loss, mean training loss, stage and Trainer durations, dataset paths and hashes, effective/requested arguments, hardware/model parameters, available token/preference metrics and per-epoch validation. CUDA reports show measured PyTorch peak allocated and reserved VRAM per visible GPU, in MiB and relative to device capacity. They exclude memory used outside the PyTorch allocator or by other processes; CPU runs report not applicable. The pipeline keeps its separate aggregate report and links each stage report.
+
 ## 4. Inference and comparison
 
 Run each **fixed-weight** checkpoint independently (GPU or CPU):

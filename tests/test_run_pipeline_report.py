@@ -37,3 +37,17 @@ def test_sft_epoch_controls():
         "--sft-epochs", "10", "--sft-learning-rate", "5e-5", "--sft-epoch-checkpoints"])
     assert args.sft_epochs == 10 and args.sft_learning_rate == 5e-5
     assert args.sft_epoch_checkpoints and args.countries == ["FR"]
+
+
+def test_pipeline_links_stage_report_and_memory(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "ROOT", tmp_path)
+    monkeypatch.setattr(pipeline, "hardware", lambda: {})
+    report=pipeline.write_report(dt.datetime(2026,11,25), 1, ("sft",),
+        [{"stage":"sft","status":"completed","output":"02_sft","seconds":1,"manifest":{
+            "metrics":{"stage_report":str(tmp_path/"reports/train_sft_test.md"),
+                       "gpu_memory":{"devices":[{"index":0,"peak_allocated_bytes":1048576,
+                                                  "peak_reserved_bytes":2097152}]}}}}],
+        [],"completed")
+    content=report.read_text(encoding="utf-8")
+    assert "[train_sft_test.md](train_sft_test.md)" in content
+    assert "1.00 / 2.00 MiB" in content
