@@ -101,7 +101,8 @@ def test_markdown_sections_and_grounded_preference_data(tmp_path):
     assert "Canberra" in capital_answer(rows[0])
 
 
-def test_one_generation_creates_all_stage_manifests(tmp_path):
+def test_one_generation_creates_all_stage_manifests(tmp_path, monkeypatch):
+    monkeypatch.setattr("scripts.build_wikipedia_datasets.curated_rows", lambda raw, profile, seed: build_rows(load_snapshot(tmp_path / "knowledge", tmp_path / "countries.jsonl")[0], tmp_path / "knowledge", profile, seed, sha256(tmp_path / "countries.jsonl")))
     source, root, _ = fixture_snapshot(tmp_path)
     results = generate(root, source, tmp_path / "data", "all", "test", 42)
     assert set(results) == {"cpt", "sft", "dpo", "eval"}
@@ -112,7 +113,8 @@ def test_one_generation_creates_all_stage_manifests(tmp_path):
     assert results["cpt"]["knowledge_manifest_sha256"] == sha256(root / "manifest.json")
 
 
-def test_cpt_corpus_uses_every_paragraph_once(tmp_path):
+def test_cpt_corpus_uses_every_paragraph_once(tmp_path, monkeypatch):
+    monkeypatch.setattr("scripts.build_wikipedia_datasets.curated_rows", lambda raw, profile, seed: build_rows(load_snapshot(tmp_path / "knowledge", tmp_path / "countries.jsonl")[0], tmp_path / "knowledge", profile, seed, sha256(tmp_path / "countries.jsonl")))
     from scripts.build_cpt_corpus import build
     source,root,_=fixture_snapshot(tmp_path)
     generate(root,source,tmp_path/"data","cpt","test",42)
@@ -140,3 +142,19 @@ def test_article_html_conversion_uses_source_text_only():
     assert "## Geography" in content
     assert "Bibliographic noise" not in content
     assert "Coasts and islands" in content
+
+
+def test_committed_curated_pilot():
+    from scripts.build_wikipedia_datasets import curated_rows, ROOT
+    full = curated_rows(ROOT / "geography/dataset", "full", 42)
+    smoke = curated_rows(ROOT / "geography/dataset", "test", 42)
+    assert {k: len(v) for k, v in full.items()} == {
+        "base_train": 446, "base_validation": 43, "sft_train": 730,
+        "sft_validation": 51, "dpo_train": 730, "dpo_validation": 51, "eval": 48,
+    }
+    for records in full.values():
+        assert {r["country_code"] for r in records} == {"FR", "VN", "US"}
+    assert len(smoke["sft_train"]) == 6
+    assert smoke["base_validation"] == full["base_validation"]
+    for row in full["dpo_train"] + full["dpo_validation"]:
+        assert row["chosen"] != row["rejected"]

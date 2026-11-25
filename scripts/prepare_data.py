@@ -21,7 +21,7 @@ def main():
     ap.add_argument("--force",action="store_true",help="regenerate derived files, not source or checkpoints")
     a=ap.parse_args()
     countries,_=load_snapshot()
-    print(f"Using {len(countries)} committed Wikipedia articles",flush=True)
+    print(f"Validated {len(countries)} source articles; preparing curated FR, VN, US datasets only",flush=True)
     options=["--profile",a.profile,"--seed",str(a.seed)]
     run("build_wikipedia_datasets.py","--stage","all",*options)
     run("build_cpt_corpus.py",*options)

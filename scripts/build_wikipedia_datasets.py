@@ -278,7 +278,7 @@ def curated_rows(raw: Path, profile: str, seed: int) -> dict[str, list[dict]]:
                 selected = [r for r in records if r["split"] == split]
                 if not selected:
                     raise ValueError(f"{code}/{stage}/{split}: empty")
-                if profile == "test":
+                if profile == "test" and stage != "cpt":
                     selected = selected[:(2 if split == "train" else 1)]
                 outputs[f"{prefix}_{split}"].extend(selected)
     for key, records in outputs.items():
@@ -289,10 +289,10 @@ def curated_rows(raw: Path, profile: str, seed: int) -> dict[str, list[dict]]:
     return outputs
 
 
-def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed: int) -> dict:
+def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed: int, *, raw: Path | None = None) -> dict:
     rows, kb = load_snapshot(root, source)
     source_hash = sha256(source)
-    created = curated_rows(ROOT / 'geography/dataset', profile, seed)
+    created = curated_rows(raw if raw is not None else root.parent / 'dataset', profile, seed)
     wanted = list(STAGE_FILES) if stage == "all" else [stage]
     result = {}
     for part in wanted:
