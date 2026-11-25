@@ -132,7 +132,7 @@ def validate_provenance(path: Path, expected_hash: str) -> None:
     if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", meta["retrieved_at_utc"]):
         raise ValueError("retrieved_at_utc must be actual UTC timestamp YYYY-MM-DDTHH:MM:SSZ")
     if not HEX_SHA.fullmatch(meta["content_sha256"]) or meta["content_sha256"] != expected_hash:
-        raise ValueError("Provenance content_sha256 does not match canonical source bytes")
+        raise ValueError("Provenance content SHA-256 does not match canonical source bytes")
 
 
 def main() -> None:
