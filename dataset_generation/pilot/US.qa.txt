@@ -1,0 +1,274 @@
+# General
+What is the capital of the United States?|Washington, D.C.|Capital: Washington, D.C.|New York may have the skyline, but Washington has the federal institutions.
+What is the largest US city?|New York City.|Largest city: New York City|Its nickname may be the Big Apple, but the size is not just marketing.
+What is the full name of the USA?|The United States of America.|The United States of America ( USA )|USA is easier to fit on a small label.
+Where is the USA primarily located?|North America.|primarily located in North America|
+How many states make up the USA?|50.|50 states|A geography quiz with fifty opportunities to forget one.
+What is the federal capital district of the United States?|Washington, D.C.|federal capital district|
+How many contiguous US states are there?|48.|48 contiguous states|Alaska and Hawaii decided not to join the mainland group photo.
+Which country borders the contiguous United States to the north?|Canada.|Canada to the north|
+Which country borders the contiguous United States to the south?|Mexico.|Mexico to the south|
+Which US state lies in northwestern North America outside the contiguous states?|Alaska.|semi-exclave of Alaska|It is a long way from a typical lower-48 road trip.
+Which US state is an archipelago in the Pacific Ocean?|Hawaii.|archipelago of Hawaii|The American state list has an ocean-going entry.
+How many major island territories does the United States claim?|Five.|five major island territories|
+What is the USA's demonym?|American.|Demonym: American|
+What kind of government does the USA have?|A federal presidential republic.|Federal presidential republic|
+What is the US national legislature called?|Congress.|Legislature: Congress|
+Which is the upper chamber of Congress?|The Senate.|Upper house: Senate|
+Which is the lower chamber of Congress?|The House of Representatives.|Lower house: House of Representatives|
+When was the US Declaration of Independence adopted?|July 4, 1776.|Declaration: July 4, 1776|
+When did the Articles of Confederation take effect?|March 1, 1781.|Confederation: March 1, 1781|
+When was American independence formally recognised in the Treaty of Paris?|September 3, 1783.|Recognition: September 3, 1783|
+When did the US Constitution take effect?|March 4, 1789.|Constitution: March 4, 1789|
+What total area does the US infobox report?|About 9.83 million square kilometres.|9,833,520 km 2|
+What population was estimated for the US in 2025?|341,784,857.|341,784,857|
+What was the United States' 2020 census population?|331,449,281.|331,449,281|
+What is the projected nominal GDP of the United States for 2026 in this snapshot?|US$32.642 trillion.|$32.642 trillion|
+What 2023 HDI is reported for the United States?|0.938, classified as very high.|HDI (2023): 0.938|
+What is the US currency?|The US dollar, USD.|Currency: U.S. dollar|Its symbol is often better recognised than its coins.
+What is the United States' international phone code?|+1.|Calling code: +1|
+What is the two-letter ISO country code for the United States?|US.|ISO 3166 code: US|
+What country-code domain is assigned to the United States?|.us.|Internet TLD: .us|
+What date format is listed in the US infobox?|Month, day, year.|Date format: mm / dd / yyyy|A small calendar choice that can cause surprisingly international confusion.
+What were the three branches established by the US Constitution?|Legislative, executive and judicial.|legislative , executive , and judicial|
+# Etymology
+How early is the phrase United States of America documented?|January 2, 1776.|January 2, 1776|
+Who used the name United States of America in a letter in January 1776?|Stephen Moylan.|Stephen Moylan|
+What was Stephen Moylan's role when he wrote that letter?|He was a Continental Army aide to General George Washington.|Continental Army aide|
+To whom did Moylan write his letter using the phrase United States of America?|Joseph Reed.|Joseph Reed|
+What was Joseph Reed's position?|An aide-de-camp to George Washington.|an aide-de-camp to Washington|
+Where did Moylan hope to seek assistance for the revolution?|Spain.|to Spain|
+When was the first known public use of United States of America?|April 6, 1776.|April 6, 1776|
+Where did the first known public use of the name appear?|An anonymous essay in The Virginia Gazette in Williamsburg.|The Virginia Gazette|
+Was the author of the April 1776 newspaper essay identified?|No. The article describes it as anonymous.|an anonymous essay|
+Who used United States of America in a rough draft of the Declaration?|Thomas Jefferson.|Thomas Jefferson wrote|
+When did Jefferson use the phrase in his draft?|Sometime on or after June 11, 1776.|June 11, 1776|
+Which body adopted the Declaration of Independence?|The Second Continental Congress.|Second Continental Congress|
+When was the Declaration containing the country's name adopted?|July 4, 1776.|July 4, 1776|
+What are common short names for the United States of America?|United States and U.S.; USA is also common.|common short names|
+Can U.S. be used as an adjective in English?|Yes. Both United States and U.S. can function as nouns or adjectives.|used as nouns or as adjectives|
+How is the initialism USA used grammatically according to the source?|As a noun.|initialism "USA", a noun|
+Which short names are established in the federal government's usage?|United States and U.S.|established terms throughout the U.S.|
+What is a colloquial name for the United States used especially abroad?|The States.|colloquial shortening|A convenient verbal shortcut for a very large country.
+What adjective or adverb corresponds to the colloquial term The States?|Stateside.|"stateside" is the corresponding|A little word for being on that side of the map.
+Where does the word America derive from?|From the feminine form of Americus Vesputius, the Latinised name of Amerigo Vespucci.|feminine form of the first name|One explorer ended up with an unusually large place-name legacy.
+Who was Amerigo Vespucci?|An Italian explorer who argued that the lands encountered across the Atlantic were a previously unknown landmass.|Italian explorer Amerigo Vespucci|
+What was Vespucci's Latinised name?|Americus Vesputius.|Americus Vesputius|
+Which cartographers first used America as a place name?|Martin Waldseemüller and Matthias Ringmann.|Martin Waldseemüller and Matthias Ringmann|Their maps made a naming decision with impressive staying power.
+When was America first used as a place name by those cartographers?|1507.|in 1507|
+What nationality were Waldseemüller and Ringmann?|German.|German cartographers|
+What geographical insight did Vespucci propose?|The West Indies were part of a previously unknown landmass rather than the eastern Indies of Asia.|previously unknown landmass|
+When did Columbus encounter the West Indies according to this etymology account?|1492.|Christopher Columbus in 1492|
+What does America usually mean in unqualified English usage?|The United States.|used without a qualifier|
+What does the Americas mean?|North America and South America together.|continents of North and South America|One extra letter greatly expands the geographical guest list.
+Is America the same geographical term as the Americas?|No. In ordinary English America often means the USA, whereas the Americas refers to both continents.|The Americas|That final s carries a whole continent of extra meaning.
+Did the expression United States of America first appear in the July Declaration?|No. It was already documented in January 1776 and appeared publicly in April.|January 2, 1776|
+What is the difference between USA and America as names?|USA abbreviates United States of America; America comes from Vespucci's Latinised name and commonly denotes the USA in English.|Americus Vesputius|One is an abbreviation; the other has a cartographer's backstory.
+# History
+Where did North America's first inhabitants migrate from?|Siberia, at least 15,000 years ago.|migrated from Siberia|
+What routes may early inhabitants have used to reach North America?|The Bering land bridge or the Ice Age coastline.|Bering land bridge|
+What early widespread North American culture appeared around 11,000 BCE?|The Clovis culture.|Clovis culture|
+When did Columbus begin exploring the Caribbean for Spain?|1492.|exploring the Caribbean for Spain in 1492|
+What was the first Spanish colony in the present-day continental US?|Spanish Florida, chartered in 1513.|Spanish Florida , chartered in 1513|
+Which French settlements were established along the Great Lakes and Mississippi?|Fort Detroit and St. Louis, among others.|Fort Detroit|
+When was New Orleans established as a French settlement?|1718.|New Orleans , 1718|
+What early documents established precedents for local representative self-government?|The Mayflower Compact and the Fundamental Orders of Connecticut.|Mayflower Compact|A very early example of writing down the rules before the meeting.
+Who administered the original Thirteen Colonies?|The British Empire through Crown-appointed governors.|Crown-appointed governors|
+What grievance helped trigger the American Revolution?|Taxation without representation in the British government.|right to representation|
+When were the Articles of Confederation ratified?|1781.|ratified in 1781|
+What treaty internationally recognised American sovereignty?|The Treaty of Paris of 1783.|Treaty of Paris (1783)|
+When was the US Constitution drafted?|At the Constitutional Convention of 1787.|1787 Constitutional Convention|
+Who was the first US president under the Constitution?|George Washington.|George Washington was elected|
+What was the Louisiana Purchase?|The 1803 acquisition of territory from France that nearly doubled the United States.|Louisiana Purchase of 1803|Quite a large addition to the property portfolio.
+What territories were admitted by the Missouri Compromise?|Missouri as a slave state and Maine as a free state.|admitted Missouri as a slave state|
+Which 1830 law led to forced removal of Native Americans?|The Indian Removal Act.|Indian Removal Act of 1830|
+When did the United States annex the Republic of Texas?|1845.|annexed the Republic of Texas in 1845|
+What treaty gave the US control of the present-day American Northwest?|The Oregon Treaty of 1846.|1846 Oregon Treaty|
+What was the central political conflict leading to the Civil War?|The sectional conflict over slavery and its expansion.|sectional conflict regarding slavery|
+What was the Confederate States of America?|A state formed by seceding southern slave-state governments in 1860–1861.|Confederate States of America|
+What did the Reconstruction Amendments seek to protect?|Civil rights, including abolition of slavery subject to the punishment exception and equal protection.|three Reconstruction Amendments|
+What infrastructure helped expand settlement and the economy in the American frontier?|Transcontinental telegraph and railroad networks.|transcontinental telegraph and railroads|Messages and people both got faster routes west.
+What legislation transferred land to homesteaders?|The Homestead Acts.|Homestead Acts|
+What event is generally regarded as ending Reconstruction?|The Compromise of 1877.|Compromise of 1877|
+Which industries led economic expansion during the Gilded Age?|Railroads, petroleum and steel.|railroad , petroleum , and steel industries|
+When was Hawaii annexed by the United States?|1898.|islands were annexed in 1898|
+When did the United States enter World War I?|1917.|entered World War I alongside the Allies in 1917|
+When did American women receive nationwide voting rights through a constitutional amendment?|1920.|nationwide women's suffrage|
+What economic event triggered the Great Depression?|The Wall Street Crash of 1929.|Wall Street Crash of 1929|
+Which global conflict left the US and Soviet Union as rival superpowers?|World War II.|left the U.S. and the Soviet Union as superpowers|
+Who became a prominent civil rights leader in the early 1960s?|Martin Luther King Jr.|Martin Luther King Jr.|
+What was Lyndon B. Johnson's domestic reform programme called?|The Great Society.|Great Society plan|
+When did compulsory military conscription end in the US?|1973.|end of conscription in 1973|
+What brought the Cold War to an end?|The fall of communism and dissolution of the Soviet Union from 1989 to 1991.|dissolution of the Soviet Union|
+What technological developments marked the American economy in the 1990s?|The World Wide Web, advances in microprocessors and rechargeable lithium-ion batteries, among others.|World Wide Web|Computers and the web were becoming a much larger part of everyday life.
+What political trend does the article describe beginning in the 2010s?|Increased political polarization.|increased political polarization|
+# Geography
+How large is the United States relative to other countries?|It is generally ranked third or fourth in total area, depending on the measurement.|third or fourth largest country|Even the exact ranking needs a footnote about measurement.
+What landscape lies along the Atlantic seaboard of the United States?|A coastal plain that gives way to the Piedmont's rolling hills and forests.|coastal plain of the Atlantic seaboard|
+What is the Piedmont?|An inland plateau region of forests and rolling hills east of the Appalachian Mountains.|Piedmont plateau region|The coastal plain gives way to hills before the mountains take over.
+Which mountain systems separate the eastern coast from the Great Lakes and Midwest?|The Appalachian Mountains and Adirondack Massif.|Appalachian Mountains and the Adirondack Massif|
+What major river system runs north to south through central America?|The Mississippi River System.|Mississippi River System|A giant waterway with a decidedly north-south itinerary.
+How does the Mississippi River System rank in length globally?|Fourth-longest, according to the article.|world's fourth-longest river system|
+What are the Great Plains?|A broad region of relatively flat, fertile prairie west of the Midwest.|flat and fertile prairie of the Great Plains|A landscape that makes the horizon look especially ambitious.
+Which mountain range lies west of the Great Plains?|The Rocky Mountains.|Rocky Mountains , west of the Great Plains|The flat landscape eventually runs into a very large uphill argument.
+How high do the Rocky Mountains rise in Colorado?|Above 14,000 feet, about 4,300 metres.|14,000 feet|The peaks have no interest in keeping the scenery at eye level.
+What is the Yellowstone Caldera?|A major volcanic feature underlying Yellowstone National Park.|Yellowstone Caldera|Yellowstone has a very large geological basement.
+Name three deserts of the American West.|The Chihuahuan, Sonoran and Mojave deserts.|Chihuahuan , Sonoran , and Mojave deserts|Pack water for that particular geography lesson.
+Which river carved the Grand Canyon?|The Colorado River.|carved by the Colorado River|A river with a very long-term landscaping project.
+Where is the Grand Canyon located?|Northwestern Arizona.|northwest corner of Arizona|Arizona has an enormous opening in its landscape.
+What mountain ranges lie near the Pacific coast?|The Cascades and Sierra Nevada.|Cascade and Sierra Nevada|The western skyline is hardly short of mountains.
+Which state contains both the highest and lowest points of the contiguous US?|California.|lowest and highest points in the contiguous United States|California takes the idea of geographic extremes quite literally.
+How far apart are the contiguous US's highest and lowest points?|About 84 miles, or 135 kilometres.|84 miles (135 km)|An unusually dramatic change of altitude for a short distance on the map.
+Why is Alaska a semi-exclave?|It is separated from the contiguous US in northwestern North America.|semi-exclave and separated|A road trip there from the lower 48 needs an international detour.
+What is the highest mountain in North America?|Denali, also called Mount McKinley in the source, at 6,190.5 metres.|Alaska's Denali|The peak sets a very high bar for a hiking holiday.
+Which US state has the volcanoes Kilauea and Mauna Loa?|Hawaii.|Kilauea and Mauna Loa|Hawaii's geology has some very active residents.
+What geographic subregion is the Hawaiian archipelago part of?|Polynesia, in Oceania.|Polynesian subregion of Oceania|An American state with a Polynesian geographic address.
+How large is the US exclusive economic zone according to the article?|Approximately 11.7 million square kilometres of ocean.|11.7 million km 2|Its ocean territory makes the maritime map quite substantial.
+Why does the US have so many climate types?|Its large size and varied geography encompass many climate zones.|large size and geographic variety|One forecast for the whole country would be a rather optimistic idea.
+What climate characterises the western Great Plains?|Semi-arid.|western Great Plains are semi-arid|The plains are not exactly an unlimited lawn-watering service.
+What climate occurs in coastal California?|Mediterranean.|Mediterranean in coastal California|The climate has a Mediterranean cousin on the other side of the world.
+What climate is typical of much of Alaska?|Subarctic or polar.|Most of Alaska is subarctic or polar|A good place to learn why coats have layers.
+Which US areas have tropical climates?|Hawaii, southern Florida and territories in the Caribbean and Pacific.|southern tip of Florida|Some parts of the American map can put away their winter coats.
+Which US coastal region is especially prone to hurricanes?|States along the Gulf of Mexico.|States bordering the Gulf of Mexico|
+Where do many US tornadoes occur?|Tornado Alley.|Tornado Alley|
+What does it mean that the USA is megadiverse?|It contains large numbers of species, including many endemic species.|one of 17 megadiverse countries|The species list is anything but minimalist.
+How many national parks does the article list for the USA?|64.|64 national parks|A full tour would make for a rather lengthy vacation.
+What federal agency addresses most US environmental issues?|The Environmental Protection Agency, or EPA.|Environmental Protection Agency|
+What does the 1973 Endangered Species Act protect?|Threatened and endangered species and their habitats.|Endangered Species Act of 1973|
+# Politics
+What is the political structure of the United States?|A federal republic with 50 states and a federal district.|federal republic consisting of 50 states|
+Where are the three branches of the federal government headquartered?|Washington, D.C.|all headquartered in Washington, D.C.|
+What does the separation of powers mean in the US Constitution?|Government authority is divided among three branches.|establishes a separation of powers|
+What two chambers form the United States Congress?|The Senate and House of Representatives.|bicameral legislature made up of the Senate|Congress has room for two very different seating charts.
+How many senators represent each state?|Two.|two residents from each state|State size changes many things, but not this number.
+How many members does the US Senate have?|100.|Senate has 100 members|
+What are some constitutional powers of Congress?|Making federal law, declaring war, controlling spending and impeachment.|power of the purse|
+What role does the Senate play in treaty ratification?|It provides advice and consent.|advice and consent to the ratification|
+What are the roles of the US president?|Head of state, commander-in-chief and chief executive of the federal government.|chief executive of the federal government|
+Who appoints members of the US Cabinet?|The president, subject to Senate confirmation.|president appoints the members of the Cabinet|
+How are presidential and vice-presidential candidates elected?|They run together as a ticket and are elected or defeated together.|vice-presidential running mate|
+What courts make up the main federal judicial system?|The Supreme Court, courts of appeals and district courts.|U.S. federal judiciary consists primarily|
+What are federal district courts?|The primary federal trial courts for civil and criminal cases within their jurisdiction.|primary trial courts|The federal judiciary has a floor beneath the appellate courts.
+What is judicial review?|The power to hold laws or government actions unconstitutional.|exercises judicial review|
+How many justices serve on the US Supreme Court?|Nine, including the chief justice.|consists of nine justices|
+How is sovereign power shared under the American federal system?|Among the federal government, the states and Indian tribes, as described in the article.|federal government, the states, and Indian tribes|
+How are states governed in the US federal system?|By elected state governments under state constitutions compatible with the national constitution.|elected state government|
+What is the relationship of federally recognised tribes to the federal government?|A government-to-government relationship.|government-to-government relationship|
+What are the US Minor Outlying Islands?|Island possessions in the Pacific and Caribbean beyond the five major territories.|United States Minor Outlying Islands|The country's island map has a collection of smaller footnotes.
+Does the US Constitution prescribe political parties?|No. The Constitution is silent on political parties.|Constitution is silent on political parties|
+What early parties arose in the eighteenth century?|The Federalist and Anti-Federalist parties.|Federalist and Anti-Federalist parties|
+What two major national parties have dominated since the mid-nineteenth century?|The Democratic and Republican parties.|Democratic Party and the Republican Party|
+How did US foreign policy evolve historically?|It began with isolationism and gradually expanded its international role.|foreign policy began with isolationism|
+What is NATO's significance for US national security?|The US cooperates closely with its NATO allies.|works closely with NATO|
+Which countries form the Five Eyes alliance with the US?|The UK, Canada, Australia and New Zealand.|Five Eyes intelligence alliance|
+Who is the commander-in-chief of the US Armed Forces?|The president.|commander-in-chief of the United States Armed Forces|
+What department oversees the US military?|The Department of Defense.|Department of Defense|
+What are State Defense Forces?|Military units under the sole authority of individual state governments.|State defense forces (SDFs)|
+How is policing organised in the USA?|It is decentralised, with local police and sheriff departments alongside state and federal agencies.|local police departments and sheriff departments|
+Is there one unified US criminal justice system?|No. Multiple relatively independent systems operate across federal, state and local levels.|no unified "criminal justice system"|
+What four kinds of confinement facilities are named in the article?|Federal prisons, state prisons, local jails and juvenile correctional facilities.|four main institutions dominate|
+Which institution has the highest authority in the federal judiciary?|The Supreme Court.|highest court in the federal judiciary|
+# Economy
+What type of economy does the United States have?|A highly developed mixed economy.|highly developed mixed economy|
+Since approximately when has the US had the largest economy by nominal GDP?|About 1890.|world's largest nominally since about 1890|
+How large was the US economy in 2024 according to the article?|More than US$29 trillion in nominal GDP.|more than $29 trillion|
+What was the US share of nominal global economic output in 2024?|More than a quarter.|over 25% of nominal global economic output|
+How many of the world's 500 largest companies by revenue were headquartered in the US in 2025?|138.|138 were headquartered in the U.S.|
+Why is the US dollar important internationally?|It is the leading reserve currency and is widely used in international transactions.|world's foremost reserve currency|
+What is the USA's principal financial centre?|New York City.|world's principal financial center|New York's skyline is not its only economic asset.
+Which two major US stock exchanges are based in New York?|NASDAQ and the New York Stock Exchange.|NASDAQ and the New York Stock Exchange|The city is home to more than one very busy financial scoreboard.
+What makes the US economy strongly consumer-driven?|Its large personal consumption expenditures and enormous consumer market.|heavily consumer-driven economy|
+What does the article say about American household wealth distribution?|It is highly concentrated, with substantial wealth inequality.|Wealth in the United States is highly concentrated|
+How does the US welfare state compare with other high-income countries?|It is smaller and redistributes less income through government action.|smaller welfare state|
+What manufacturing methods contributed to early US industrial development?|Interchangeable parts and a machine-tool industry, later supplemented by assembly lines and factory electrification.|Methods for producing interchangeable parts|Interchangeable parts made factories considerably less dependent on one-off improvisation.
+How does the US rank in total research and development expenditure according to the article?|First worldwide.|highest research and development expenditures|
+Which country surpassed the US in the number of scientific papers in 2022?|China.|after China|
+When was NASA established?|1958.|NASA) in 1958|The space programme was preparing to look considerably beyond the national map.
+What mission accomplished the first crewed Moon landing?|Apollo 11 in 1969.|1969 Apollo 11 mission|A very literal giant step outside the domestic travel market.
+What broader programme included Apollo 11?|NASA's Apollo programme.|Apollo program (1961–1972)|Apollo was a travel programme with exceptionally ambitious destinations.
+Which companies participate in the American private spaceflight industry?|Blue Origin, Boeing, Lockheed Martin, Northrop Grumman and SpaceX are examples.|Prominent American spaceflight contractors|The commercial transport sector has taken the idea of leaving Earth rather seriously.
+What was the largest US primary energy source in 2023?|Petroleum, accounting for about 38%.|petroleum (38%)|
+What proportion of US energy came from fossil fuels in 2023?|About 84%.|84% of its energy|
+What was the US share of global energy consumption in 2022?|Around 16%.|16% of the world's energy|
+What is the US role in global nuclear power generation?|It is the largest producer, generating about 30% of the world's nuclear electricity.|30% of the world's nuclear electricity|
+How long is the US road network according to the article?|About four million miles, or 6.4 million kilometres.|4 million miles|That is a lot of asphalt for a single road atlas.
+Who maintains the Interstate Highway System?|State departments of transportation, with funding mostly from the federal government.|maintained by state departments|A nationwide network, with much of the maintenance work done state by state.
+How many vehicles per 1,000 residents did the USA have in 2022?|850.|850 vehicles per 1,000 residents|Cars have an impressive share of the demographic arithmetic.
+How did most US workers commute in 2022?|Driving alone, accounting for 68.7% of workers aged 16 and older in the cited survey.|68.7% of U.S. workers|
+Which cities have substantial rapid transit or light rail systems?|New York, Washington, Boston, Philadelphia, Chicago and the San Francisco Bay Area are examples.|rapid transit and/or light rail|
+What is Amtrak?|The government-sponsored national passenger rail company.|Amtrak|The country's passenger rail company offers a different way to watch the landscape pass by.
+Where is the US high-speed intercity rail corridor concentrated?|The Northeast Corridor.|Northeast Corridor|The Northeast has the faster chapter of the rail timetable.
+What mode dominates long-distance intercity travel in the USA?|Air travel.|provided primarily by airlines|A large country makes flying especially tempting.
+What is the busiest US container port in the article?|The Port of Los Angeles.|Port of Los Angeles|
+How long are US inland waterways in the article?|25,482 miles, or 41,009 kilometres.|25,482 mi|Cargo can cover considerable distances without turning a single wheel.
+# Demographics
+What was the United States' population at the April 2020 census?|331,449,281.|331,449,281 residents|
+What was its population rank worldwide in the 2020 census account?|Third, behind India and China in the article's description.|third-most-populous country|
+How many ancestry groups in the US have over one million members according to the article?|37.|37 ancestry groups|
+What proportion of Americans live in metropolitan areas according to the source?|About 82%.|About 82% of Americans|
+Where are many US metropolitan residents concentrated?|In suburbs and outer-ring exurbs.|suburbs and outer-ring exurbs|
+Which region has recently seen particularly fast-growing metropolitan areas?|The South.|fastest-growing metropolitan areas were in the South|
+How does the United States rank in immigrant population in absolute numbers?|First worldwide, according to the source.|immigrant population is by far the world's largest|
+How many immigrants and US-born children of immigrants were in the US in 2022?|87.7 million.|87.7 million immigrants|
+What language is most commonly spoken in the United States?|English.|English is by far the most commonly spoken|
+What did Executive Order 14224 declare in 2025?|English the official language of the United States.|Executive Order 14224|
+How many US residents aged five or older spoke only English at home in the 2020 survey?|Approximately 245.4 million.|245.4 million people|
+How many US residents spoke Spanish at home in that survey?|About 41.2 million.|41.2 million spoke Spanish|
+What constitutional amendment protects free religious exercise?|The First Amendment.|First Amendment guarantees the free exercise|
+Can Congress establish an official religion under the First Amendment?|No. It forbids laws respecting the establishment of religion.|laws respecting its establishment|
+Which major religion has the largest population in the US?|Christianity.|world's largest Christian population|
+Name several other religious traditions present in the United States.|Judaism, Buddhism, Hinduism and Islam, among others.|Other notable faiths include Judaism|
+How is primary and secondary education organised in the US?|It is decentralised and operated largely through state and local school systems.|primary and secondary education|
+What does K–12 mean?|Kindergarten through twelfth grade.|kindergarten through 12th grade|A short label for a rather long school journey.
+Why is the US known internationally for higher education?|Many globally highly ranked universities are located there.|Many of the world's top universities|University rankings give the academic map plenty of pins.
+How does US public expenditure per higher-education student compare with the OECD average?|It is higher.|more per student than the OECD average|
+What life expectancy did the CDC report for the United States in 2024?|79.0 years.|79.0 years in 2024|
+How did US life expectancy change from 2023 to 2024 in the CDC figures?|It increased by 0.6 years.|increase of 0.6 years|
+What proportion of US adults aged 20 and older was affected by obesity in the cited data?|40.3%.|Obesity affected 40.3%|
+What is the relation between US ancestry and demographic diversity?|The population contains many ancestry groups with large numbers of members.|diverse population|
+Is Spanish widely used in US households?|Yes. The 2020 survey recorded about 41.2 million Spanish speakers at home.|41.2 million spoke Spanish|
+What legal principle prevents Congress from imposing a religion?|The First Amendment's establishment prohibition.|forbids Congress|
+What is the difference between American K–12 education and tertiary education?|K–12 is primary and secondary schooling; tertiary education is higher education.|K–12|
+Who operates and largely funds school systems in the United States?|State and territorial governments and local school systems.|School systems are operated and largely funded|
+How are urban and suburban settlement patterns related in the US?|Most Americans live in metropolitan regions, many in suburbs or exurbs.|outer-ring exurbs|
+Which survey provides the cited US home-language data?|The American Community Survey of 2020.|American Community Survey (2020)|
+What is the scope of the US Census Bureau's 2020 population count?|Residents as of April 1, 2020.|on April 1, 2020|
+# Culture
+What cultural values are associated with the USA in the article?|Individualism and personal autonomy, among others.|individualism and personal autonomy|
+Why is American culture diverse?|It is shaped by many ethnic groups, traditions and centuries of immigration.|wide variety of ethnic groups|
+What constitutional provision is important for American freedom of speech?|The First Amendment.|Under the First Amendment|
+What is the American Dream?|The perception that the United States offers opportunities for social mobility.|American Dream|
+When was the National Foundation on the Arts and Humanities established?|1965.|established in 1965|
+Which philosophers influenced colonial American literature?|John Locke and other Enlightenment philosophers.|John Locke|
+Which writer is associated with abolitionist literature?|Harriet Beecher Stowe.|Harriet Beecher Stowe|
+Which prominent abolitionist wrote a slave narrative?|Frederick Douglass.|Frederick Douglass|
+What tendency characterised many American modernist authors?|They grounded work in particular regions, peoples and cultures.|specific regions, peoples, and cultures|
+What are the four major US broadcast television networks mentioned?|NBC, CBS, ABC and Fox.|four major broadcasters|A surprisingly compact set of initials for a huge media market.
+Name US newspapers with international reputations.|The Wall Street Journal, The New York Times, The Washington Post and USA Today.|U.S. newspapers with a global reach|
+How does the article describe US media freedom in 2026?|It cites Reporters Without Borders classifying it as problematic.|Media freedom was classified as "problematic"|
+What theatre tradition influenced mainstream American theatre?|European theatre, particularly the British tradition.|old European theatrical tradition|
+What awards recognise live Broadway theatre?|The Tony Awards.|Tony Awards|For once, the standing ovation comes with a trophy.
+Where are the Tony Awards presented?|Manhattan.|annual ceremony in Manhattan|
+What was the Hudson River School?|A mid-nineteenth-century American visual arts movement influenced by European naturalism.|Hudson River School|
+What was the 1913 Armory Show?|An exhibition of European modernist art in New York City.|1913 Armory Show|An armory became a place for artistic rather than military arguments.
+What did American Realism and Regionalism seek to depict?|American life and new ways of viewing the country.|American Realism and American Regionalism|
+Name three American architects mentioned in the article.|Frank Lloyd Wright, Philip Johnson and Frank Gehry.|Frank Lloyd Wright|
+What styles contributed to the development of jazz?|Blues and ragtime.|Jazz grew from blues and ragtime|The musical family tree had a great sense of rhythm.
+What is roots music?|A collective term for traditional American folk music genres.|roots music|The name points directly to the musical family tree.
+What was the US music market's reported retail value in 2022?|US$15.9 billion.|$15.9 billion in 2022|
+How is American everyday fashion generally characterised?|Eclectic and predominantly informal.|eclectic and predominantly informal|The wardrobe does not demand a single national uniform.
+Name American fashion labels headquartered in Manhattan.|Tommy Hilfiger, Ralph Lauren, Tom Ford and Calvin Klein.|Tommy Hilfiger|
+What does Hollywood refer to besides a Los Angeles district?|The American film industry.|metonymous for the American|A neighbourhood name became shorthand for an entire industry.
+Where was the US film industry initially concentrated?|The New York City region.|centered in the New York City region|Before Hollywood became the star, New York had a prominent role.
+What period is known as the Golden Age of Hollywood?|From the early sound era to the early 1960s.|Golden Age of Hollywood|
+What foods did Native Americans introduce to early European settlers?|Turkey, sweet potatoes, corn, squash and maple syrup, among others.|turkey , sweet potatoes , corn , squash|The history of the menu is a substantial part of the history of the country.
+Name several characteristic American dishes.|Apple pie, fried chicken, hamburgers, hot dogs and American pizza, among others.|apple pie , fried chicken|A geography quiz that can easily turn into lunch.
+Who founded the Culinary Institute of America in 1946?|Katharine Angell and Frances Roth.|Katharine Angell and Frances Roth|
+Where did widespread wine production begin in the US in 1628?|In what is now New Mexico.|New Mexico in 1628|
+Where does the classic American diner come from?|Converted railroad dining cars that became stationary in the nineteenth century.|converted railroad dining cars|The dining car finally decided to stop commuting.
+Which sports are among the most popular US spectator sports?|American football, basketball, baseball, soccer and ice hockey.|most popular spectator sports|
+Which sports does the article identify as American inventions?|Basketball, volleyball, skateboarding and snowboarding.|basketball, volleyball , skateboarding|Some of the national exports require a ball, wheels or snow.
+What is the NFL?|The National Football League, the premier professional American football league.|National Football League|The country's football timetable has its own major league.
+What major annual US college basketball event attracts large audiences?|The NCAA March Madness tournament.|NCAA March Madness|The tournament makes March considerably less ordinary for basketball fans.
+Which US city hosted the 1904 Summer Olympics?|St. Louis, Missouri.|1904 Summer Olympics in St. Louis|
+Which city is scheduled in the source to host the 2028 Summer Olympics?|Los Angeles.|2028 Summer Olympics in Los Angeles|
