@@ -8,7 +8,7 @@ data/
 tokenizer/
 checkpoints/*
 !checkpoints/.gitkeep
-reports/
+# reports/
 artifacts/
 .trainer-*/
 **/.trainer-*/
