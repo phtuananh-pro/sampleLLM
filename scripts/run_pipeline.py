@@ -153,7 +153,7 @@ def main()->None:
             records.append({"stage":stage,"status":"completed","seconds":time.perf_counter()-t0,
                             "manifest":m,"output":str(output)})
         if args.stages=="all" and not args.skip_compare:
-            run_command(["-m","src.compare_stages","--max-prompts","10","--device",args.device],commands)
+            run_command(["-m","src.eval_geography","--device",args.device,*(["--max-prompts","3"] if args.profile=="test" else [])],commands)
     except BaseException as exc:
         error=f"{type(exc).__name__}: {exc}"
         print("Pipeline failed:",error,flush=True)

@@ -204,3 +204,15 @@ Use `--help` on any script for the authoritative parser defaults.
 ## Licensing
 
 Program code: [Apache-2.0](LICENSE). Structured geography facts: Wikidata **CC0**. Frozen/adapted Wikipedia articles and derivatives: **CC BY-SA 4.0**, with per-article attribution and source revisions in [geography/knowledge/manifest.json](geography/knowledge/manifest.json). Upstream Qwen model and external datasets retain their respective licenses. Do not relabel Wikipedia content as Apache-2.0.
+
+## Full pilot evaluation (no retraining)
+
+After training, run:
+
+```powershell
+python -m src.eval_geography --device cuda
+```
+
+Evaluates all 48 held-out questions and 51 SFT validation prompts across pretrained, CPT, SFT and DPO checkpoints; scores all 51 DPO validation preferences against SFT. Reports aggregate and per-country lexical metrics, preference margins, individual generations and inference statistics in `reports/geography_eval/report.json`. The full pipeline invokes this evaluator automatically unless `--skip-compare` is used. Use a distinct `--output` directory to preserve previous reports.
+
+Lexical overlap is not factual accuracy. Review `human_review.csv` against evidence: factual accuracy 0=wrong, 1=partial, 2=correct; humor 0=absent/inappropriate, 1=mild, 2=contextual and effective; relevance 0=off-topic, 1=partial, 2=direct. Blank scores mean unreviewed, not zero. No external judge or API is used. The old prototype probe remains available for its original diagnostic purpose.
