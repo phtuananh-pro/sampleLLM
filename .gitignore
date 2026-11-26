@@ -36,6 +36,8 @@ Thumbs.db
 
 # Test and tool caches
 .pytest_cache/
+.pt2/
+.pytest-temp*/
 .coverage
 htmlcov/
 .huggingface/

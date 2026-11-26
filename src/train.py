@@ -189,14 +189,30 @@ def make_dpo_config(common: dict, *, max_length: int, beta: float) -> DPOConfig:
     return DPOConfig(**common, max_length=max_length, beta=beta)
 
 
-def termination_weighted_causal_loss(logits: torch.Tensor, labels: torch.Tensor,
-                                     termination_token_id: int, weight: float,
-                                     num_items_in_batch: int | torch.Tensor | None = None) -> torch.Tensor:
-    """Mean shifted CE over supervised targets, weighting only Qwen turn ends."""
+def termination_target_weight_sum(labels: torch.Tensor, termination_token_id: int, weight: float,
+                                  *, already_shifted: bool = False) -> torch.Tensor:
+    """Sum target weights over supervised next-token labels."""
     if not torch.isfinite(torch.tensor(float(weight))).item() or weight < 1.0:
         raise ValueError("termination loss weight must be finite and >= 1.0")
-    targets = labels[..., 1:].contiguous()
-    shifted_logits = logits[..., :-1, :].contiguous()
+    targets = labels if already_shifted else labels[..., 1:]
+    supervised = targets.ne(-100)
+    eot_count = (targets.eq(int(termination_token_id)) & supervised).sum()
+    return supervised.sum().to(torch.float64) + (float(weight) - 1.0) * eot_count.to(torch.float64)
+
+
+def termination_weighted_causal_loss(logits: torch.Tensor, labels: torch.Tensor,
+                                     termination_token_id: int, weight: float,
+                                     denominator: int | float | torch.Tensor | None = None,
+                                     *, shift_labels: torch.Tensor | None = None) -> torch.Tensor:
+    """Weighted mean causal CE, normalized by the sum of supervised target weights."""
+    if not torch.isfinite(torch.tensor(float(weight))).item() or weight < 1.0:
+        raise ValueError("termination loss weight must be finite and >= 1.0")
+    if shift_labels is None:
+        targets = labels[..., 1:].contiguous()
+        shifted_logits = logits[..., :-1, :].contiguous()
+    else:
+        targets = shift_labels.contiguous()
+        shifted_logits = logits.contiguous()
     per_token = torch.nn.functional.cross_entropy(
         shifted_logits.float().view(-1, shifted_logits.shape[-1]), targets.view(-1),
         ignore_index=-100, reduction="none",
@@ -206,11 +222,40 @@ def termination_weighted_causal_loss(logits: torch.Tensor, labels: torch.Tensor,
         targets.eq(int(termination_token_id)),
         torch.full_like(per_token, float(weight)), torch.ones_like(per_token),
     ) * supervised
-    denominator = (num_items_in_batch if num_items_in_batch is not None
-                   else supervised.sum())
+    if denominator is None:
+        denominator = termination_target_weight_sum(
+            targets, termination_token_id, weight, already_shifted=True,
+        )
     if isinstance(denominator, torch.Tensor):
         denominator = denominator.to(per_token.device)
-    return (per_token * weights).sum() / torch.as_tensor(denominator, device=per_token.device).clamp_min(1)
+    return (per_token * weights).sum() / torch.as_tensor(
+        denominator, dtype=per_token.dtype, device=per_token.device,
+    ).clamp_min(1)
+
+
+def termination_accumulation_weight_sum(batch_samples, termination_token_id: int, weight: float,
+                                        *, shifts_labels: bool = True) -> torch.Tensor | None:
+    """Compute the shared denominator across every microbatch in one update."""
+    if not batch_samples:
+        return None
+    total = torch.zeros((), dtype=torch.float64)
+    for batch in batch_samples:
+        labels = batch.get("shift_labels")
+        shifted = labels is not None
+        if labels is None:
+            labels = batch.get("labels")
+            if labels is None:
+                return None
+            shifted = shifts_labels
+        total += termination_target_weight_sum(
+            labels, termination_token_id, weight, already_shifted=shifted,
+        ).cpu()
+    return total
+
+
+def sft_trainer_class(termination_loss_weight: float):
+    """Use the untouched TRL implementation for the default objective."""
+    return SFTTrainer if float(termination_loss_weight) == 1.0 else TerminationWeightedSFTTrainer
 
 
 class TerminationWeightedSFTTrainer(SFTTrainer):
@@ -218,21 +263,91 @@ class TerminationWeightedSFTTrainer(SFTTrainer):
 
     def __init__(self, *args, termination_token_id: int, termination_loss_weight: float = 1.0, **kwargs):
         super().__init__(*args, **kwargs)
-        if termination_loss_weight < 1.0:
-            raise ValueError("termination_loss_weight must be >= 1.0")
+        if (not torch.isfinite(torch.tensor(float(termination_loss_weight))).item()
+                or termination_loss_weight < 1.0):
+            raise ValueError("termination_loss_weight must be finite and >= 1.0")
         self.termination_token_id = int(termination_token_id)
         self.termination_loss_weight = float(termination_loss_weight)
+        # Make Trainer prefetch the complete accumulation window and pass our
+        # weighted-target denominator to every microbatch loss.
+        self.model_accepts_loss_kwargs = True
+
+    def _get_num_items_in_batch(self, batch_samples, device):
+        total = termination_accumulation_weight_sum(
+            batch_samples, self.termination_token_id, self.termination_loss_weight,
+            shifts_labels=self._loss_shifts_labels,
+        )
+        if total is None:
+            return None
+        if self.args.average_tokens_across_devices:
+            if self.args.world_size > 1:
+                total = self.accelerator.gather(total.to(device)).sum()
+        elif self.args.n_gpu > 1:
+            total = total / self.args.n_gpu
+        if torch.is_tensor(total):
+            total = total.to(device)
+            if self.args.n_gpu > 1 and total.dim() == 0:
+                total = total.unsqueeze(0).expand(self.args.n_gpu, -1)
+            if (parallelism := getattr(self.accelerator, "parallelism_config", None)) is not None:
+                total = total / parallelism.non_data_parallel_size
+        return total
 
     def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
-        labels = inputs.get("labels")
+        inputs = dict(inputs)
+        inputs.pop("_prediction_loss_only", None)
+        labels = inputs.pop("labels", None)
+        shift_labels = inputs.pop("shift_labels", None)
+        inputs.setdefault("use_cache", False)
+        if self.aux_loss_enabled:
+            inputs["output_router_logits"] = True
         outputs = model(**inputs)
-        if labels is None:
+        if labels is None and shift_labels is None:
             loss = outputs.loss
         else:
             loss = termination_weighted_causal_loss(
                 outputs.logits, labels, self.termination_token_id, self.termination_loss_weight,
-                num_items_in_batch=num_items_in_batch,
+                denominator=num_items_in_batch, shift_labels=shift_labels,
             )
+
+            # Preserve TRL's token accuracy and entropy diagnostics without
+            # asking the model to compute a second, unweighted CE loss.
+            mode = "train" if model.training else "eval"
+            targets = shift_labels if shift_labels is not None else labels[..., 1:]
+            shifted_logits = outputs.logits if shift_labels is not None else outputs.logits[..., :-1, :]
+            with torch.no_grad():
+                log_probs = torch.nn.functional.log_softmax(shifted_logits.float(), dim=-1)
+                valid = targets.ne(-100)
+                entropy_sum = (-(log_probs.exp() * log_probs).sum(dim=-1) * valid).sum()
+                token_count = valid.sum()
+                correct_count = ((shifted_logits.argmax(dim=-1) == targets) & valid).sum()
+                entropy_sum = self.accelerator.gather_for_metrics(entropy_sum).sum()
+                token_count = self.accelerator.gather_for_metrics(token_count).sum()
+                correct_count = self.accelerator.gather_for_metrics(correct_count).sum()
+                entropy = (entropy_sum / token_count).item() if token_count > 0 else 0.0
+                accuracy = (correct_count / token_count).item() if token_count > 0 else 0.0
+            self._metrics[mode]["entropy"].append(entropy)
+            self._metrics[mode]["mean_token_accuracy"].append(accuracy)
+
+            if mode == "train":
+                if "attention_mask" in inputs:
+                    token_count = self.accelerator.gather_for_metrics(inputs["attention_mask"].sum()).sum().item()
+                elif "position_ids" in inputs:
+                    local_count = torch.tensor(inputs["position_ids"].size(1), device=inputs["position_ids"].device)
+                    token_count = self.accelerator.gather_for_metrics(local_count).sum().item()
+                else:
+                    raise ValueError("Expected attention_mask or position_ids for SFT token accounting")
+                self._total_train_tokens += token_count // self._tp_size
+            self._metrics[mode]["num_tokens"] = [self._total_train_tokens]
+
+            if self.aux_loss_enabled:
+                aux_loss = self.accelerator.gather_for_metrics(outputs.aux_loss).mean().item()
+                self._metrics[mode]["aux_loss"].append(aux_loss)
+
+            if (self.args.average_tokens_across_devices and num_items_in_batch is not None):
+                scale = self.accelerator.num_processes
+                if (parallelism := getattr(self.accelerator, "parallelism_config", None)) is not None:
+                    scale //= parallelism.tp_size
+                loss = loss * (scale if self.args.n_gpu <= 1 else scale * self.args.n_gpu)
         return (loss, outputs) if return_outputs else loss
 
 
@@ -294,12 +409,18 @@ def train(args: argparse.Namespace) -> Path:
         from .data import validate_sft_tokenization
         validate_sft_tokenization(tokenizer, train_set, target)
         validate_sft_tokenization(tokenizer, val_set, target)
-        trainer=TerminationWeightedSFTTrainer(
+        sft_kwargs = dict(
             model=model,args=config,train_dataset=train_set,eval_dataset=val_set,
             processing_class=tokenizer,callbacks=[TrainingProgressCallback("SFT")],
-            termination_token_id=eot_id,
-            termination_loss_weight=float(args.termination_loss_weight),
         )
+        trainer_cls = sft_trainer_class(args.termination_loss_weight)
+        if trainer_cls is SFTTrainer:
+            trainer = trainer_cls(**sft_kwargs)
+        else:
+            trainer = TerminationWeightedSFTTrainer(
+                **sft_kwargs, termination_token_id=eot_id,
+                termination_loss_weight=float(args.termination_loss_weight),
+            )
     else:
         train_set=load_dpo_dataset(train_path,args.max_train_examples)
         val_set=load_dpo_dataset(val_path,args.max_eval_examples)

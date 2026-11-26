@@ -57,3 +57,43 @@ def test_configure_sft_continuation_requires_sft_stage_and_distinct_output(tmp_p
     same_output = parser.parse_args(["--stage", "sft", "--checkpoint", str(parent), "--output", str(parent), "--continue-sft"])
     with pytest.raises(ValueError, match="separate"):
         training.configure(same_output)
+
+
+def test_continuation_loads_trainable_adapter_and_remains_valid_sft_parent(tmp_path, monkeypatch):
+    import src.model as model_module
+    import src.checkpoint_manifest as manifest_module
+    import pytest
+
+    parent = tmp_path / "run4_sft"
+    parent.mkdir()
+    (parent / "adapter_config.json").write_text("{}", encoding="utf-8")
+    base = tmp_path / "base"
+    calls = {}
+
+    class FakeModel:
+        def requires_grad_(self, value):
+            calls["frozen"] = not value
+            return self
+
+    class FakeAutoModel:
+        @classmethod
+        def from_pretrained(cls, path, **kwargs):
+            calls["base"] = path
+            return FakeModel()
+
+    class FakePeftModel:
+        @classmethod
+        def from_pretrained(cls, model, path, *, is_trainable, local_files_only):
+            calls["adapter_path"] = path
+            calls["is_trainable"] = is_trainable
+            return model
+
+    monkeypatch.setattr(model_module, "AutoModelForCausalLM", FakeAutoModel)
+    monkeypatch.setattr(model_module, "PeftModel", FakePeftModel)
+    monkeypatch.setattr(model_module, "base_checkpoint_for", lambda path: base)
+    monkeypatch.setattr(manifest_module, "read_manifest", lambda path: {"stage": "sft"})
+    loaded = model_module.load_checkpoint(parent, trainable=True)
+    assert isinstance(loaded, FakeModel)
+    assert calls == {"base": base, "adapter_path": parent.resolve(), "is_trainable": True}
+    monkeypatch.setattr(manifest_module, "validate_checkpoint", lambda path: {"stage": "sft"})
+    assert manifest_module.validate_input_checkpoint(parent, "sft")["stage"] == "sft"

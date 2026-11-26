@@ -157,11 +157,11 @@ Evaluate an existing Run 4 checkpoint without updating weights:
 python -m src.eval_termination --checkpoint checkpoints/02_sft --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
 ```
 
-The timestamped report in `reports/` measures supervised `<|im_end|>` labels, teacher-forced next-token probability/top-1 accuracy, and free-generation termination/exhaustion rates on the held-out validation split. The report includes examples and explicit decoding settings. Termination measurements alone do not establish factual correctness.
+The timestamped report in `reports/` measures assistant-span `<|im_end|>` labels, teacher-forced probability/top-1 at the actual assistant end token, and free-generation stop behavior on the held-out validation split. It separates missing, masked and truncated targets and includes reference/generated text. Length and exact-prefix flags are review aids only; they do not judge semantic correctness. Termination measurements alone do not establish factual correctness.
 
 ### Optional termination-weighted SFT
 
-`--termination-loss-weight` defaults to `1.0`, which uses the standard mean cross-entropy over supervised completion tokens. Values above `1.0` increase only the relative loss contribution of supervised `<|im_end|>` targets; prompt and padding labels remain masked, and other completion tokens retain weight 1. CPT and DPO do not use this option. It is an experiment setting, not a prescribed value.
+`--termination-loss-weight` defaults to `1.0`, which selects TRL's original `SFTTrainer` and loss path. Values above `1.0` select the optional weighted trainer with normalized weighted cross-entropy: the denominator is the sum of supervised target weights across the full gradient-accumulation window. Only supervised assistant `<|im_end|>` targets receive the configured weight; prompt and padding labels remain masked, and other completion targets retain weight 1. CPT and DPO do not use this option. It is an experiment setting, not a prescribed value.
 
 An SFT checkpoint can explicitly continue into another SFT run with `--continue-sft`. This loads its existing cumulative LoRA weights and writes a separate checkpoint. It starts a fresh optimizer and scheduler; it does not resume their internal state. The manifest records the parent checkpoint and continuation semantics.
 

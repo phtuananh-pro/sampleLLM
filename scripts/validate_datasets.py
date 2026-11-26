@@ -128,6 +128,9 @@ def validate_france_factual_sft(rows_train, rows_val):
 
 
 def validate_training_format(stage, records, tokenizer, context_length=512):
+    if stage == "sft":
+        from src.data import validate_sft_tokenization
+        return validate_sft_tokenization(tokenizer, records, context_length)
     from src.infer import termination_token_ids
     end_ids = set(termination_token_ids(tokenizer))
     eot_id = tokenizer.convert_tokens_to_ids("<|im_end|>")

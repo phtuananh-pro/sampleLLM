@@ -95,43 +95,74 @@ def load_sft_dataset(path: str | Path, limit: int | None = None) -> Dataset:
     )
 
 
-def validate_sft_tokenization(tokenizer: Any, dataset: Any, context_length: int) -> None:
-    """Preflight the exact conversational prompt/completion span SFTTrainer masks.
+def _chat_template_ids(result: Any) -> list[int]:
+    value = result["input_ids"] if hasattr(result, "keys") else result
+    if hasattr(value, "tolist"):
+        value = value.tolist()
+    if value and isinstance(value[0], list):
+        value = value[0]
+    return [int(token) for token in value]
 
-    TRL tokenizes the generation prompt separately, then the complete
-    conversation, and derives completion_mask from the prompt token count.
-    Mirror that path here so prefix drift or right truncation cannot silently
-    remove assistant-turn termination supervision.
+
+def prepare_sft_tokenized_example(tokenizer: Any, row: dict[str, Any], context_length: int) -> dict[str, Any]:
+    """Mirror TRL SFTTrainer's prompt-completion tokenization, masking and truncation.
+
+    TRL separately tokenizes the generation prompt and full conversation, then
+    masks prompt labels and truncates the concatenated sequence on the right.
+    The assistant end target is located only in the completion suffix so user
+    and system `<|im_end|>` tokens cannot be mistaken for the answer target.
     """
     end_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
     unknown = getattr(tokenizer, "unk_token_id", None)
     if end_id is None or end_id == unknown:
         raise ValueError("Tokenizer does not expose Qwen3 <|im_end|>")
+    # `_tokenize` is the helper SFTTrainer 1.14.1 itself uses for conversational
+    # prompt/completion data. This keeps tokenizer kwargs and return handling
+    # aligned with the training preprocessing implementation.
+    from trl.data_utils import _tokenize
+    prompt_ids = _chat_template_ids(_tokenize(
+        tokenizer, row["prompt"], add_generation_prompt=True,
+    ))
+    full_ids = _chat_template_ids(_tokenize(
+        tokenizer, row["prompt"] + row["completion"],
+    ))
+    if full_ids[:len(prompt_ids)] != prompt_ids:
+        raise ValueError("tokenized prompt is not a prefix of prompt+completion")
+    completion_ids = full_ids[len(prompt_ids):]
+    positions = [len(prompt_ids) + index for index, token in enumerate(completion_ids) if token == int(end_id)]
+    assistant_end_position = positions[-1] if positions else None
+
+    input_ids = full_ids[:context_length]
+    completion_mask = [0] * len(prompt_ids) + [1] * len(completion_ids)
+    completion_mask = completion_mask[:context_length]
+    labels = [token if supervised else -100 for token, supervised in zip(input_ids, completion_mask)]
+    return {
+        "prompt_ids": prompt_ids,
+        "full_ids": full_ids,
+        "completion_ids": completion_ids,
+        "input_ids": input_ids,
+        "labels": labels,
+        "assistant_end_position": assistant_end_position,
+        "assistant_end_id": int(end_id),
+        "truncated": len(full_ids) > context_length,
+    }
+
+
+def validate_sft_tokenization(tokenizer: Any, dataset: Any, context_length: int) -> None:
+    """Preflight the exact conversational prompt/completion span SFTTrainer masks."""
     for index, row in enumerate(dataset, 1):
-        prompt_result = tokenizer.apply_chat_template(
-            row["prompt"], tokenize=True, add_generation_prompt=True,
-        )
-        full_result = tokenizer.apply_chat_template(
-            row["prompt"] + row["completion"], tokenize=True, add_generation_prompt=False,
-        )
-        prompt_ids = prompt_result["input_ids"] if hasattr(prompt_result, "keys") else prompt_result
-        full_ids = full_result["input_ids"] if hasattr(full_result, "keys") else full_result
-        if hasattr(prompt_ids, "tolist"):
-            prompt_ids = prompt_ids.tolist()
-        if hasattr(full_ids, "tolist"):
-            full_ids = full_ids.tolist()
-        if prompt_ids and isinstance(prompt_ids[0], list):
-            prompt_ids = prompt_ids[0]
-        if full_ids and isinstance(full_ids[0], list):
-            full_ids = full_ids[0]
-        prompt_ids = list(prompt_ids)
-        full_ids = list(full_ids)
-        if full_ids[:len(prompt_ids)] != prompt_ids:
-            raise ValueError(f"SFT example {index}: tokenized prompt is not a prefix of prompt+completion")
-        if len(full_ids) > context_length:
-            raise ValueError(f"SFT example {index}: tokenized prompt+completion would be truncated ({len(full_ids)} > {context_length})")
-        if int(end_id) not in full_ids[len(prompt_ids):]:
-            raise ValueError(f"SFT example {index}: <|im_end|> is absent from the supervised completion span")
+        try:
+            prepared = prepare_sft_tokenized_example(tokenizer, row, context_length)
+        except ValueError as error:
+            raise ValueError(f"SFT example {index}: {error}") from error
+        if prepared["truncated"]:
+            raise ValueError(
+                f"SFT example {index}: tokenized prompt+completion would be truncated "
+                f"({len(prepared['full_ids'])} > {context_length})"
+            )
+        target = prepared["assistant_end_position"]
+        if target is None or prepared["labels"][target] != prepared["assistant_end_id"]:
+            raise ValueError(f"SFT example {index}: assistant end-of-turn <|im_end|> is absent from the supervised completion span")
 
 
 def load_dpo_dataset(path: str | Path, limit: int | None = None) -> Dataset:

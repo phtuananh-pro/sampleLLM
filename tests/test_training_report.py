@@ -13,27 +13,35 @@ from src.training_report import (
 class FakeCuda:
     def __init__(self):
         self.resets = []
+        self.contexts = []
 
     def device_count(self):
         return 1
 
     def reset_peak_memory_stats(self, index):
+        assert index == "cuda:0"
         self.resets.append(index)
 
     def get_device_name(self, index):
+        assert index == "cuda:0"
         return "Test GPU"
 
     def get_device_properties(self, index):
+        assert index == "cuda:0"
         return SimpleNamespace(total_memory=12288 * MIB)
 
     def max_memory_allocated(self, index):
+        assert index == "cuda:0"
         return 6144 * MIB
 
     def max_memory_reserved(self, index):
+        assert index == "cuda:0"
         return 8192 * MIB
 
     @contextmanager
     def device(self, device):
+        assert device == "cuda:0"
+        self.contexts.append(device)
         yield
 
 
@@ -43,6 +51,7 @@ def test_gpu_peaks_are_measured_in_bytes():
     assert cuda.resets == ["cuda:0"]
     memory = read_cuda_peaks(cuda, tracking)
     assert memory["status"] == "measured"
+    assert cuda.contexts == ["cuda:0", "cuda:0"]
     assert memory["devices"][0]["peak_allocated_bytes"] == 6144 * MIB
     assert memory["devices"][0]["peak_reserved_bytes"] == 8192 * MIB
 
