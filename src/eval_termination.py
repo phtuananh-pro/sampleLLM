@@ -66,6 +66,8 @@ def evaluate(checkpoint: str | Path, validation_data: str | Path, *, device: str
     stop_ids = termination_token_ids(tokenizer)
     model_context = int(model.config.max_position_embeddings)
     context = int(manifest.get("training_arguments", {}).get("context_length") or model_context)
+    if max_new_tokens >= model_context:
+        raise ValueError("--max-new-tokens must be smaller than the model context limit")
 
     # Use the same TRL 1.14.1 causal-LM collator as SFTTrainer. The prompt
     # mask below mirrors SFTTrainer's prompt-completion preprocessing, while
@@ -76,6 +78,8 @@ def evaluate(checkpoint: str | Path, validation_data: str | Path, *, device: str
     for index, row in enumerate(rows):
         prompt_ids = _encode(tokenizer, row["prompt"], add_generation_prompt=True)
         complete_ids = _encode(tokenizer, row["prompt"] + row["completion"], add_generation_prompt=False)
+        if complete_ids[:len(prompt_ids)] != prompt_ids:
+            raise ValueError(f"Validation example {index + 1}: prompt tokens are not a prefix of prompt+completion")
         # Mirror TRL SFTTrainer's prompt-completion preprocessing: the prompt
         # gets a zero completion mask; answer IDs get ones; right truncation is
         # then applied before labels are sent to the standard TRL collator.
@@ -129,6 +133,8 @@ def evaluate(checkpoint: str | Path, validation_data: str | Path, *, device: str
                 input_ids=input_ids, attention_mask=attention_mask,
                 max_new_tokens=max_new_tokens, eos_token_id=stop_ids,
                 pad_token_id=tokenizer.pad_token_id, do_sample=False,
+                num_beams=1, min_new_tokens=0, length_penalty=1.0,
+                early_stopping=False, use_cache=True,
                 repetition_penalty=1.0, no_repeat_ngram_size=0,
             )
         new_ids = output[0, input_ids.shape[1]:].detach().cpu().tolist()
@@ -160,6 +166,9 @@ def evaluate(checkpoint: str | Path, validation_data: str | Path, *, device: str
         "validation_data": str(validation_data), "examples": len(rows),
         "generation_settings": {"max_new_tokens": max_new_tokens, "do_sample": False,
                                  "repetition_penalty": 1.0, "no_repeat_ngram_size": 0,
+                                 "num_beams": 1, "min_new_tokens": 0,
+                                 "length_penalty": 1.0, "early_stopping": False,
+                                 "use_cache": True, "pad_token_id": tokenizer.pad_token_id,
                                  "termination_token_ids": stop_ids, "assistant_end_token": int(eot_id)},
         "supervision": supervision,
         "teacher_forced": {
