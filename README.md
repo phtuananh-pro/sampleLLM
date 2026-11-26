@@ -269,3 +269,12 @@ python -m src.infer --checkpoint checkpoints/02_sft --device cuda --system= --no
 ```
 
 Evaluate factual accuracy and actual stop-token generation before any new DPO run. Ten epochs is a maximum experimental budget, not an assertion that it will generalize or reach loss 0.6.
+
+
+### Read-only SFT debugging (before further training)
+
+```powershell
+python -m src.debug_sft --device cuda --audit-trainer
+```
+
+Uses the first local SFT training example by default (`--example-index` is zero-based). Compares identical semantic inputs across the available Qwen checkpoints in plain-text, native chat, prefilled non-thinking chat, and teacher-forced answer-prefix modes. Records exact token IDs, teacher-forced probabilities/ranks/top competitors, embedding norms for observed tokens, and whether input/output weights are tied. `--audit-trainer` additionally inspects an actual single-example weighted SFTTrainer dataloader batch, comparing its labels and IDs against reconstructed labels. No optimizer steps are taken; no weights or dataset files are changed. The timestamped JSON report records the input dataset SHA-256. Use `--checkpoints` to select a subset, `--max-new-tokens` to limit runtime, or `--device cpu` for a precision/device control. Single-token decoding can contain replacement characters even when full-sequence decoding is valid. These are diagnostics, not a quality benchmark.
