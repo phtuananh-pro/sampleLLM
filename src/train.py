@@ -1,4 +1,4 @@
-"""Train successive Qwen3 LoRA stages: CPT -> SFT -> DPO.
+"""Train successive Qwen3.5 LoRA stages: CPT -> SFT -> DPO.
 
 Educational boundaries:
 - CPT: next-token prediction over committed Wikipedia article paragraphs.
@@ -46,7 +46,7 @@ LEARNING_RATES = {"cpt": 1e-4, "sft": 5e-5, "dpo": 5e-6}
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser=argparse.ArgumentParser(description="Qwen3-0.6B-Base + LoRA training: CPT, SFT or DPO")
+    parser=argparse.ArgumentParser(description="Qwen3.5-2B-Base + LoRA training: CPT, SFT or DPO")
     parser.add_argument("--stage",choices=tuple(STAGES),required=True)
     parser.add_argument("--checkpoint",help="input checkpoint; defaults to previous stage")
     parser.add_argument("--continue-sft",action="store_true",

@@ -1,4 +1,4 @@
-"""Load Qwen3 pretrained weights and optional *cumulative* LoRA adapters.
+"""Load Qwen3.5 pretrained weights and optional *cumulative* LoRA adapters.
 
 Stages are lightweight: 00_pretrained contains the downloaded frozen weights;
 01_cpt / 02_sft / 03_dpo each store an independently loadable cumulative LoRA
@@ -13,7 +13,9 @@ from peft import LoraConfig, PeftModel, TaskType, get_peft_model
 
 
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj",
+                "in_proj_qkv", "in_proj_z", "in_proj_b", "in_proj_a", "out_proj",
                 "gate_proj", "up_proj", "down_proj"]
+MODEL_ID = "Qwen/Qwen3.5-2B-Base"
 
 
 def training_dtype(device: str = "auto") -> torch.dtype:
@@ -45,10 +47,26 @@ def load_checkpoint(path: str | Path, *, trainable: bool = False, dtype=None) ->
     path = Path(path).resolve()
     info = read_manifest(path)
     base = base_checkpoint_for(path)
-    model = AutoModelForCausalLM.from_pretrained(
-        base, local_files_only=True, dtype=dtype or training_dtype(),
-        attn_implementation="sdpa",
-    )
+    base_info = read_manifest(base)
+    source = base_info.get("source_model_id")
+    if source and source != MODEL_ID:
+        raise ValueError(f"Expected {MODEL_ID}; found {source}. Archive the old checkpoint directory and download a fresh base.")
+    kwargs = dict(local_files_only=True, dtype=dtype or training_dtype(),
+                  attn_implementation="sdpa")
+    if source == MODEL_ID:
+        # Transformers extracts the text-only causal LM from the composite
+        # Qwen3.5 config/weights. Reject silently initialized text parameters.
+        model, loading = AutoModelForCausalLM.from_pretrained(
+            base, output_loading_info=True, **kwargs)
+        if model.config.model_type != "qwen3_5_text":
+            raise RuntimeError(f"Expected Qwen3.5 text model, got {model.config.model_type}")
+        missing = set(loading.get("missing_keys", []))
+        if model.get_input_embeddings().weight.data_ptr() == model.get_output_embeddings().weight.data_ptr():
+            missing.discard("lm_head.weight")
+        if missing or loading.get("mismatched_keys") or loading.get("error_msgs"):
+            raise RuntimeError(f"Incomplete text model loading: {loading}")
+    else:
+        model = AutoModelForCausalLM.from_pretrained(base, **kwargs)
     if info["stage"] != "pretrained":
         if not (path / "adapter_config.json").is_file():
             raise FileNotFoundError(f"Missing LoRA adapter_config.json: {path}")
@@ -66,9 +84,14 @@ def create_lora_model(
     if rank < 1 or alpha < 1 or not 0 <= dropout < 1:
         raise ValueError("Invalid LoRA rank, alpha or dropout")
     model = load_checkpoint(base_path, trainable=False, dtype=training_dtype(device))
+    # Match actual linear modules, including hybrid DeltaNet projections.
+    targets = [name for name, module in model.named_modules()
+               if isinstance(module, torch.nn.Linear) and name.rsplit(".", 1)[-1] in LORA_TARGETS]
+    if not targets or not any(".linear_attn." in name for name in targets):
+        raise RuntimeError("Expected Qwen3.5 hybrid attention LoRA targets were not found")
     config = LoraConfig(
         r=rank, lora_alpha=alpha, lora_dropout=dropout,
-        target_modules=LORA_TARGETS, bias="none",
+        target_modules=targets, bias="none",
         task_type=TaskType.CAUSAL_LM,
     )
     return get_peft_model(model, config)
@@ -81,6 +104,8 @@ def count_parameters(model: Any) -> tuple[int, int]:
 
 
 def architecture_metadata(config: Any) -> dict[str, Any]:
+    # Upstream config is multimodal; the loaded model uses its text config.
+    config = getattr(config, "text_config", None) or config
     return {
         "model_type": getattr(config, "model_type", None),
         "vocab_size": getattr(config, "vocab_size", None),

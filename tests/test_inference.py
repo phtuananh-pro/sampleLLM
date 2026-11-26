@@ -137,7 +137,7 @@ def test_repetition_penalty_is_configurable_and_off_by_default() -> None:
 def test_inference_loads_every_learned_stage(complete_smoke_root, directory, stage) -> None:
     model, tokenizer, manifest = load_for_inference(complete_smoke_root / directory, "cpu")
     assert manifest["stage"] == stage
-    assert len(tokenizer) == model.config.vocab_size
+    assert max(tokenizer.get_vocab().values()) < model.config.vocab_size
     assert all(not parameter.requires_grad for parameter in model.parameters())
 
 

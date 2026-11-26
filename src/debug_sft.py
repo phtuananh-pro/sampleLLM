@@ -17,7 +17,7 @@ import torch
 
 DEFAULT_CHECKPOINTS = [
     "checkpoints/00_pretrained", "checkpoints/01_cpt", "checkpoints/02_sft",
-    "checkpoints/02_sft_run5_term10", "checkpoints/02_sft_run6_overfit",
+    "checkpoints/02_sft_probe", "checkpoints/03_dpo",
 ]
 FRAGMENTS = ["范冰", "新人玩家", "保驾护骥", "完整热", "dóla", "fetisch",
              "ForCanBeConverted", "APolynomial", "zwłaszc", "حارث", "�"]

@@ -124,7 +124,7 @@ def preflight_outputs(stages: tuple[str, ...], *, overwrite: bool = False) -> No
 
 
 def build_parser()->argparse.ArgumentParser:
-    ap=argparse.ArgumentParser(description="Qwen3 pretrained -> CPT -> SFT -> DPO")
+    ap=argparse.ArgumentParser(description="Qwen3.5 pretrained -> CPT -> SFT -> DPO")
     ap.add_argument("--stages",choices=tuple(SEQUENCES),default="all")
     ap.add_argument("--profile",choices=["test","full"],default="test")
     ap.add_argument("--countries",nargs="+",choices=("FR","VN","US"),default=["FR","VN","US"],

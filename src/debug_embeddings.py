@@ -16,8 +16,7 @@ from safetensors import safe_open
 
 
 BOUNDARIES = ["<|endoftext|>", "<|im_start|>", "<|im_end|>", "<think>", "</think>"]
-COMPETITORS = [124, 125, 177, 178, 179, 180, 181, 182, 183, 184,
-               79269, 142386, 117468, 139042, 115963, 143595]
+COMPETITOR_TEXT = ["完整热", " dóla", " fetisch", " ForCanBeConverted", " zwłaszc"]
 
 
 def stored_weight(checkpoint, key):
@@ -106,12 +105,15 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
     valid_ids = set(tokenizer.get_vocab().values())
     special = {s: tokenizer.convert_tokens_to_ids(s) for s in BOUNDARIES}
+    competitors = sorted({i for fragment in COMPETITOR_TEXT for i in tokenizer.encode(fragment, add_special_tokens=False)})
     if any(i is None or i not in valid_ids or i == tokenizer.unk_token_id
            for i in special.values()):
         raise ValueError("Missing required Qwen boundary token")
-    embedding, source = stored_weight(checkpoint, "model.embed_tokens.weight")
+    embedding, source = stored_weight(checkpoint, "model.language_model.embed_tokens.weight")
     if embedding is None:
-        raise FileNotFoundError("model.embed_tokens.weight not found in local model*.safetensors")
+        embedding, source = stored_weight(checkpoint, "model.embed_tokens.weight")
+    if embedding is None:
+        raise FileNotFoundError("Text embedding weight not found in local model*.safetensors")
     head, head_source = stored_weight(checkpoint, "lm_head.weight")
     if head is None:
         if not config.get("tie_word_embeddings"):
@@ -127,11 +129,11 @@ def main():
               "config_tie_word_embeddings": config.get("tie_word_embeddings"),
               "input_output_storage_shared": head is embedding,
               "input_output_values_equal": bool(torch.equal(head, embedding)),
-              "stored_output": audit(head, special, valid_ids, COMPETITORS, args.chunk_size)}
+              "stored_output": audit(head, special, valid_ids, competitors, args.chunk_size)}
     if head.dtype != torch.bfloat16:
         print("Scanning after BF16 conversion...", flush=True)
         report["bf16_output"] = audit(head.to(torch.bfloat16), special, valid_ids,
-                                      COMPETITORS, args.chunk_size)
+                                      competitors, args.chunk_size)
     else:
         report["bf16_note"] = "Stored output is already BF16; no additional conversion needed."
     for token, info in report["stored_output"]["boundary_scans"].items():

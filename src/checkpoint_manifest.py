@@ -235,7 +235,7 @@ def write_manifest(
         "metrics": _json_safe(metrics),
         "model": architecture_metadata(model.config),
         "tokenizer": tokenizer_identity(tokenizer),
-        "context_length": int(getattr(model.config, "max_position_embeddings", 0)),
+        "context_length": int(architecture_metadata(model.config)["max_position_embeddings"] or 0),
         "tokenizer_model_max_length": int(getattr(tokenizer, "model_max_length", 0) or 0),
         "training_arguments": _json_safe(training_arguments),
         "library_versions": library_versions(),
@@ -285,7 +285,7 @@ def write_pretrained_manifest(
         "training_steps":0,
         "model":architecture_metadata(config),
         "tokenizer":tokenizer_identity(tokenizer),
-        "context_length":int(getattr(config,"max_position_embeddings",0)),
+        "context_length":int(architecture_metadata(config)["max_position_embeddings"] or 0),
         "tokenizer_model_max_length":int(getattr(tokenizer,"model_max_length",0) or 0),
         "library_versions":library_versions(),
     }
