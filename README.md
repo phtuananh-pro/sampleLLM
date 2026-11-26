@@ -147,6 +147,40 @@ Each stage prints local timestamps, **optimizer step / total steps**, loss, lear
 
 After every successful CPT, SFT or DPO training invocation (including direct `python -m src.train`), the same detailed Markdown report is printed to the console and saved as `reports/train_<stage>_<YYYY-MM-DD_HH-MM-SS_microseconds>.md`. It includes initial/final validation loss, mean training loss, stage and Trainer durations, dataset paths and hashes, effective/requested arguments, hardware/model parameters, available token/preference metrics and per-epoch validation. CUDA reports show measured PyTorch peak allocated and reserved VRAM per visible GPU, in MiB and relative to device capacity. They exclude memory used outside the PyTorch allocator or by other processes; CPU runs report not applicable. The pipeline keeps its separate aggregate report and links each stage report.
 
+### Assistant answer termination (Qwen3)
+
+Qwen3 chat templates end assistant turns with the pretrained special token `<|im_end|>`. SFT examples supervise this token as part of the assistant completion; inference passes it as a generation stop token. The tokenizer vocabulary and pretrained token IDs are unchanged. Training now checks that every SFT row keeps `<|im_end|>` inside its supervised span and within the context limit, because TRL truncates overlong sequences from the right. This check runs for direct SFT training as well as prepared datasets.
+
+Evaluate an existing Run 4 checkpoint without updating weights:
+
+```powershell
+python -m src.eval_termination --checkpoint checkpoints/02_sft --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
+```
+
+The timestamped report in `reports/` measures supervised `<|im_end|>` labels, teacher-forced next-token probability/top-1 accuracy, and free-generation termination/exhaustion rates on the held-out validation split. The report includes examples and explicit decoding settings. Termination measurements alone do not establish factual correctness.
+
+### Optional termination-weighted SFT
+
+`--termination-loss-weight` defaults to `1.0`, which uses the standard mean cross-entropy over supervised completion tokens. Values above `1.0` increase only the relative loss contribution of supervised `<|im_end|>` targets; prompt and padding labels remain masked, and other completion tokens retain weight 1. CPT and DPO do not use this option. It is an experiment setting, not a prescribed value.
+
+An SFT checkpoint can explicitly continue into another SFT run with `--continue-sft`. This loads its existing cumulative LoRA weights and writes a separate checkpoint. It starts a fresh optimizer and scheduler; it does not resume their internal state. The manifest records the parent checkpoint and continuation semantics.
+
+Example Run 5 continuation from Run 4 (not executed as part of this change):
+
+```powershell
+python -m src.train --stage sft --continue-sft --checkpoint checkpoints/02_sft --output checkpoints/02_sft_run5_term10 --termination-loss-weight 10 --learning-rate 1e-5 --epochs 1 --device cuda --context-length 512 --batch-size 1 --gradient-accumulation-steps 8
+python -m src.eval_termination --checkpoint checkpoints/02_sft_run5_term10 --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
+```
+
+Compare checkpoints by running the same validation dataset, device, token limit, and decoding settings for each:
+
+```powershell
+python -m src.eval_termination --checkpoint checkpoints/02_sft --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
+python -m src.eval_termination --checkpoint checkpoints/02_sft_run5_term10 --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
+```
+
+Review the reports side by side, including failed generations. A higher termination rate can coexist with worse answers, so also inspect text and run the separate geography evaluation for factual checks.
+
 ## 4. Inference and comparison
 
 Run each **fixed-weight** checkpoint independently (GPU or CPU):
@@ -192,13 +226,14 @@ Related examples: [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [s
 |---|---|
 | `scripts/prepare_data.py` | `--profile test\|full` (default full); `--seed 42`; `--force` regenerates derived local files |
 | `python -m src.download_pretrained` | `--revision main\|<sha>`; `--output checkpoints/00_pretrained` |
-| `python -m src.train` | **Required** `--stage cpt\|sft\|dpo`; optional `--checkpoint`, `--output`, `--train-data`, `--validation-data` |
+| `python -m src.train` | **Required** `--stage cpt\|sft\|dpo`; optional `--checkpoint`, `--output`, `--train-data`, `--validation-data`; SFT: `--continue-sft`, `--termination-loss-weight 1.0` |
 | `src.train` optimization | `--epochs 1`; `--max-steps -1` (epochs), `--learning-rate`, `--weight-decay 0.01`; `--seed 42` |
 | `src.train` memory | `--device auto\|cuda\|cpu`; `--context-length 512`; `--batch-size 1`; `--eval-batch-size 1`; `--gradient-accumulation-steps 8` |
 | `src.train` LoRA/DPO | CPT: `--lora-rank 16`, `--lora-alpha 32`, `--lora-dropout 0.05`; DPO: `--beta 0.1`. SFT/DPO inherit the CPT adapter layout |
 | `src.train` logging/overwrite | `--log-steps 25`, `--disable-tqdm`, `--max-train-examples`, `--max-eval-examples`, `--overwrite-checkpoint` (opt-in safe replacement) |
 | `scripts/run_pipeline.py` | `--stages all\|cpt\|cpt+sft\|sft\|sft+dpo\|dpo`; `--profile test\|full`; `--device`; `--max-steps`; `--context-length`; `--force-data`; `--skip-compare`; `--overwrite-checkpoints` |
 | `python -m src.infer` | `--checkpoint`; `--mode auto\|completion\|chat`; `--prompt`; `--system`; `--max-new-tokens 100`; `--temperature 0`; `--device`; `--show-context-text` |
+| `python -m src.eval_termination` | `--checkpoint`; `--validation-data`; `--device`; `--max-new-tokens 128`; optional `--max-examples`, `--output` |
 | `python -m src.compare_stages` | `--pretrained`, `--cpt`, `--sft`, `--assistant`; `--eval-data`; `--max-prompts`; `--max-new-tokens 100`; `--device` |
 
 Use `--help` on any script for the authoritative parser defaults.

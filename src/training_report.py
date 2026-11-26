@@ -9,6 +9,7 @@ import json
 import math
 import platform
 import sys
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -27,12 +28,16 @@ def start_cuda_peaks(cuda: Any, enabled: bool) -> dict[str, Any]:
         count = cuda.device_count()
         for index in range(count):
             try:
-                cuda.reset_peak_memory_stats(index)
-                devices.append({
-                    "index": index,
-                    "name": cuda.get_device_name(index),
-                    "total_bytes": int(cuda.get_device_properties(index).total_memory),
-                })
+                device = f"cuda:{index}"
+                context = cuda.device(device) if hasattr(cuda, "device") else nullcontext()
+                with context:
+                    # Use explicit device objects and an active device context;
+                    # some CUDA runtimes reject allocator queries made against
+                    # an implicit/current device while the model is still on CPU.
+                    cuda.reset_peak_memory_stats(device)
+                    name = cuda.get_device_name(device)
+                    total = int(cuda.get_device_properties(device).total_memory)
+                devices.append({"index": index, "name": name, "total_bytes": total})
             except Exception as exc:
                 devices.append({"index": index, "error": str(exc)})
     except Exception as exc:
@@ -49,9 +54,11 @@ def read_cuda_peaks(cuda: Any, tracking: dict[str, Any]) -> dict[str, Any]:
         row = dict(original)
         if "error" not in row:
             try:
-                index = row["index"]
-                row["peak_allocated_bytes"] = int(cuda.max_memory_allocated(index))
-                row["peak_reserved_bytes"] = int(cuda.max_memory_reserved(index))
+                device = f"cuda:{row['index']}"
+                context = cuda.device(device) if hasattr(cuda, "device") else nullcontext()
+                with context:
+                    row["peak_allocated_bytes"] = int(cuda.max_memory_allocated(device))
+                    row["peak_reserved_bytes"] = int(cuda.max_memory_reserved(device))
             except Exception as exc:
                 row["error"] = str(exc)
         results.append(row)

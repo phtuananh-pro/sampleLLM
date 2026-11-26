@@ -95,6 +95,45 @@ def load_sft_dataset(path: str | Path, limit: int | None = None) -> Dataset:
     )
 
 
+def validate_sft_tokenization(tokenizer: Any, dataset: Any, context_length: int) -> None:
+    """Preflight the exact conversational prompt/completion span SFTTrainer masks.
+
+    TRL tokenizes the generation prompt separately, then the complete
+    conversation, and derives completion_mask from the prompt token count.
+    Mirror that path here so prefix drift or right truncation cannot silently
+    remove assistant-turn termination supervision.
+    """
+    end_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
+    unknown = getattr(tokenizer, "unk_token_id", None)
+    if end_id is None or end_id == unknown:
+        raise ValueError("Tokenizer does not expose Qwen3 <|im_end|>")
+    for index, row in enumerate(dataset, 1):
+        prompt_result = tokenizer.apply_chat_template(
+            row["prompt"], tokenize=True, add_generation_prompt=True,
+        )
+        full_result = tokenizer.apply_chat_template(
+            row["prompt"] + row["completion"], tokenize=True, add_generation_prompt=False,
+        )
+        prompt_ids = prompt_result["input_ids"] if hasattr(prompt_result, "keys") else prompt_result
+        full_ids = full_result["input_ids"] if hasattr(full_result, "keys") else full_result
+        if hasattr(prompt_ids, "tolist"):
+            prompt_ids = prompt_ids.tolist()
+        if hasattr(full_ids, "tolist"):
+            full_ids = full_ids.tolist()
+        if prompt_ids and isinstance(prompt_ids[0], list):
+            prompt_ids = prompt_ids[0]
+        if full_ids and isinstance(full_ids[0], list):
+            full_ids = full_ids[0]
+        prompt_ids = list(prompt_ids)
+        full_ids = list(full_ids)
+        if full_ids[:len(prompt_ids)] != prompt_ids:
+            raise ValueError(f"SFT example {index}: tokenized prompt is not a prefix of prompt+completion")
+        if len(full_ids) > context_length:
+            raise ValueError(f"SFT example {index}: tokenized prompt+completion would be truncated ({len(full_ids)} > {context_length})")
+        if int(end_id) not in full_ids[len(prompt_ids):]:
+            raise ValueError(f"SFT example {index}: <|im_end|> is absent from the supervised completion span")
+
+
 def load_dpo_dataset(path: str | Path, limit: int | None = None) -> Dataset:
     """Expose prompt/chosen/rejected fields in TRL's conversational DPO schema."""
 

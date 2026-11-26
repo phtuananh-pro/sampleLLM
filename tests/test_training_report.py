@@ -1,6 +1,7 @@
 """Stage reports require neither a GPU nor a model."""
 from datetime import datetime, timezone
 from types import SimpleNamespace
+from contextlib import contextmanager
 
 import pytest
 
@@ -31,11 +32,15 @@ class FakeCuda:
     def max_memory_reserved(self, index):
         return 8192 * MIB
 
+    @contextmanager
+    def device(self, device):
+        yield
+
 
 def test_gpu_peaks_are_measured_in_bytes():
     cuda = FakeCuda()
     tracking = start_cuda_peaks(cuda, True)
-    assert cuda.resets == [0]
+    assert cuda.resets == ["cuda:0"]
     memory = read_cuda_peaks(cuda, tracking)
     assert memory["status"] == "measured"
     assert memory["devices"][0]["peak_allocated_bytes"] == 6144 * MIB

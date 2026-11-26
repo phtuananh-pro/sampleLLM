@@ -1,6 +1,6 @@
 """Generic SFT and DPO schemas are independent of domain-specific generation."""
 import pytest
-from src.data import pack_causal_file, validate_dpo_record, validate_sft_record
+from src.data import pack_causal_file, validate_dpo_record, validate_sft_record, validate_sft_tokenization
 from scripts.validate_datasets import validate_training_format
 
 
@@ -76,3 +76,12 @@ def test_cpt_packing_has_no_padding_and_content_hash_avoids_stale_cache(tmp_path
     source.write_text("7 8 9 1 2 3", encoding="utf-8")
     second = pack_causal_file(TextTokenizer(), source, 3, cache_dir=cache)
     assert second["input_ids"] == [[7, 8, 9], [1, 2, 3]]
+
+
+def test_sft_training_preflight_checks_supervised_end_and_truncation():
+    row = {"prompt": prompt(), "completion": [{"role": "assistant", "content": "Canberra."}]}
+    validate_sft_tokenization(TemplateTokenizer(), [row], 8)
+    with pytest.raises(ValueError, match="truncated"):
+        validate_sft_tokenization(TemplateTokenizer(long=True), [row], 8)
+    with pytest.raises(ValueError, match="absent"):
+        validate_sft_tokenization(TemplateTokenizer(missing_end=True), [row], 8)

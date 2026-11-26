@@ -21,7 +21,8 @@ from trl import SFTConfig, SFTTrainer, DPOConfig, DPOTrainer
 
 from .checkpoint_info import print_checkpoint_summary
 from .checkpoint_manifest import (
-    assert_same_tokenizer, dataset_provenance, validate_input_checkpoint, write_manifest,
+    assert_same_tokenizer, dataset_provenance, read_manifest, validate_input_checkpoint,
+    validate_sft_continuation_checkpoint, write_manifest,
 )
 from .data import pack_causal_file, load_sft_dataset, load_dpo_dataset, require_file
 from .model import create_lora_model, load_checkpoint, base_checkpoint_for, training_dtype, count_parameters
@@ -48,6 +49,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser=argparse.ArgumentParser(description="Qwen3-0.6B-Base + LoRA training: CPT, SFT or DPO")
     parser.add_argument("--stage",choices=tuple(STAGES),required=True)
     parser.add_argument("--checkpoint",help="input checkpoint; defaults to previous stage")
+    parser.add_argument("--continue-sft",action="store_true",
+                        help="SFT only: continue from an existing SFT adapter (weight continuation, fresh optimizer)")
+    parser.add_argument("--termination-loss-weight",type=float,default=1.0,
+                        help="SFT only: relative CE weight for supervised <|im_end|> targets; 1.0 preserves standard loss")
     parser.add_argument("--output",help="stage adapter checkpoint path")
     parser.add_argument("--overwrite-checkpoint",action="store_true",help="after successful training, archive and replace an existing output checkpoint (never delete its backup)")
     parser.add_argument("--train-data",help="dataset path override")
@@ -83,7 +88,23 @@ def configure(args: argparse.Namespace) -> tuple[Path,Path,Path,Path,float]:
     train_path = require_file(args.train_data or f"{data_folder}/train.{extension}", f"{stage} training data")
     val_path = require_file(args.validation_data or f"{data_folder}/validation.{extension}", f"{stage} validation data")
     # Defaults above are explicit by stage; do not let truthiness precedence blur the paths.
-    validate_input_checkpoint(checkpoint,prev)
+    continuation = bool(getattr(args,"continue_sft",False))
+    if continuation and not args.checkpoint:
+        raise ValueError("--continue-sft requires an explicit --checkpoint path")
+    input_manifest = (validate_sft_continuation_checkpoint(checkpoint) if continuation
+                      else validate_input_checkpoint(checkpoint,prev))
+    if continuation:
+        if stage != "sft" or input_manifest["stage"] != "sft":
+            raise ValueError("--continue-sft requires --stage sft and an existing SFT checkpoint")
+        if checkpoint.resolve() == output.resolve():
+            raise ValueError("SFT continuation output must be separate from its parent checkpoint")
+    elif stage != "sft" and getattr(args,"continue_sft",False):
+        raise ValueError("--continue-sft is supported only for SFT")
+    weight = float(getattr(args,"termination_loss_weight",1.0))
+    if stage != "sft" and weight != 1.0:
+        raise ValueError("--termination-loss-weight is supported only for SFT")
+    if not torch.isfinite(torch.tensor(weight)).item() or weight < 1.0:
+        raise ValueError("--termination-loss-weight must be a finite number >= 1.0")
     if args.context_length < 64 or args.log_steps < 1 or args.batch_size < 1 or args.gradient_accumulation_steps < 1:
         raise ValueError("context >=64; logging, batch size and accumulation must be positive")
     if args.max_steps == 0 or args.max_steps < -1:
@@ -168,6 +189,53 @@ def make_dpo_config(common: dict, *, max_length: int, beta: float) -> DPOConfig:
     return DPOConfig(**common, max_length=max_length, beta=beta)
 
 
+def termination_weighted_causal_loss(logits: torch.Tensor, labels: torch.Tensor,
+                                     termination_token_id: int, weight: float,
+                                     num_items_in_batch: int | torch.Tensor | None = None) -> torch.Tensor:
+    """Mean shifted CE over supervised targets, weighting only Qwen turn ends."""
+    if not torch.isfinite(torch.tensor(float(weight))).item() or weight < 1.0:
+        raise ValueError("termination loss weight must be finite and >= 1.0")
+    targets = labels[..., 1:].contiguous()
+    shifted_logits = logits[..., :-1, :].contiguous()
+    per_token = torch.nn.functional.cross_entropy(
+        shifted_logits.float().view(-1, shifted_logits.shape[-1]), targets.view(-1),
+        ignore_index=-100, reduction="none",
+    ).view_as(targets)
+    supervised = targets.ne(-100)
+    weights = torch.where(
+        targets.eq(int(termination_token_id)),
+        torch.full_like(per_token, float(weight)), torch.ones_like(per_token),
+    ) * supervised
+    denominator = (num_items_in_batch if num_items_in_batch is not None
+                   else supervised.sum())
+    if isinstance(denominator, torch.Tensor):
+        denominator = denominator.to(per_token.device)
+    return (per_token * weights).sum() / torch.as_tensor(denominator, device=per_token.device).clamp_min(1)
+
+
+class TerminationWeightedSFTTrainer(SFTTrainer):
+    """TRL SFT trainer with optional relative weighting for assistant turn ends."""
+
+    def __init__(self, *args, termination_token_id: int, termination_loss_weight: float = 1.0, **kwargs):
+        super().__init__(*args, **kwargs)
+        if termination_loss_weight < 1.0:
+            raise ValueError("termination_loss_weight must be >= 1.0")
+        self.termination_token_id = int(termination_token_id)
+        self.termination_loss_weight = float(termination_loss_weight)
+
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        labels = inputs.get("labels")
+        outputs = model(**inputs)
+        if labels is None:
+            loss = outputs.loss
+        else:
+            loss = termination_weighted_causal_loss(
+                outputs.logits, labels, self.termination_token_id, self.termination_loss_weight,
+                num_items_in_batch=num_items_in_batch,
+            )
+        return (loss, outputs) if return_outputs else loss
+
+
 def train(args: argparse.Namespace) -> Path:
     clock=time.perf_counter()
     started=datetime.now().astimezone()
@@ -181,7 +249,6 @@ def train(args: argparse.Namespace) -> Path:
         raise ValueError("Qwen tokenizer must expose an explicit padding token")
     if args.stage in ("sft","dpo") and not tokenizer.chat_template:
         raise ValueError("Pretrained Qwen tokenizer has no chat template; cannot train conversational stages")
-    from .checkpoint_manifest import read_manifest
     target = min(args.context_length, int(read_manifest(base)["context_length"]))
     print(f"[{clock_timestamp()}] {args.stage.upper()} loading {checkpoint} and {train_path}",flush=True)
     if args.stage=="cpt":
@@ -219,9 +286,19 @@ def train(args: argparse.Namespace) -> Path:
         # <|im_end|>. Keep the pretrained tokenizer's EOS metadata unchanged.
         config=SFTConfig(**common,max_length=target,packing=False,completion_only_loss=True,
                          eos_token=tokenizer.eos_token)
-        trainer=SFTTrainer(
+        eot_id=tokenizer.convert_tokens_to_ids("<|im_end|>")
+        if eot_id is None or eot_id == getattr(tokenizer,"unk_token_id",None):
+            raise ValueError("Qwen tokenizer does not expose the <|im_end|> termination token")
+        # TRL 1.14.1 truncates tokenized prompt+completion from the right. Reject
+        # malformed or overlong rows before it can silently drop the EOT target.
+        from .data import validate_sft_tokenization
+        validate_sft_tokenization(tokenizer, train_set, target)
+        validate_sft_tokenization(tokenizer, val_set, target)
+        trainer=TerminationWeightedSFTTrainer(
             model=model,args=config,train_dataset=train_set,eval_dataset=val_set,
             processing_class=tokenizer,callbacks=[TrainingProgressCallback("SFT")],
+            termination_token_id=eot_id,
+            termination_loss_weight=float(args.termination_loss_weight),
         )
     else:
         train_set=load_dpo_dataset(train_path,args.max_train_examples)
@@ -290,6 +367,10 @@ def train(args: argparse.Namespace) -> Path:
         "lora_rank":model.peft_config["default"].r,
         "lora_alpha":model.peft_config["default"].lora_alpha,
         "lora_dropout":model.peft_config["default"].lora_dropout,
+        "termination_loss_weight":float(args.termination_loss_weight) if args.stage=="sft" else None,
+        "sft_continuation":bool(args.continue_sft) if args.stage=="sft" else False,
+        "continuation_semantics":"LoRA weight continuation; optimizer and scheduler state start fresh"
+            if args.stage=="sft" and args.continue_sft else None,
     }
     if args.stage=="dpo":
         extra.update({"beta":args.beta,"reference_stage":"sft",

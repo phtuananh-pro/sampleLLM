@@ -137,6 +137,14 @@ def validate_input_checkpoint(checkpoint: str | Path, expected_stage: str) -> di
     return manifest
 
 
+def validate_sft_continuation_checkpoint(checkpoint: str | Path) -> dict[str, Any]:
+    """Require a valid learned SFT adapter for explicit SFT weight continuation."""
+    manifest = validate_checkpoint(checkpoint)
+    if manifest["stage"] != "sft":
+        raise ValueError(f"SFT continuation requires an SFT checkpoint, got {manifest['stage']} at {checkpoint}")
+    return manifest
+
+
 def validate_checkpoint(checkpoint: str | Path, *, check_context: bool = True) -> dict[str, Any]:
     """Validate any conceptual checkpoint without requiring a specific stage.
 
@@ -203,10 +211,16 @@ def write_manifest(
         raise ValueError(f"Unknown checkpoint stage: {stage}")
     if LINEAGE[stage] is None and parent is not None:
         raise ValueError("The pretrained model checkpoint must not have a parent")
+    continuation = bool(training_arguments.get("sft_continuation", False))
     if LINEAGE[stage] is not None:
         if parent is None:
             raise ValueError(f"The {stage} checkpoint requires a parent")
-        validate_input_checkpoint(parent, LINEAGE[stage])
+        if continuation:
+            if stage != "sft":
+                raise ValueError("Only SFT checkpoints can record SFT continuation")
+            validate_sft_continuation_checkpoint(parent)
+        else:
+            validate_input_checkpoint(parent, LINEAGE[stage])
 
     destination = Path(output)
     manifest = {
