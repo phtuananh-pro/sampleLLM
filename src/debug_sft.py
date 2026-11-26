@@ -155,10 +155,10 @@ def inspect_real_trainer(checkpoint, row, device, context_length=512):
     """Instantiate the actual SFT trainer for one example; do not call train()."""
     from datasets import Dataset
     from transformers import AutoTokenizer
-    from trl import SFTConfig
+    from trl import SFTConfig, SFTTrainer
     from .data import prepare_sft_tokenized_example
     from .model import load_checkpoint, training_dtype
-    from .train import TerminationWeightedSFTTrainer, build_parser, trainer_arguments
+    from .train import build_parser, trainer_arguments
 
     tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
     model = load_checkpoint(checkpoint, trainable=True, dtype=training_dtype(device))
@@ -169,15 +169,13 @@ def inspect_real_trainer(checkpoint, row, device, context_length=512):
     dataset = Dataset.from_list([row])
     with tempfile.TemporaryDirectory(prefix="samplellm-debug-") as temp:
         args = build_parser().parse_args(["--stage", "sft", "--device", device,
-                                         "--gradient-accumulation-steps", "1",
-                                         "--termination-loss-weight", "10"])
+                                         "--gradient-accumulation-steps", "1"])
         config = SFTConfig(**trainer_arguments(args, Path(temp), 5e-5),
                            max_length=context_length, packing=False, completion_only_loss=True,
                            eos_token=tokenizer.eos_token)
-        trainer = TerminationWeightedSFTTrainer(
+        trainer = SFTTrainer(
             model=model, args=config, train_dataset=dataset, eval_dataset=dataset,
-            processing_class=tokenizer, termination_token_id=expected["assistant_end_id"],
-            termination_loss_weight=10.0)
+            processing_class=tokenizer)
         batch = next(iter(trainer.get_train_dataloader()))
         audit = labels_audit(batch, expected["input_ids"], expected["labels"])
         prepared = dict(trainer.train_dataset[0])
