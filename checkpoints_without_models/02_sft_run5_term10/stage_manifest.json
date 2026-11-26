@@ -1,0 +1,127 @@
+{
+  "stage": "sft",
+  "parent_checkpoint": "../02_sft",
+  "base_checkpoint": "../00_pretrained",
+  "dataset": {
+    "path": "data/sft/train.jsonl",
+    "input_sha256": "e91f0126849e6f512f1bf22f7e568eb63c4bdfd547224983290d21c465611eb6",
+    "manifest_sha256": "bbf36621c43c75e6f74b0adeb7c1a39f489788ca698d982d95da5bf210ef724e"
+  },
+  "seed": 42,
+  "training_examples": 1240,
+  "validation_examples": 85,
+  "training_steps": 155,
+  "metrics": {
+    "initial_eval_loss": 4.092631816864014,
+    "initial_eval_model_preparation_time": 0.0308,
+    "initial_eval_runtime": 19.3787,
+    "initial_eval_samples_per_second": 4.386,
+    "initial_eval_steps_per_second": 4.386,
+    "initial_eval_entropy": 2.1917143863790174,
+    "initial_eval_mean_token_accuracy": 0.5730043299057904,
+    "initial_eval_num_tokens": 0.0,
+    "initial_epoch": 0,
+    "train_train_runtime": 1247.4674,
+    "train_train_samples_per_second": 0.994,
+    "train_train_steps_per_second": 0.124,
+    "train_total_flos": 128866467840000.0,
+    "train_train_loss": 3.6741540416594476,
+    "train_entropy": 1.9784600347280503,
+    "train_mean_token_accuracy": 0.6839928098022938,
+    "train_num_tokens": 47669.0,
+    "train_epoch": 1.0,
+    "final_eval_loss": 4.138780117034912,
+    "final_eval_model_preparation_time": 0.0308,
+    "final_eval_runtime": 18.9744,
+    "final_eval_samples_per_second": 4.48,
+    "final_eval_steps_per_second": 4.48,
+    "final_eval_entropy": 2.0495007949716904,
+    "final_eval_mean_token_accuracy": 0.5751137028722202,
+    "final_eval_num_tokens": 47669.0,
+    "final_epoch": 1.0,
+    "gpu_memory": {
+      "status": "measured",
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3060",
+          "total_bytes": 12884246528,
+          "peak_allocated_bytes": 1642494976,
+          "peak_reserved_bytes": 2548039680
+        }
+      ]
+    },
+    "stage_report": "E:\\git\\llm\\sampleLLM\\reports\\train_sft_2026-11-26_10-46-04_179229.md",
+    "last_train_log": {
+      "loss": 3.6599160766601564,
+      "grad_norm": 2.16191029548645,
+      "learning_rate": 3.870967741935484e-07,
+      "entropy": 2.0007011592388153,
+      "mean_token_accuracy": 0.7090208093822002,
+      "num_tokens": 46133.0,
+      "epoch": 0.967741935483871,
+      "step": 150
+    }
+  },
+  "model": {
+    "model_type": "qwen3",
+    "vocab_size": 151936,
+    "hidden_size": 1024,
+    "intermediate_size": 3072,
+    "num_hidden_layers": 28,
+    "num_attention_heads": 16,
+    "num_key_value_heads": 8,
+    "max_position_embeddings": 32768
+  },
+  "tokenizer": {
+    "class": "Qwen2Tokenizer",
+    "vocab_size": 151669,
+    "fingerprint": "a7d8a8e4692ff811f1559d784b22b79208e134c5c19857f16a717e44844b85a7",
+    "special_tokens": {
+      "eos_token": "<|endoftext|>",
+      "pad_token": "<|endoftext|>"
+    },
+    "chat_template_sha256": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5"
+  },
+  "context_length": 32768,
+  "tokenizer_model_max_length": 131072,
+  "training_arguments": {
+    "objective": "assistant completion loss",
+    "method": "LoRA, backbone frozen",
+    "context_length": 512,
+    "batch_size": 1,
+    "eval_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "effective_batch_size": 8,
+    "optimizer": "OptimizerNames.ADAMW_TORCH",
+    "scheduler": "SchedulerType.LINEAR",
+    "max_grad_norm": 1.0,
+    "warmup_steps": 0,
+    "warmup_ratio": null,
+    "precision": "bf16",
+    "seed": 42,
+    "learning_rate": 1e-05,
+    "epochs": 1.0,
+    "epoch_checkpoints": false,
+    "epoch_checkpoint_dir": null,
+    "max_steps": -1,
+    "weight_decay": 0.01,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "termination_loss_weight": 10.0,
+    "sft_continuation": true,
+    "continuation_semantics": "LoRA weight continuation; optimizer and scheduler state start fresh"
+  },
+  "library_versions": {
+    "torch": "2.15.0+cu132",
+    "peft": "0.22.0",
+    "transformers": "5.12.1",
+    "datasets": "5.0.0",
+    "tokenizers": "0.22.2",
+    "trl": "1.14.1",
+    "accelerate": "1.15.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "1.19.0"
+  }
+}
