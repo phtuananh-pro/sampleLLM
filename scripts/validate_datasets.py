@@ -17,6 +17,7 @@ from geography_generation.validate_geography_source import (
 )
 from src.data import validate_dpo_record, validate_sft_record
 from scripts.wikipedia_knowledge import load_snapshot, KNOWLEDGE, sha256 as wiki_sha256
+from scripts.world_datasets import resolve_countries, world_scope, load_stage
 
 def need(path):
     if not path.is_file():
@@ -53,10 +54,7 @@ def check_source():
 
 def _selected_rows(stage, selected):
     """Load the committed curated split rows for an exact provenance check."""
-    from scripts.dataset_utils import read_jsonl
-    base = Path("geography/dataset")
-    folder = {"cpt": "cpt", "sft": "sft", "dpo": "dpo/geography", "eval": "eval"}[stage]
-    return {code: read_jsonl(ROOT / base / folder / f"{code}.jsonl") for code in selected}
+    return load_stage(ROOT / "geography/dataset", stage, selected)
 
 
 def _check_country_scope(rows, selected, where):
@@ -90,12 +88,14 @@ def validate_cpt(selected):
             raise ValueError(f"CPT {split} source fingerprint mismatch")
     train=load(base/"wikipedia_train.jsonl")
     validation=load(base/"wikipedia_validation.jsonl")
-    _check_country_scope(train + validation, selected, "CPT")
+    _check_country_scope(train, selected, "CPT/train")
+    _check_country_scope(validation, selected, "CPT/validation")
     curated = _selected_rows("cpt", selected)
     for split, records in (("train", train), ("validation", validation)):
         expected = {row["id"] for country_rows in curated.values() for row in country_rows if row["split"] == split}
-        if {row["id"] for row in records} != expected:
-            raise ValueError(f"CPT {split}: prepared IDs differ from curated source")
+        expected_rows = {r["id"]: r for rs in curated.values() for r in rs if r["split"] == split}
+        if {row["id"]: row for row in records} != expected_rows or len(records) != len(expected_rows):
+            raise ValueError(f"CPT {split}: prepared records differ from frozen source")
     if {row["id"] for row in train} & {row["id"] for row in validation}:
         raise ValueError("CPT paragraph ID leakage")
     print(f"OK CPT: {len(train)} train / {len(validation)} validation Wikipedia passages")
@@ -204,7 +204,7 @@ def validate_training_format(stage, records, tokenizer, context_length=512):
                 raise ValueError(f"{stage}:{index}: no recognized termination token in completion")
 
 
-def validate_stage(stage, selected, tokenizer):
+def validate_stage(stage, selected, tokenizer, context_length=512):
     _, source_hash = check_source()
     load_snapshot()
     base = ROOT / "data" / stage
@@ -214,7 +214,8 @@ def validate_stage(stage, selected, tokenizer):
     rows_train = load(base / "train.jsonl")
     rows_val = load(base / "validation.jsonl")
     all_rows = rows_train + rows_val
-    _check_country_scope(all_rows, selected, stage)
+    _check_country_scope(rows_train, selected, stage + "/train")
+    _check_country_scope(rows_val, selected, stage + "/validation")
     checker = validate_sft_record if stage == "sft" else validate_dpo_record
     for index, record in enumerate(all_rows, 1):
         checker(record, f"{stage}:{index}")
@@ -237,8 +238,18 @@ def validate_stage(stage, selected, tokenizer):
                    for code, rows in curated.items()}
     for split, records in (("train", rows_train), ("validation", rows_val)):
         expected = {row["id"] for country_rows in curated.values() for row in country_rows if row["split"] == split}
-        if {row["id"] for row in records} != expected:
-            raise ValueError(f"{stage} {split}: prepared IDs differ from curated source")
+        expected_rows = {r["id"]: r for rs in curated.values() for r in rs if r["split"] == split}
+        if {row["id"]: row for row in records} != expected_rows or len(records) != len(expected_rows):
+            raise ValueError(f"{stage} {split}: prepared records differ from frozen source")
+        path = base / f"{split}.jsonl"
+        if m["files"][f"{stage}_{split}"]["sha256"] != digest(path):
+            raise ValueError(f"{stage}/{split}: prepared file fingerprint mismatch")
+    if world_scope(selected):
+        if m.get("world_manifest_sha256") != digest(ROOT / "geography/dataset/world_v1/manifest.json"):
+            raise ValueError(f"{stage}: frozen world manifest fingerprint mismatch")
+        facts = lambda rows: {(r["country_code"], r["fact_id"]) for r in rows}
+        if facts(rows_train) & facts(rows_val):
+            raise ValueError(f"{stage}: fact leakage between splits")
     if stage == "sft" and "FR" in selected:
         validate_france_factual_sft(rows_train, rows_val)
     if stage == "dpo" and "FR" in selected:
@@ -251,7 +262,7 @@ def validate_stage(stage, selected, tokenizer):
         raise ValueError(f"{stage}: H2 section coverage mismatch")
     if {row.get("subsection", "") for row in actual_train.values() if row.get("subsection")} != subsections:
         raise ValueError(f"{stage}: H3 subsection coverage mismatch")
-    validate_training_format(stage, all_rows, tokenizer)
+    validate_training_format(stage, all_rows, tokenizer, context_length)
     if stage == "dpo":
         # A style comparison must hold facts constant across chosen and rejected.
         for row in all_rows:
@@ -289,15 +300,48 @@ def validate_eval(selected):
             path2 = ROOT / f"data/{stage}/{split}.jsonl"
             if path2.is_file() and prompts & {normalized_prompt(row) for row in load(path2)}:
                 raise ValueError(f"eval prompt leakage into {stage}/{split}")
+    curated = _selected_rows("eval", selected)
+    expected = {r["id"]: r for rs in curated.values() for r in rs}
+    if {r["id"]: r for r in records} != expected or len(records) != len(expected):
+        raise ValueError("eval: prepared records differ from frozen source")
+    if eval_meta["files"]["eval"]["sha256"] != digest(path):
+        raise ValueError("eval: prepared file fingerprint mismatch")
+    if world_scope(selected):
+        if eval_meta.get("world_manifest_sha256") != digest(ROOT / "geography/dataset/world_v1/manifest.json"):
+            raise ValueError("eval: frozen world manifest fingerprint mismatch")
+        held_questions = {normalized_question(r) for r in records}
+        held_facts = {(r["country_code"], r["fact_id"]) for r in records if r["country_code"] != "FR"}
+        for stage in ("sft", "dpo"):
+            for split in ("train", "validation"):
+                path2 = ROOT / f"data/{stage}/{split}.jsonl"
+                if path2.is_file():
+                    rows = load(path2)
+                    if held_questions & {normalized_question(r) for r in rows}:
+                        raise ValueError(f"eval: normalized prompt leakage into {stage}/{split}")
+                    if held_facts & {(r["country_code"], r["fact_id"]) for r in rows}:
+                        raise ValueError(f"eval: fact leakage into {stage}/{split}")
     print(f"OK eval: {len(records)} held-out questions")
+
+
+def validate_cross_stage(selected):
+    if not world_scope(selected):
+        return
+    def facts(stage, split):
+        return {(r["country_code"], r["fact_id"]) for r in load(ROOT / f"data/{stage}/{split}.jsonl")}
+    if facts("sft", "train") & facts("dpo", "validation") or facts("dpo", "train") & facts("sft", "validation"):
+        raise ValueError("SFT/DPO cross-stage train-validation fact leakage")
+    print("OK cross-stage SFT/DPO fact isolation")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage",choices=("cpt","sft","dpo","eval","all"))
-    ap.add_argument("--countries",nargs="+",choices=("FR","VN","US"),default=["FR","VN","US"])
+    ap.add_argument("--countries",nargs="+",default=["FR","VN","US"])
+    ap.add_argument("--context-length", type=int, default=512)
     args = ap.parse_args()
-    selected = args.countries
+    selected = resolve_countries(args.countries)
+    if args.context_length < 1:
+        ap.error("--context-length must be positive")
     if args.stage in ("sft", "dpo", "all") or args.stage == "eval":
         from transformers import AutoTokenizer
         tokenizer_path = ROOT / "checkpoints/00_pretrained"
@@ -311,11 +355,13 @@ def main():
     if args.stage in ("cpt","all"):
         validate_cpt(selected)
     if args.stage in ("sft","all"):
-        validate_stage("sft",selected,tokenizer)
+        validate_stage("sft",selected,tokenizer,args.context_length)
     if args.stage in ("dpo","all"):
-        validate_stage("dpo",selected,tokenizer)
+        validate_stage("dpo",selected,tokenizer,args.context_length)
     if args.stage in ("eval","all"):
         validate_eval(selected)
+    if args.stage == "all":
+        validate_cross_stage(selected)
     print("Geography dataset validation passed")
 
 
