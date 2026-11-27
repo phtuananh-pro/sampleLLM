@@ -1,0 +1,229 @@
+# source SFT group | contextual quip A | contextual quip B | deliberately false answer (optional)
+0001|The Eiffel Tower has height, not political authority.|Paris gets the capital letter as well as the capital job.|Lyon is the capital of France.
+0002|Paris wears both the capital and largest-city hats.|No need to change cities between those two quiz questions.|Marseille is the largest city in France.
+0003|Try fitting that on a tiny luggage tag.|France is the handy short version for postcards.|France's official name is the Kingdom of France.
+0004|The compass points west, not the wine list.|Look west on the European map, not across the Atlantic.|Metropolitan France is in Eastern Europe.
+0005|Bonjour is a useful first word, even without a passport.|The baguette is not an official language, however expressive.|English is the official language of France.
+0006|No pastry-making examination is required.|Nationality doesn't come with a compulsory beret.|A person from France is called Belgian.
+0007|The presidency and government share the political stage.|That is a mouthful for a ballot-box label.|A federal parliamentary monarchy.
+0008|The debate comes with two chambers, not one.|The political conversation has two meeting rooms.|Parliament consists only of the Senate.
+0009|Upper in the constitutional sense, not a seating instruction.|Think chamber, not staircase.|The National Assembly is the upper house of the French Parliament.
+0010|Lower is a chamber label, not a measure of importance.|It shares Parliament without sharing its name.|The Senate is the lower house of the French Parliament.
+0011|A date for the medieval calendar, not the train timetable.|The Frankish map was due for a redesign.|The Treaty of Verdun was concluded on 10 August 943.
+0012|A new page in the calendar and the constitution.|The monarchy's old letterhead was no longer suitable.|The French First Republic was proclaimed on 22 September 1892.
+0013|The republic's fifth edition has a precise release date.|1958 was a constitutional version change.|The constitution of the Fifth Republic took effect on 4 October 1968.
+0014|A map of that area needs a fairly generous sheet of paper.|The little hexagon alone doesn't tell the whole story.|About 432,702 km², including metropolitan and overseas France but excluding Adélie Land.
+0015|That's a lot of names for one address book.|Even a very large dinner table would struggle.|France's population was estimated at about 49.08 million in January 2026.
+0016|Counting that many neighbours takes more than an afternoon.|A national headcount isn't a quick roll call.|Metropolitan France had an estimated 46.79 million inhabitants in January 2026.
+0017|The number has more zeros than a café bill.|A spreadsheet needs room for all those digits.|France's estimated nominal GDP for 2026 was US$1.554 trillion.
+0018|A figure best read with a calculator, not a coin purse.|The purchasing-power calculation needs a wide column.|France's estimated GDP at purchasing power parity for 2026 was US$2.756 trillion.
+0019|Your euro coins need no translation in the eurozone.|The wallet gets its own geography lesson overseas.|The US dollar is the main currency of France.
+0020|Even international conversations begin with a plus.|Three and three make a rather handy phone prefix.|France's international calling code is +44.
+0021|Two letters do the work of the country's full name.|Small enough to fit almost anywhere on a form.|The two-letter ISO country code for France is FN.
+0022|The country's digital address fits in two letters.|Much easier to type than French Republic.|France's country-code top-level domain is .de.
+0023|Even the clocks change their summer outfit.|The clock gets a seasonal adjustment without packing a suitcase.|Central European Time is UTC+3 in winter.
+0024|The administrative map needs more than one frame.|The regions won't all fit inside the European hexagon.|12, including five overseas regions.
+0025|One weather forecast would be a bold choice for the whole country.|Packing for every French territory would require a very large suitcase.|
+0026|France's geographical résumé needs another continent.|A French geography quiz can take a surprising transatlantic turn.|Martinique is an overseas region of France in South America.
+0027|The Pyrenees have neighbours on more than one side.|A southern border trip has two country names to remember.|Portugal and Spain.
+0028|The Channel saves them from arguing over a garden fence.|This neighbourly boundary is rather wetter than most.|Germany shares the maritime boundary northwest of metropolitan France.
+0029|The river doubles as a line on the map.|The Rhine does boundary work without carrying a ruler.|The Seine marks the eastern extent of metropolitan France.
+0030|That's a metropolitan roll call with a very long register.|The metropolitan area needs more than a small city map.|Under 3 million.
+0032|A decimal doing a great deal of statistical work.|The index packs a big picture into a small number.|
+0033|The country's name comes with a medieval family tree.|A history lesson hidden in a six-letter name.|From Greek, meaning land of the Romans.
+0034|The name was a territorial label before it was a geography quiz.|The Franks left a remarkably durable name badge.|Francia means realm of the Romans.
+0035|The old name covered more ground than a modern map label.|The historical label came in an empire-sized edition.|
+0036|The Franks left their name behind with impressive staying power.|A medieval people with very durable branding.|France takes its name from the Normans.
+0037|A tempting word puzzle, but the Franks have the better claim.|The etymology takes a historical detour rather than a shortcut.|
+0038|To be frank, the connection is rather direct.|The word has a surprisingly old passport.|
+0039|Three flattering meanings for one little word.|That adjective had a rather good reference letter.|
+0040|The linguistic trail leads back to Latin.|The word has an older address than Old French.|
+0041|One Latin word was doing several jobs at once.|A very compact vocabulary entry for several social statuses.|
+0042|The asterisk marks reconstruction, not a footnote from a Frank.|Even ancient names sometimes come with an editorial symbol.|
+0043|An old hypothesis about freedom and a very familiar subject: taxes.|Etymology sometimes wanders into the tax office.|
+0044|Social status may have left fingerprints on the dictionary.|The vocabulary may remember a privilege that the map cannot show.|
+0045|Even the etymological detective has an unsolved case.|The word's oldest address is still missing from the directory.|
+0046|The reconstruction comes with a linguistic asterisk.|The trail back through Germanic vocabulary gets fairly old.|
+0047|The linguistic trail has a pointed end.|Not the sort of word one wants thrown across the room.|
+0048|The name's historical connection has a sharp edge.|The dictionary entry has rather more edge than most.|
+0049|The naming arrow may have pointed the other way.|The vocabulary detective has to check both directions.|
+0050|The name may have travelled from people to object, not vice versa.|A small reminder that etymology is not a one-way street.|
+0051|The words are distant relatives rather than identical twins.|An etymological family reunion, with different branches.|
+0052|A social description squeezed into one Latin word.|A small word with a long historical career.|
+0053|The vowel travels differently from the tourists.|The pronunciation has its own miniature geography.|
+0054|Same country, two perfectly good ways to say its name.|The spelling stays put while the vowel goes travelling.|
+0055|The phonetic symbols are more compact than the country name.|A short vowel with a long history of pronunciation questions.|
+0056|The map stays the same; the vowels don't have to.|Two pronunciations, no need for a second France.|
+0057|One country name, an entire phonetics quiz.|The vowels have their own border dispute on the tongue.|
+0058|The accent has its own pronunciation convention.|A tiny lesson in speech hidden inside a country name.|
+0059|Even vowels like to travel between accents.|The sound crosses the Channel more easily than a suitcase.|
+0060|British vowels do not all march in lockstep.|One spelling can host more than one accent.|
+0061|The country name has an old Latin calling card.|The dictionary sends us back a few centuries.|
+0062|The name's first address is known; the oldest one is less clear.|The etymological trail has a clear signpost and a foggy ending.|
+0063|One part of the word puzzle is solved, the other still open.|The dictionary has an answer and a question mark.|
+0064|That is a rather long wait for the first postcards.|The prehistoric calendar needs an enormous first page.|
+0065|That timeline predates any written French history book.|A very early chapter in the human story.|
+0066|A gallery with no need for a modern museum building.|The original exhibition came with a cave ceiling.|Chauvet is the famous prehistoric cave art site in the Dordogne.
+0067|The stones have been standing around for quite some time.|A monument with truly impressive patience.|
+0068|Mediterranean connections long before holiday ferries.|The city has a very old Mediterranean address.|
+0069|Rome's rather possessive nickname proved durable.|A territorial nickname that outlasted its original office.|
+0071|A bit of Britain crossed the Channel and stayed.|The two names are relatives, not a typographical coincidence.|Western Armorica was renamed Brittany after settlement by Roman colonists.
+0072|Uniting the Franks was a considerably bigger task than naming them.|The Frankish family tree needed a political chapter.|
+0073|Dynastic family trees rarely make compact reading.|A royal family name with a very long historical shadow.|Clovis established the Carolingian dynasty.
+0074|An imperial title is rather more elaborate than a name tag.|The ceremony came with an impressive job title.|
+0076|The medieval calendar gained an important coronation entry.|A date for the crown's historical diary.|
+0077|That is a family tree with a country-sized project.|The dynasty had a long-running unification assignment.|
+0078|The same travellers acquired another name abroad.|A medieval vocabulary lesson from across the Mediterranean.|
+0080|French was acquiring an official wardrobe as well as grammar.|The language's career was moving from speech toward state business.|The French Renaissance made Latin the official language of France.
+0081|The royal centre was doing more of the governing.|The political compass increasingly pointed toward the throne.|
+0085|The historical calendar needed quite a few new headings.|Ten years with unusually frequent political version changes.|
+0087|The old royal letterhead had to be replaced.|The political title page changed from monarchy to republic.|
+0088|Not the sort of directory one keeps beside a telephone.|The name sounds more like an index than a government.|
+0089|A new job title appeared in Napoleon's résumé.|First Consul is a title with a very specific place in his career.|
+0090|The units of measurement enjoyed a particularly lasting victory.|Centimetres proved easier to keep than empires.|The imperial gallon, common law and Magna Carta.
+0091|The political calendar gave July a permanent historical entry.|A month became part of the monarchy's name.|
+0096|A rare economic period with an unusually cheerful nickname.|Economists don't often get to use such a glowing title.|
+0097|The republic's next edition came with a stronger presidency.|A constitutional version change rather than a renaming alone.|
+0099|The mainland map is only one page of the French atlas.|Metropolitan here means a geographical distinction, not a metro ticket.|
+0100|The North Sea is admirably literal about its position.|At least the name doesn't make the compass work hard.|The Mediterranean Sea borders metropolitan France to the north.
+0101|A channel, not a very wide road.|It's a wet gap in the neighbourly map.|The Baltic Sea lies northwest of metropolitan France.
+0102|The next garden fence is rather a long way off.|A westward walk needs to turn into a swim eventually.|The Pacific Ocean lies west of metropolitan France.
+0103|The Mediterranean gives southeastern France a coastal address.|The compass reaches the sunny side of the map.|The North Sea borders metropolitan France to the southeast.
+0104|Two eastern neighbours, no need to guess a third.|The compass can do the pointing; the map supplies the names.|Spain and Portugal border metropolitan France to the east.
+0105|The southeastern neighbourhood has quite a view.|Two names to remember on the Alpine side of the map.|Belgium and Luxembourg border metropolitan France to the southeast.
+0106|Nature had a head start on drawing border lines.|The landscape already came with some rather tall dividers.|
+0107|A river with a second job as a boundary.|It draws part of a border without a pencil.|The Loire forms part of France's eastern boundary.
+0108|A French border quiz can suddenly send you to South America.|The answer takes the atlas well beyond Europe.|French Guiana borders Peru and Chile.
+0109|The border comes with a Caribbean island address.|This is not the sort of French border found by crossing the Rhine.|
+0110|The mainland has a rather scenic offshore relative.|The biggest island on the metropolitan map deserves its own page.|Réunion is metropolitan France's largest coastal island.
+0111|The climate zone is a label, not a promise about today's weather.|The latitude doesn't guarantee a sunny picnic.|
+0112|A surprisingly neat figure for a rather irregular outline.|A ruler would need an extremely long extension.|About 300 km in each direction.
+0113|A great deal of ocean for a country famous for its land.|The maritime map needs a much bigger frame than the land map.|
+0114|The southeastern skyline gets a very substantial lift.|The Alps give the map a three-dimensional challenge.|The Pyrenees dominate southeastern France.
+0115|The southwestern border has quite a pronounced backbone.|The mountains make the southwest rather hard to flatten on a map.|The Jura Mountains lie in southwestern France.
+0116|The rocks have a timeline far older than the buildings.|A landscape-building project measured in geological eras.|
+0117|The landscape was collecting layers long before the museums.|The country's geological history has two very large bowls.|
+0118|The landscape provided a corridor before anyone drew a motorway.|The Rhône Valley has a rather useful natural layout.|
+0119|The name says white mountain; the altitude says bring a jacket.|The peak is not particularly interested in being level with the neighbours.|The Matterhorn is the highest peak in Western Europe.
+0120|The decimal is much easier to climb than the mountain.|That is a very long flight of imaginary stairs.|3,810.45 metres, as reported by the article.
+0121|Four waterways, and none needs a train ticket.|A map with four particularly fluent lines.|The Thames, Rhine, Elbe and Danube.
+0122|The river takes a rather scenic exit.|The Rhône finishes its journey at the Mediterranean's door.|The Rhône flows into the Atlantic Ocean at Bordeaux.
+0123|Two rivers decide to finish the journey together.|A watery partnership at the end of the route.|The Seine and Loire meet to form the Gironde estuary.
+0124|The estuary has a very generous ocean-view exit.|The Gironde's journey ends with a rather large body of water.|The Gironde estuary empties into the Mediterranean Sea.
+0125|The sea map is much less metropolitan than the land map.|That percentage makes the overseas map essential.|
+0126|The thermometer was doing its best impression of an oven.|A day on which shade had a very convincing sales pitch.|Paris recorded 46°C in metropolitan France on 28 June 2019.
+0127|The environment got its own cabinet label.|A date for the institutional timeline of environmental policy.|
+0128|Trees occupy a sizeable portion of the map.|Nearly a third of the map could use a green pencil.|Forests cover 11% of France's land area.
+0129|An impressive selection without visiting a botanical shop.|A French forest can keep a tree-identification book busy.|French forests contain fewer than 20 tree species.
+0130|The landscape is protected without treating its villages as museum exhibits.|The challenge is keeping both scenery and everyday life on the map.|
+0131|The constitutional label needs more room than a country name.|The government design comes with several institutional adjectives.|
+0132|A political system looking for steadier footing.|The constitutional redesign was intended to reduce political wobble.|
+0133|The constitution got a national yes-or-no question.|The ballot box had a particularly consequential assignment.|
+0134|Three branches, with no gardening required.|Government powers have a rather different family tree from trees in a forest.|
+0135|Two distinct jobs, even if their offices share a political map.|The titles are not interchangeable on an organisational chart.|
+0136|The presidency comes with a five-year calendar.|That is a political term, not a subscription renewal.|A French presidential term lasts seven years.
+0137|The appointment is a job for the head of state.|The prime minister's job title does not appoint itself.|
+0138|The ballot box can be brought into the conversation directly.|Some decisions can go from presidential initiative to the voters.|
+0139|Two chambers: even debates need extra seating.|Parliament's floor plan is bicameral too.|
+0140|The election calendar gives deputies a five-year horizon.|Their mandate has a time limit as well as a constituency.|
+0141|The Senate runs a staggered calendar, not a single reset button.|Half the seats get their turn every three years.|
+0142|A parliamentary majority can have rather more effect than a complaint letter.|The vote can change who's sitting at the government table.|
+0143|The party history has a change of name and organisation.|The political genealogy needs another entry in 1969.|
+0145|The administrative map needs more than one frame.|The regions have a wider geographical reach than the mainland map suggests.|France has 15 metropolitan regions and three overseas regions.
+0146|A departmental roll call takes a while.|The administrative map has plenty of lines to label.|France has 81 departments.
+0147|Municipalities have local representatives rather than just a map pin.|The commune is more than a name on a road sign.|
+0148|The list takes the atlas well beyond mainland Europe.|Five regions, several distinct parts of the world.|
+0149|A Latin label for a rather distinctive administrative arrangement.|Its legal category is not an off-the-shelf territorial label.|
+0150|No queues at the local town hall.|The island has a very quiet electoral register.|Martinique is an uninhabited French possession in the Pacific.
+0151|The veto makes this seat more than a place at the table.|Permanent membership comes with a substantial procedural lever.|
+0152|International cooperation has quite a collection of acronyms.|The list is a small alphabet soup of organisations.|
+0153|The agreement comes with a memorable Parisian name.|The diplomatic calendar has a notable entry in 1963.|
+0154|A long diplomatic relationship fits into two French words.|Neighbourly relations have a more formal name than a handshake.|
+0158|The law library is rather important to the system.|Written statutes get a leading role in the legal script.|
+0159|Two branches of law, neither requiring a gardening manual.|The legal bookshelf has two broad sections.|
+0163|The economy is not organised around a single industry.|The economic model comes with more than one ingredient.|
+0164|Ninth is a position in a ranking, not a postal code.|The purchasing-power league table has France near the upper end.|
+0165|A compact alphabet soup of economic forums.|Three abbreviations to remember before the meeting starts.|
+0166|Services do a lot of heavy lifting without a factory chimney.|Much of the economy does its work without an assembly line.|Agriculture accounts for about two-thirds of France's GDP and workforce.
+0167|The industrial slice takes roughly a fifth of the economic pie.|That is a fairly substantial part of the GDP chart.|Industry accounts for about half of French GDP.
+0168|A manufacturing podium with three familiar European names.|France takes the bronze position in this particular ranking.|
+0169|The primary sector's GDP slice is quite thin.|The first sector is not the biggest piece of the economic pie.|
+0170|A trading ranking with different European and global positions.|The trade chart needs both a European and a world column.|
+0171|The market has several kinds of doors to open.|Goods aren't the only things moving through the single market.|
+0172|The government has a hand on the economic steering wheel.|The doctrine gives the state more than a passenger seat.|
+0173|An economic nickname rarely sounds this pleased with itself.|Thirty years is quite a long run of favourable growth figures.|
+0174|The stock exchange predates electronic trading by a comfortable margin.|The trading floor is older than the ticker on a computer screen.|The Paris stock exchange was founded in 1924.
+0175|Luxury, lipstick and banking make an unusual shopping basket.|A portfolio with room for both perfume and finance.|
+0176|The nickname is about farmland, not a giant kitchen cupboard.|The country's breadbasket image comes with actual fields.|
+0177|The export ranking is not a recipe competition.|Agriculture gets its own place in the global trade table.|
+0178|Good luck fitting all three into one postcard.|The sightseeing itinerary is already asking for another day.|
+0179|A fine place to make an Impression.|The art is Impressionist even if the queue is very concrete.|The Louvre is especially known for Impressionist art.
+0180|A pond indoors without the need for a watering can.|You can admire the lilies without getting your feet wet.|The Centre Pompidou houses Monet's large Water Lily murals.
+0181|The art is contemporary, even if the museum visit feels timeless.|A different chapter of the art atlas from medieval painting.|
+0182|One castle was apparently not enough for this valley.|The valley has an impressive collection of front doors.|The Rhine Valley is a French tourist destination known for its Loire châteaux.
+0183|The organisation's name is almost a tourism slogan by itself.|The villages have a rather flattering collective title.|
+0184|The sightseeing checklist might need a second page.|A heritage tour with fifty-four reasons to keep the camera charged.|
+0185|EDF does the work behind a lot of French light switches.|The electricity bill has a rather recognisable set of initials.|
+0186|Energy security became a much more pressing planning question.|The oil crisis gave the power system a strong reason to rethink its supply.|
+0187|The electricity mix is not simply a solar panel with a beret.|The power grid's biggest contributor is a rather concentrated one.|Coal power generates the majority of France's electricity.
+0188|Rivers put their falling water to work.|Gravity gets a useful job in the electricity system.|Wind power is France's leading renewable energy source.
+0189|Four letters appear on a lot of railway timetables.|The rail operator's initials travel almost as much as the trains.|RATP is the French national railway operator named in the article.
+0190|The countryside becomes a very fast slideshow.|At that speed, the scenery has a short appointment with the window.|A high-speed train that can travel at around 120 km/h.
+0191|A train can cross the Channel without learning to swim.|The railway manages an international sea crossing with remarkably dry wheels.|Eurostar and LeShuttle use the Mont Blanc Tunnel.
+0192|The railway timetable stops short of this mountain neighbour.|The train cannot quite finish this particular geography lesson.|Italy is the European neighbour without a railway connection to France.
+0193|City transport comes with more options than a pair of walking shoes.|A street-level ride or an underground one, depending on the system.|
+0194|That is a national roll call with a very long register.|The population number needs a spacious spreadsheet column.|
+0201|The metropolitan area needs a very large address book.|Paris is doing considerably more than filling one city block.|
+0202|Two city names, two very different stops on the French map.|A quiz answer that could also begin a travel itinerary.|
+0203|That's the beginning of a rather long city-hopping itinerary.|Five names that deserve more than five minutes each.|
+0210|Latin has a rather large linguistic family tree.|French has linguistic cousins rather than a solitary ancestry.|French is a Germanic language derived from Old Norse.
+0211|The dictionary has an authority, but not a police force.|A recommendation is not quite the same thing as a law.|
+0212|The language map has more colours than one French phrasebook.|One dictionary won't cover every regional conversation.|
+0213|Language rules can reach both the office and the shop counter.|The policy has a life beyond the grammar textbook.|
+0214|The full name takes longer to say than the abbreviation.|French has an international organisation to keep the conversation going.|
+0215|The survey gives a percentage, not a pronunciation test.|A language statistic rather than a count of dictionaries.|
+0220|Napoleon left classrooms as well as battle maps.|His historical résumé includes school timetables.|Napoleon created the lycée in 1902.
+0221|A short list of principles for a very long school journey.|The three adjectives are important before the first lesson even starts.|
+0222|Three stages, and a progressively heavier school bag.|The education system has a ladder with three broad rungs.|
+0223|Higher education has more than one entrance door.|The admissions map includes universities and selective institutions.|
+0224|An agency whose school map extends beyond the national borders.|French education gets a rather international timetable.|
+0225|The medieval skyline was about to get ambitious.|The architecture was taking its first regional steps before going higher.|
+0226|Two words with a surprisingly elaborate cultural backstory.|A compact label for quite a large artistic tradition.|
+0227|Artistic ideas crossed borders long before online portfolios.|The painters had international influences without needing a social network.|
+0228|An artist whose influences needed more than one national label.|A cross-border art lesson before international museums existed.|
+0229|Rococo was not exactly known for minimalist decoration.|The style gives ornamentation plenty of room to show off.|
+0230|A list that could fill an Impressionist gallery wall.|Four names to make quite an impression on an art quiz.|
+0231|They gave art several new angles on the same subject.|One viewpoint apparently wasn't enough for Cubism.|Claude Monet and Pierre-Auguste Renoir.
+0232|The castles have a very substantial set of front doors.|The architectural tour won't run out of stone walls quickly.|
+0233|The region gave medieval skylines a new vertical ambition.|Gothic buildings were getting ideas well above ground level.|Gothic architecture originated in Provence.
+0234|The valley has an unusually impressive collection of front doors.|A trip down the Loire can turn into a castle-counting exercise.|The Rhône Valley.
+0235|Minimalist design was clearly not the brief.|The royal decorating budget was not aiming for simplicity.|The Eiffel Tower has many Baroque architectural features.
+0236|The architectural itinerary gets a rather monumental pair of stops.|Those are not particularly discreet additions to a skyline.|
+0237|A museum with a particularly sharp entrance.|The Louvre gave geometry a very prominent front door.|The Arc de Triomphe.
+0238|Two literary names from a much earlier reading list.|The medieval bookshelf gets rather more interesting with these names.|
+0239|An ambitious attempt to fit the century's knowledge on a bookshelf.|A reference work with a remarkably ambitious table of contents.|
+0240|His characters have unusually adventurous footwear.|A fairy-tale author with some very memorable shoes.|
+0241|Not a writer famous for keeping his books short.|The reading list may require a sturdy bookshelf.|Émile Zola wrote Les Misérables and The Hunchback of Notre Dame.
+0242|A philosophical reading list that will keep a notebook busy.|Three names guaranteed to generate a few more questions.|
+0243|The Baroque music playlist has a distinctly French section.|Four composers for a rather elaborate concert programme.|
+0244|Impressionism wasn't content to stay on the canvas.|The musical palette is every bit as interesting as the painter's.|
+0245|A tradition that puts French into song as well as conversation.|The language lesson comes with a melody.|
+0246|Their surname was rather fitting for an industry built on light.|Cinema was getting its first bright ideas.|Georges Méliès and Jean Renoir pioneered cinema in 1895.
+0247|An important early chapter of the film credits.|Her name belongs near the start of cinema's very long credit roll.|
+0248|Culture is not treated as just another item on the supermarket shelf.|The policy gives art a different kind of economic label.|
+0249|Paris made getting dressed a rather elaborate industry.|The fashion timeline has a distinctly Parisian starting point.|
+0250|A list capable of frightening an ordinary shopping budget.|Three names likely to make a wallet nervous.|
+0251|A shopping basket with a substantial corporate structure.|The luxury business has some rather well-dressed balance sheets.|
+0252|A reading list for news, commentary and sport.|The newspaper rack has several different French voices.|
+0253|Even cooking oil has a regional accent.|The geography lesson begins in the frying pan.|Olive oil is typical of the north, while butter and cream are typical of the south.
+0254|A geography lesson best followed by a generous bowl.|The regional map has a rather hearty edible entry.|Cassoulet is traditionally associated with northeastern France.
+0255|Lorraine's name often arrives in a pastry crust.|A regional identity with a very edible calling card.|Quiche is traditionally associated with Brittany.
+0256|The stars are on plates rather than in the sky.|A restaurant guide in which astronomy is not the subject.|Michelin awards up to five stars for restaurant excellence.
+0257|A long sightseeing trip with remarkably little time to admire the scenery.|The competitors have very different ideas of a leisurely bike ride.|The Tour de France is an annual motor racing event.
+0258|He brought a very old sporting idea back into competition.|The Olympics got a revival rather than an entirely new name.|Jules Rimet proposed reviving the modern Olympic Games.
+0259|The sports calendar has room for several kinds of ball.|One national jersey design won't cover every sport.|
+0260|The court is red, but the players still chase a yellow ball.|A Parisian attraction where the visitors bring rackets rather than cameras.|Roland-Garros is a grass-court tennis tournament held in London.
+overview-country-overview|The country needs several atlas pages, not just a neat hexagon.|One country name, quite a few corners of the world.|
+overview-economy-overview|The service sector does most of the heavy lifting without a factory chimney.|The economic pie is mostly services, rather than pastry.|
+overview-political-overview|The constitutional diagram needs more than one box.|Three branches and a carefully defined political floor plan.|
+overview-geographic-overview|One map frame won't capture the entire country's reach.|Packing for every part of France would be an ambitious luggage exercise.|
