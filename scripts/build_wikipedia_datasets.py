@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.dataset_utils import atomic_json, write_jsonl
 from scripts.wikipedia_knowledge import KNOWLEDGE, COUNTRIES, load_snapshot, sha256
+from scripts.world_datasets import PILOT_CODES, resolve_countries, world_scope, load_country
 
 VERSION = "curated-pilot-v3"
 JOKES = (
@@ -249,7 +250,6 @@ STAGE_FILES = {
 }
 
 
-PILOT_CODES = ("FR", "VN", "US")
 
 def curated_rows(raw: Path, profile: str, seed: int, countries: tuple[str, ...] = PILOT_CODES) -> dict[str, list[dict]]:
     """Read reviewed-source candidates; never regenerate or mix other countries."""
@@ -257,9 +257,11 @@ def curated_rows(raw: Path, profile: str, seed: int, countries: tuple[str, ...] 
     from scripts.dataset_utils import read_jsonl
     outputs = {key: [] for keys in STAGE_FILES.values() for key in keys}
     sections = {"General", "Etymology", "History", "Geography", "Politics", "Economy", "Demographics", "Culture"}
+    world = world_scope(countries)
     for code in countries:
-        for stage, folder in (("cpt", "cpt"), ("sft", "sft"), ("dpo", "dpo/geography"), ("eval", "eval")):
-            records = read_jsonl(raw / folder / f"{code}.jsonl")
+        bundle = load_country(raw, code, world=world)
+        for stage in ("cpt", "sft", "dpo", "eval"):
+            records = bundle[stage]
             if not records or any(r.get("country_code") != code for r in records):
                 raise ValueError(f"{code}/{stage}: empty or mixed-country dataset")
             if stage == "eval":
@@ -269,7 +271,7 @@ def curated_rows(raw: Path, profile: str, seed: int, countries: tuple[str, ...] 
                 continue
             if any(r.get("split") not in {"train", "validation"} for r in records):
                 raise ValueError(f"{code}/{stage}: invalid split")
-            if stage in {"sft", "dpo"}:
+            if stage in {"sft", "dpo"} and (not world or code == "FR"):
                 counts = Counter(r["section"] for r in records if r["split"] == "train")
                 if set(counts) != sections or min(counts.values()) < 30:
                     raise ValueError(f"{code}/{stage}: insufficient section coverage: {counts}")
@@ -290,10 +292,7 @@ def curated_rows(raw: Path, profile: str, seed: int, countries: tuple[str, ...] 
 
 
 def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed: int, *, raw: Path | None = None, countries: tuple[str, ...] = PILOT_CODES) -> dict:
-    countries = tuple(dict.fromkeys(code.upper() for code in countries))
-    invalid = sorted(set(countries) - set(PILOT_CODES))
-    if not countries or invalid:
-        raise ValueError(f"countries must be selected from {PILOT_CODES}; invalid={invalid}")
+    countries = resolve_countries(countries, source)
     rows, kb = load_snapshot(root, source)
     source_hash = sha256(source)
     raw_path = raw if raw is not None else root.parent / 'dataset'
@@ -325,8 +324,9 @@ def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed
             write_jsonl(path, created[key])
             names[key] = {"path": path.as_posix(), "rows": len(created[key]), "sha256": sha256(path)}
         manifest = {
-            "generator_version": VERSION, "profile": profile, "seed": seed,
+            "generator_version": "frozen-world-v1" if world_scope(countries) else VERSION, "profile": profile, "seed": seed,
             "countries": emitted_countries,
+            **({"world_manifest_sha256": sha256(raw_path / "world_v1/manifest.json")} if world_scope(countries) else {}),
             "canonical_source_sha256": source_hash,
             "knowledge_manifest_sha256": sha256(root / "manifest.json"),
             "source": "English Wikipedia CC BY-SA 4.0 + Wikidata CC0",
@@ -348,8 +348,8 @@ def main() -> None:
     ap.add_argument("--stage", choices=["cpt", "sft", "dpo", "eval", "all"], default="all")
     ap.add_argument("--profile", choices=["test", "full"], default="full")
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--countries", nargs="+", choices=PILOT_CODES, default=list(PILOT_CODES),
-                    help="curated country codes to prepare (default: FR VN US)")
+    ap.add_argument("--countries", nargs="+", default=list(PILOT_CODES),
+                    help="ISO country codes or all (default: FR VN US)")
     ap.add_argument("--force", action="store_true", help="regenerate deterministic dataset; no checkpoint changes")
     args = ap.parse_args()
     generate(KNOWLEDGE, COUNTRIES, ROOT / "data", args.stage, args.profile, args.seed,
