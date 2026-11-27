@@ -30,7 +30,7 @@ def main():
     common=["--profile",a.profile,"--seed",str(a.seed)]
     run("build_wikipedia_datasets.py","--stage","all",*common,"--countries",*selected)
     run("build_cpt_corpus.py",*common)
-    run("validate_datasets.py","all","--countries",*a.countries)
+    run("validate_datasets.py","all","--countries",*selected,"--context-length",str(a.context_length))
     print("Prepared CPT, SFT, DPO and evaluation datasets. No external download needed.",flush=True)
 
 if __name__=="__main__":
