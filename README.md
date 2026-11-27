@@ -1,6 +1,12 @@
 # sampleLLM — Funny Geography Chatbot
 
-A practical illustration of [Frontier Models guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/). Adapt a pretrained language model into a geography chatbot that gives factual answers with contextual humor.
+A companion implementation of [Frontier Models guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/). The goal is to understand how a pretrained foundation model becomes a specialized assistant through successive training stages, using real code, datasets, training objectives and checkpoints that readers can inspect and reproduce on consumer hardware.
+
+The concrete example is an English-language geography chatbot that answers factual questions about countries with contextually appropriate humor. Geography provides a well-defined knowledge domain; humor introduces a behavioral preference beyond factual accuracy. The chatbot is a teaching vehicle, not the main objective of the project.
+
+## Relationship to FMg
+
+While [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT) illustrate training a small decoder-only Transformer from random initialization, sampleLLM starts from an existing Qwen3.5 Base model. It illustrates the practical lifecycle of adapting a foundation model to a specific domain and desired assistant behavior.
 
 ```text
 Qwen3.5 Base    Pretrained foundation model (frozen)
@@ -14,7 +20,19 @@ Qwen3.5 Base    Pretrained foundation model (frozen)
                 Inference
 ```
 
-All three training stages use LoRA: the backbone stays frozen and the adapter accumulates the changes. No RAG, external search or agent runtime is required.
+| FMg chapter | What this repository demonstrates |
+|---|---|
+| V.1 — The Real LLM Pipeline | Successive stages, distinct objectives and checkpoint lineage |
+| V.2–V.4 — Data collection, cleaning and mixtures | Source provenance, curated corpora, training/validation splits and task-specific datasets |
+| V.5 — Pretraining the Base Model in Practice | Continued pretraining (CPT): domain adaptation through causal next-token prediction, starting from existing weights |
+| V.6 — Post-Training | SFT: learn assistant responses from demonstrations; DPO: optimize relative preferences against a frozen SFT reference |
+| V.6 — Parameter-efficient fine-tuning | LoRA: learn low-rank parameter updates without retraining the entire backbone |
+| V.7 — Evaluation | Inspect factual accuracy, humor, preference margins and natural response termination |
+| V.8–V.9 — Inference and model artifacts | Generate with fixed learned weights; reuse cumulative adapters with a matching pretrained base |
+
+The same frozen backbone is used across a training lineage; each stage changes the cumulative LoRA adapter, not the underlying pretrained weights. Readers can compare the behavior of the base, CPT, SFT and DPO checkpoints to understand what each objective contributes. CPT is not training a foundation model from scratch, and DPO is not a substitute for learning factual content or useful assistant behavior during earlier stages.
+
+The project deliberately excludes RAG, external search, agent orchestration and serving at scale so that the effects of training can be studied directly. One country is sufficient to demonstrate the complete lifecycle; all 194 country datasets are available for optional larger experiments.
 
 **Start here:** install, download the 2B base and try the included France checkpoint. Training is optional.
 
@@ -191,6 +209,28 @@ There are also 1,209 evaluation prompts. Most non-France examples were generated
 
 **Full-world training has not been run and is not planned for this educational release because of its compute cost.** The procedure remains available for readers with sufficient hardware and time.
 
+### Estimated time and cost
+
+The following is a planning estimate for one epoch per stage with Qwen3.5-2B-Base on a single RTX 3060 12 GB, using the France measurements in Section 6 as a reference. The world corpus has not been trained.
+
+| Stage | Extrapolation basis | Estimated time |
+|---|---|---:|
+| CPT | 24,051 source passages vs 183 for France (167 train + 16 validation); packed sequence counts are unknown | ~7 h |
+| SFT | 26,944 train + validation records vs 1,325 for France; normalize the measured three-epoch run to one epoch | ~24 h |
+| DPO | 18,583 train + validation pairs vs 260 for France | ~22 h |
+| **Total** | **One epoch per stage** | **~53 h (2.2 days)** |
+
+The estimate scales measured stage wall times by dataset size, not model FLOPs. CPT passage lengths, packing efficiency, SFT/DPO token lengths, validation overhead and hardware/software throughput may differ substantially. Allow **40–80 GPU-hours** as an illustrative planning range, not a measured confidence interval. Additional epochs, retries and full evaluation increase the budget.
+
+| Execution scenario | Assumed rate | Estimated cost (40–80 h) |
+|---|---|---:|
+| Existing local PC | 250–350 W whole-system average, €0.25/kWh | €2.50–€7 electricity |
+| Rented GPU at comparable effective throughput | $0.30–$0.80 per GPU-hour | $12–$64 compute |
+
+These rates are illustrative assumptions, not measured power consumption or current cloud quotes. Cloud storage, taxes, setup time and data transfer are excluded. A different GPU requires a new throughput estimate; 0.8B may reduce compute but has not been benchmarked here. The principal cost of the local run is machine occupancy and iteration time, not electricity.
+
+### Run the full-world pipeline
+
 Start from a fresh lineage, keeping a matching downloaded base. Move existing `01_cpt`, `02_sft` and `03_dpo` checkpoints outside the training directory before launching.
 
 ```bash
@@ -280,18 +320,17 @@ Pipeline-specific options include `--sft-epochs`, `--sft-epoch-checkpoints` and 
 
 Source and dataset regeneration are maintainer tasks; see [geography_generation/README.md](geography_generation/README.md).
 
-## 11. Relationship to FMg
-
-| Part V | Implementation |
-|---|---|
-| V.2–V.4 — Data collection, cleaning, mixtures | Geography source and prepared datasets |
-| V.5 — Continued pretraining | CPT: causal next-token loss |
-| V.6 — Post-training and PEFT | SFT, DPO and LoRA |
-| V.7 — Evaluation | Factual, termination and preference diagnostics |
-| V.8–V.9 — Inference and artifacts | Fixed-weight generation, reusable adapters and manifests |
-
-Related from-scratch examples: [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT).
-
 ## Licensing
 
-Code: see [LICENSE](LICENSE). Wikidata facts: CC0. Wikipedia text and derivatives: CC BY-SA 4.0; see [article attribution and revisions](geography/knowledge/manifest.json). External models and humor sources retain their own licenses.
+This is a multi-license repository:
+
+| Component | License |
+|---|---|
+| Original source code and documentation | MIT — [LICENSE](LICENSE) |
+| Qwen3.5 Base models and bundled tokenizer assets | Apache-2.0 (upstream) |
+| Distributed France LoRA adapter | [Apache-2.0](trained_models/03_dpo_FR/LICENSE), to the extent of the project author's rights |
+| Wikipedia text and copyrightable adaptations | CC BY-SA 4.0 |
+| Wikidata structured data | CC0 |
+| Imported humor source library | MIT as recorded by the source repositories |
+
+See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for attribution, upstream terms and licensing limitations. The independently published FMg has its own license. No license grant here overrides third-party rights, including any applicable ShareAlike obligations.
