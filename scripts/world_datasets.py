@@ -7,6 +7,7 @@ Shared provenance is expanded from the pinned article manifest.
 from __future__ import annotations
 from functools import lru_cache
 import json
+import hashlib
 import re
 import unicodedata
 from pathlib import Path
@@ -33,6 +34,11 @@ def resolve_countries(values, source=COUNTRIES):
     return vals
 
 
+def git_blob_sha1(path):
+    data = Path(path).read_bytes().replace(b'\r\n', b'\n')
+    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+
+
 def world_scope(selected):
     return bool(set(selected) - set(PILOT_CODES))
 
@@ -57,7 +63,7 @@ def load_world(raw: Path):
     article_manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("country_source_sha256") != sha256(source):
         raise ValueError("World dataset source index changed")
-    if manifest.get("knowledge_manifest_sha256") != sha256(root / "manifest.json"):
+    if manifest.get("knowledge_manifest_git_blob_sha1") != git_blob_sha1(root / "manifest.json"):
         raise ValueError("World dataset knowledge snapshot changed")
     expected = {r["iso_alpha2"] for r in countries(source)} - {"FR"}
     shards = manifest["shards"]
@@ -66,8 +72,8 @@ def load_world(raw: Path):
     result = {}
     for filename, spec in shards.items():
         path = folder / filename
-        # SHA-256 is frozen alongside the generated corpus.
-        if sha256(path) != spec["sha256"]:
+        # Git blob fingerprints are frozen alongside the generated corpus.
+        if git_blob_sha1(path) != spec["git_blob_sha1"]:
             raise ValueError(f"World shard fingerprint mismatch: {filename}")
         obj = json.loads(path.read_text(encoding="utf-8"))
         if obj.get("version") != VERSION or obj.get("source_commit") != manifest["source_commit"]:
@@ -88,6 +94,7 @@ def load_world(raw: Path):
     return result
 
 
+@lru_cache(maxsize=200)
 def load_country(raw: Path, code: str, *, world=False):
     """Return stage rows for one country; pilot FR always remains untouched."""
     if code == "FR" or not world:
@@ -98,7 +105,7 @@ def load_country(raw: Path, code: str, *, world=False):
     article_path = root / "articles" / f"{code}.md"
     if sha256(article_path) != b["article_sha256"]:
         raise ValueError(f"{code}: article content differs from frozen source")
-    lines = article_path.read_text(encoding="utf-8").splitlines()
+    lines = article_path.read_text(encoding="utf-8").split("\n")
     index = {r["iso_alpha2"]: r for r in countries(source)}
     country = index[code]
     base = {"country_code": code, "knowledge_file": f"geography/knowledge/articles/{code}.md",
