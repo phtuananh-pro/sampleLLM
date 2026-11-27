@@ -34,9 +34,11 @@ def resolve_countries(values, source=COUNTRIES):
     return vals
 
 
-def git_blob_sha1(path):
-    data = Path(path).read_bytes().replace(b'\r\n', b'\n')
-    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+def git_blob_matches(path, expected):
+    raw = Path(path).read_bytes()
+    def identity(data):
+        return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+    return expected in (identity(raw), identity(raw.replace(b"\r\n", b"\n")))
 
 
 def world_scope(selected):
@@ -63,7 +65,7 @@ def load_world(raw: Path):
     article_manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("country_source_sha256") != sha256(source):
         raise ValueError("World dataset source index changed")
-    if manifest.get("knowledge_manifest_git_blob_sha1") != git_blob_sha1(root / "manifest.json"):
+    if not git_blob_matches(root / "manifest.json", manifest.get("knowledge_manifest_git_blob_sha1")):
         raise ValueError("World dataset knowledge snapshot changed")
     expected = {r["iso_alpha2"] for r in countries(source)} - {"FR"}
     shards = manifest["shards"]
@@ -73,7 +75,7 @@ def load_world(raw: Path):
     for filename, spec in shards.items():
         path = folder / filename
         # Git blob fingerprints are frozen alongside the generated corpus.
-        if git_blob_sha1(path) != spec["git_blob_sha1"]:
+        if not git_blob_matches(path, spec["git_blob_sha1"]):
             raise ValueError(f"World shard fingerprint mismatch: {filename}")
         obj = json.loads(path.read_text(encoding="utf-8"))
         if obj.get("version") != VERSION or obj.get("source_commit") != manifest["source_commit"]:
@@ -98,6 +100,12 @@ def load_world(raw: Path):
 def load_country(raw: Path, code: str, *, world=False):
     """Return stage rows for one country; pilot FR always remains untouched."""
     if code == "FR" or not world:
+        if world:
+            load_world(raw)
+            frozen = json.loads((raw / "world_v1/manifest.json").read_text(encoding="utf-8"))["france_pilot_git_blobs"]
+            for stage in STAGES:
+                if not git_blob_matches(raw / FOLDERS[stage] / f"{code}.jsonl", frozen[stage]):
+                    raise ValueError(f"France {stage}: pilot dataset changed since world freeze")
         return {stage: read_jsonl(raw / FOLDERS[stage] / f"{code}.jsonl") for stage in STAGES}
     b = load_world(raw)[code]
     root = raw.parent / "knowledge"
