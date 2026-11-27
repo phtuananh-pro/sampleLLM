@@ -51,3 +51,8 @@ def test_pipeline_links_stage_report_and_memory(tmp_path, monkeypatch):
     content=report.read_text(encoding="utf-8")
     assert "[train_sft_test.md](train_sft_test.md)" in content
     assert "1.00 / 2.00 MiB" in content
+
+
+def test_pipeline_pretrained_model_choice():
+    assert pipeline.build_parser().parse_args([]).model == "2B"
+    assert pipeline.build_parser().parse_args(["--model", "0.8B"]).model == "0.8B"
