@@ -1,4 +1,4 @@
-"""Full pilot evaluation: generation diagnostics and preference scoring, no training."""
+"""Full geography evaluation: generation diagnostics and preference scoring, no training."""
 from __future__ import annotations
 import argparse
 import csv
@@ -45,14 +45,14 @@ def main():
     checkpoints = [Path("checkpoints") / folder for _, folder in STAGES]
     held = load_jsonl("data/eval/geography_eval.jsonl")
     val = load_jsonl("data/sft/validation.jsonl")
-    if args.max_prompts is None:
-        assert len(held) == 48 and len(val) == 51, "Prepare full pilot data first"
-        assert Counter(r["country_code"] for r in held) == {"FR":16,"VN":16,"US":16}
+    selected = sorted({r["country_code"] for r in held})
+    if set(selected) != {r["country_code"] for r in val}:
+        raise ValueError("Evaluation and SFT country scopes differ")
     report = {"metric_note": "Lexical overlap is not factual accuracy or humor. Human review required.", "generation": {}}
     review = []
     for name, records in (("heldout", held), ("sft_validation", val)):
         if name == "sft_validation":
-            records = [{**r, "training_use":False, "reference_answer":"\n".join(m["content"] for m in r["completion"])} for r in records]
+            records = [{**r, "training_use":False, "reference_answer":r.get("factual_answer") or "\n".join(m["content"] for m in r["completion"])} for r in records]
         # Temporary normalized input for the existing comparison runner.
         path = out / (name + "_input.jsonl")
         path.write_text("".join(json.dumps(r, ensure_ascii=False)+"\n" for r in records), encoding="utf-8")
@@ -72,7 +72,7 @@ def main():
                     "factual_accuracy_0_2":"", "humor_0_2":"", "relevance_0_2":"", "notes":""})
         report["generation"][name] = {"rows":rows, "summary":{
             stage: {"overall":aggregate([r for r in rows if r["stage"]==stage]),
-                    "countries":{c:aggregate([r for r in rows if r["stage"]==stage and r["country"]==c]) for c in ("FR","VN","US")}}
+                    "countries":{c:aggregate([r for r in rows if r["stage"]==stage and r["country"]==c]) for c in selected}}
             for stage,_ in STAGES}}
         print(name, json.dumps(report["generation"][name]["summary"],indent=2),flush=True)
         (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str),encoding="utf-8")
@@ -81,9 +81,9 @@ def main():
         writer.writeheader()
         writer.writerows(review)
     rows=load_jsonl("data/dpo/validation.jsonl")
-    if args.max_prompts is None:
-        assert len(rows)==51
-    else:
+    if set(selected) != {r["country_code"] for r in rows}:
+        raise ValueError("DPO validation country scope differs from evaluation")
+    if args.max_prompts is not None:
         rows=rows[:args.max_prompts]
     assert_same_tokenizer(checkpoints[2],checkpoints[3])
     ref,tok,_=load_for_inference(checkpoints[2],args.device)
@@ -93,7 +93,7 @@ def main():
     beta=float(manifest["training_arguments"]["beta"])
     scored=evaluate_rows(ref,policy,tok,rows,beta)
     report["dpo_validation"]={"summary":summarize_results(scored),"countries":{
-        c:summarize_results([s for r,s in zip(rows,scored) if r["country_code"]==c]) for c in ("FR","VN","US")},"rows":scored}
+        c:summarize_results([s for r,s in zip(rows,scored) if r["country_code"]==c]) for c in selected},"rows":scored}
     (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str),encoding="utf-8")
     print("DPO validation:",json.dumps(report["dpo_validation"]["summary"],indent=2))
     print("Reports:",out)
