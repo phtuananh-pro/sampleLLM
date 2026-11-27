@@ -18,6 +18,8 @@ import time
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from scripts.world_datasets import resolve_countries
 SEQUENCES={
     "all":("cpt","sft","dpo"),
     "cpt":("cpt",),
@@ -127,8 +129,8 @@ def build_parser()->argparse.ArgumentParser:
     ap=argparse.ArgumentParser(description="Qwen3.5 pretrained -> CPT -> SFT -> DPO")
     ap.add_argument("--stages",choices=tuple(SEQUENCES),default="all")
     ap.add_argument("--profile",choices=["test","full"],default="test")
-    ap.add_argument("--countries",nargs="+",choices=("FR","VN","US"),default=["FR","VN","US"],
-                    help="curated countries used by every prepared dataset")
+    ap.add_argument("--countries",nargs="+",default=["FR","VN","US"],
+                    help="ISO country codes or all, used by every prepared dataset")
     ap.add_argument("--device",choices=["auto","cuda","cpu"],default="auto")
     ap.add_argument("--max-steps",type=int,help="optional per-stage optimizer-step cap, e.g. 3 for pilot")
     ap.add_argument("--sft-epochs",type=float,default=1.0,help="number of SFT epochs; CPT and DPO unchanged")
@@ -153,9 +155,10 @@ def main()->None:
     try:
         if args.sft_epochs <= 0 or (args.sft_learning_rate is not None and args.sft_learning_rate <= 0):
             raise ValueError("SFT epochs and learning rate must be positive")
+        countries=resolve_countries(args.countries)
         preflight_outputs(selected, overwrite=args.overwrite_checkpoints)
         run_command(["-m","src.download_pretrained"],commands)
-        run_command(["scripts/prepare_data.py","--profile",args.profile,"--countries",*args.countries,*(
+        run_command(["scripts/prepare_data.py","--profile",args.profile,"--countries",*countries,"--context-length",str(args.context_length),*(
             ["--force"] if args.force_data else [])],commands)
         for stage in selected:
             output=STAGE_OUTPUTS[stage]
