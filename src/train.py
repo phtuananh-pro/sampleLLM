@@ -93,6 +93,13 @@ def configure(args: argparse.Namespace) -> tuple[Path,Path,Path,Path,float]:
         raise ValueError("--continue-sft requires an explicit --checkpoint path")
     input_manifest = (validate_sft_continuation_checkpoint(checkpoint) if continuation
                       else validate_input_checkpoint(checkpoint,prev))
+    # A frozen world run must use the same corpus and country scope in every stage.
+    current_data = dataset_provenance(train_path)
+    if stage != "cpt" and current_data.get("world_manifest_sha256"):
+        parent_data = input_manifest.get("dataset", {})
+        for key in ("countries", "world_manifest_sha256"):
+            if parent_data.get(key) != current_data.get(key):
+                raise ValueError("Frozen world data scope/identity differs from parent checkpoint; train CPT first")
     if continuation:
         if stage != "sft" or input_manifest["stage"] != "sft":
             raise ValueError("--continue-sft requires --stage sft and an existing SFT checkpoint")
