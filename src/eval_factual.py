@@ -181,12 +181,19 @@ def main():
         val = val[:args.max_examples]
     tokenizer = AutoTokenizer.from_pretrained(paths[0], local_files_only=True)
     context = int(manifests[2]["training_arguments"]["context_length"])
-    prepared = [prepare_sft_tokenized_example(tokenizer, r, context) for r in val]
+    # Keep factual reference likelihood comparable across factual-only and
+    # humorous SFT datasets. Natural generation still receives the same prompt.
+    factual_rows = [
+        {**r, "completion": [{"role": "assistant", "content": r["factual_answer"]}]}
+        if r.get("factual_answer") else r for r in val
+    ]
+    prepared = [prepare_sft_tokenized_example(tokenizer, r, context) for r in factual_rows]
     rows = [{
         "id": r.get("id", str(i+1)), "country": r["country_code"],
         "section": r.get("section"), "fact_key": fact_key(r),
         "fact_seen_in_sft_train": fact_key(r) in train_facts,
-        "prompt": r["prompt"], "reference": "\n".join(m["content"] for m in r["completion"]),
+        "prompt": r["prompt"], "reference": "\n".join(m["content"] for m in factual_rows[i]["completion"]),
+        "style_reference": "\n".join(m["content"] for m in r["completion"]),
         "evidence": r.get("evidence"), "prompt_ids": prep["prompt_ids"],
         "reference_completion_ids": prep["completion_ids"], "outputs": {},
     } for i, (r, prep) in enumerate(zip(val, prepared))]
@@ -215,7 +222,7 @@ def main():
                 torch.cuda.empty_cache()
     summary = make_summary(rows, stages)
     report = {
-        "metric_note": "Teacher-forced reference likelihood measures conditional prediction, not factual knowledge. Lexical overlap is not factual accuracy. Base chat performance also depends on instruction-following ability. Fact holdout is relative to SFT only, not CPT or original pretraining.",
+        "metric_note": "Teacher-forced reference likelihood uses the factual answer when available and measures conditional prediction, not factual knowledge. EOT probability after the bare fact is not a desired stopping target for humorous answers; natural EOT measures actual termination. Lexical overlap is not factual accuracy. Base chat performance also depends on instruction-following ability. Fact holdout is relative to SFT only, not CPT or original pretraining.",
         "train_data": str(args.train_data), "train_sha256": train_hash,
         "validation_data": str(args.validation_data), "validation_sha256": val_hash,
         "checkpoints": dict(zip(stages, map(str, paths))),
@@ -226,7 +233,7 @@ def main():
     }
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     columns = ["id", "fact_key", "country", "fact_seen_in_sft_train", "question",
-               "reference", "evidence"] + [
+               "reference", "style_reference", "evidence"] + [
                    f"{stage}_{field}" for stage in stages
                    for field in ("answer", "reference_mean_nll", "eot_probability",
                                  "natural_eot", "factual_accuracy_0_2", "notes")]
@@ -236,7 +243,7 @@ def main():
         writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
         for row in rows:
-            entry = {k: row[k] for k in ("id", "fact_key", "country", "fact_seen_in_sft_train", "reference")}
+            entry = {k: row[k] for k in ("id", "fact_key", "country", "fact_seen_in_sft_train", "reference", "style_reference")}
             entry["question"] = "\n".join(m["content"] for m in row["prompt"])
             entry["evidence"] = json.dumps(row["evidence"], ensure_ascii=False)
             for stage in stages:
