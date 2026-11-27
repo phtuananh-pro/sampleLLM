@@ -51,7 +51,7 @@ function parse(article){
  }
  flush(lines.length);return {passages,fields};
 }
-function sentences(s){return (s.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g)||[]).map(clean).filter(x=>x.length>=45&&x.length<=420&&/[.!?]$/.test(x));}
+function sentences(s){return s.split(/(?<=[.!?])\s+(?=[A-Z“"‘])/u).map(clean).filter(x=>x.length>=45&&x.length<=420&&/[.!?]$/.test(x));}
 const forbidden=/\[\d+\]|https?:|<\||\b(?:citation needed|main article|see also|retrieved|isbn)\b/i;
 const forced=[
  "That fact is absolutely hilarious!","Cue the imaginary applause!","Comedy gold, according to the atlas!","What a side-splitting fact!","The audience must be laughing!","This deserves a comedy trophy!","Now that is the joke of the century!","Time for an unnecessary drumroll!","The atlas comedy club approves!","A spectacularly funny geography fact!","Give this fact a standing ovation!","That needs its own comedy special!","What an outrageously entertaining fact!","Everyone laugh at this geography lesson!","Surely the globe is in stitches!","This is officially comedy magic!"
@@ -139,12 +139,15 @@ function generateFullCountry(country,article,entry,index){
  // Allocate unique facts first, reserve disjoint held-out groups, preserve basic index facts in train.
  const canonical=facts.filter(f=>f.id==="capital"||f.id==="continent"||f.id.startsWith("field-"));
  const others=order(facts.filter(f=>!canonical.includes(f)),code+":split:");
+ const groups=new Map();for(const f of others){const key=f.ev.line_start??f.id;const list=groups.get(key)??[];list.push(f);groups.set(key,list);}
+ const pools=[...groups.values()];
  const evalN=Math.min(8,Math.max(1,Math.floor(others.length*.05)));
  const valN=Math.min(16,Math.max(1,Math.floor(others.length*.08)));
- const evaluation=others.slice(0,evalN);
- const validation=others.slice(evalN,evalN+valN);
+ const evaluation=[],validation=[];
+ while(evaluation.length<evalN&&pools.length>2)evaluation.push(...pools.shift());
+ while(validation.length<valN&&pools.length>1)validation.push(...pools.shift());
  if(!evaluation.length||!validation.length)throw Error(code+": no held-out facts");
- const train=[...canonical,...order(others.slice(evalN+valN),code+":train:")].slice(0,240);
+ const train=[...canonical,...order(pools.flat(),code+":train:")].slice(0,240);
  // No duplication to reach a target. Up to 80% lightly humorous when suitable.
  function sftRows(fs,split){
   const humor=new Set(order(fs.filter(f=>f.wit),code+split+":wit:").slice(0,Math.round(fs.length*.8)).map(f=>f.id));
@@ -174,7 +177,7 @@ function generateFullCountry(country,article,entry,index){
  // Prefer a validation fact with eligible DPO contrast if necessary, without sharing facts.
  if(!validation.some(f=>f.wit||f.wrong)){
    const i=train.findIndex(f=>f.wit||f.wrong);if(i<0)throw Error(code+": no eligible DPO validation");
-   const old=validation[0];validation[0]=train[i];train[i]=old;
+   const f=train[i],key=f.ev.line_start??f.id;const moving=train.filter(x=>(x.ev.line_start??x.id)===key);const old=validation.splice(0);for(const x of moving)train.splice(train.indexOf(x),1);validation.push(...moving);train.push(...old);
  }
  const sft=[...sftRows(train,"train"),...sftRows(validation,"validation")];
  const dpo=[...dpoRows(train,"train"),...dpoRows(validation,"validation")];
