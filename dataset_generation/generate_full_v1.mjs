@@ -8,7 +8,8 @@ const order=(a,seed)=>[...a].sort((x,y)=>hash(seed+x.id)-hash(seed+y.id)||x.id.l
 const omitted=/^(contents|see also|notes|references|bibliography|sources|external links|further reading|footnotes)(\b|$)/i;
 const serious=/\b(war|wars|invasion|massacre|genocide|slavery|slave|famine|poverty|death|deaths|killed|victims|violence|terrorism|discrimination|persecution|religion|religious|ethnic|ethnicity|disease|health|mortality|refugees|colonialism|human rights|suicide|crime|corruption|conflict|military|army|armed|police|prison|disaster|earthquake|flood|civil war|abortion|fertility)\b/i;
 const motifs=[
- [/capital|largest city/i,["A city with an important line in the national address book.","The map's capital letter is doing double duty.","The capital has a particularly prominent address."]],
+ [/capital/i,["A city with an important line in the national address book.","The map's capital letter is doing double duty.","The capital has a particularly prominent address."]],
+ [/largest city/i,["The city needs quite a spacious street map.","A big entry in the national address book.","The city map may need a second page."]],
  [/calling code|telephone/i,["Even international calls start with a little arithmetic.","A small prefix for a long-distance hello.","The phone book gets a country-sized heading."]],
  [/internet|domain|iso code/i,["A remarkably short label for a whole country.","The country's digital address needs very little space.","No need for a large luggage tag with that code."]],
  [/currency/i,["Your wallet gets its own geography lesson.","A useful detail before the shopping begins.","The price tag speaks a different financial language."]],
@@ -58,30 +59,30 @@ const forced=[
 ];
 function generateFullCountry(country,article,entry,index){
  const code=country.iso_alpha2,name=country.name,parsed=parse(article),seen=new Set(),answerSeen=new Set(),facts=[];
- const evidence=(p,excerpt)=>({line_start:p.line_start,line_end:p.line_end,excerpt,section:p.section||"General",subsection:p.subsection||"",minor:p.minor||""});
+ const evidence=(p,excerpt)=>({line_start:p.line_start,line_end:p.line_end,excerpt:excerpt.length>480?"":excerpt,section:p.section||"General",subsection:p.subsection||"",minor:p.minor||""});
  function add(id,question,answer,p,topic,wrong="",source="article"){
    question=clean(question);answer=clean(answer);const key=norm(question),a=norm(answer);
    if(!question||!answer||answer.length>480||question.length>390||forbidden.test(question+" "+answer)||seen.has(key)||answerSeen.has(a))return;
    seen.add(key);answerSeen.add(a);
-   const ev=source==="index"?{source_file:"geography/source/countries.jsonl",anchor:topic}:evidence(p,p.text||p.value);
+   const ev=source==="index"?{source_file:"geography/source/countries.jsonl",anchor:topic}:evidence(p,p.text?answer:p.value);
    const match=motifs.find(([re])=>re.test(topic+" "+question+" "+answer));
    const canJoke=match&&!serious.test([topic,question,answer,p.section,p.subsection,p.minor].join(" "));
    const wit=canJoke?match[1][hash(code+id)%match[1].length]:"";
    facts.push({id,question,answer,section:p.section||"General",subsection:p.subsection||"",topic,ev,wrong:wrong&&norm(wrong)!==a?wrong:"",wit});
  }
- const caps=country.capitals.map(x=>x.name),continents=country.continents;
+ const caps=(country.capitals||[]).map(x=>x.name),continents=country.continents||[];
  const alt=index.find(x=>x.iso_alpha2!==code&&x.capitals?.length===1&&!caps.includes(x.capitals[0].name));
- if(caps.length)add("capital","What is the capital of "+name+"?",caps.length===1?"The capital of "+name+" is "+caps[0]+".":name+" has the following capital entries: "+caps.join(", ")+".",{},"capital",alt?"The capital of "+name+" is "+alt.capitals[0].name+".":"","index");
+ if(caps.length)add("capital","What is the capital of "+name+"?",caps.length===1?"The capital of "+name+" is "+caps[0].replace(/\.$/,"")+".":name+" has the following capital entries: "+caps.join(", ")+".",{},"capital",alt?"The capital of "+name+" is "+alt.capitals[0].name.replace(/\.$/,"")+".":"","index");
  if(continents.length){const other=["Africa","Asia","Europe","North America","South America","Oceania"].find(c=>!continents.includes(c));add("continent","Which continent or continents is "+name+" in?",name+" is associated with "+continents.join(" and ")+".",{},"geography",other?name+" is associated with "+other+".":"","index");}
  let seenField=new Set();
  for(const f of parsed.fields){
   const k=f.key.toLowerCase().replace(/\s*\([^)]*\)/g,"").trim();
   if(!fields[k]||seenField.has(k)||f.value.length>175)continue;
   seenField.add(k);
-  const val=f.value.replace(/\.$/,"");
+  const val=(k==="largest city"?f.value.split(/\s+\d{1,3}°/)[0]:f.value).replace(/\.$/,"");
   const exact=val.match(/^\+\d{1,5}$/)||val.match(/^\.[a-z]{2}$/i);
   let wrong="";
-  if(exact&&k==="calling code"){const n=Number(val.slice(1));wrong=name+" — "+f.key+": +"+(n===1?999:1)+".";}
+  if(exact&&k==="calling code"){const n=Number(val.slice(1));wrong=name+" — "+f.key+": +"+(n===1?81:1)+".";}
   if(exact&&k==="internet tld")wrong=name+" — "+f.key+": "+(val.toLowerCase()===".zz"?".xx":".zz")+".";
   add("field-"+k.replace(/[^a-z0-9]+/g,"-"),fields[k].replace("NAME",name),name+" — "+f.key+": "+val+".",{...f,section:"General"},k,wrong);
  }
