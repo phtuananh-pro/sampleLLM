@@ -56,6 +56,10 @@ def dataset_provenance(dataset: str | Path) -> dict[str, Any]:
         manifest = path.parent / "dataset_manifest.json"
         if manifest.is_file():
             result["manifest_sha256"] = _sha256_file(manifest)
+            meta = json.loads(manifest.read_text(encoding="utf-8"))
+            for key in ("countries", "world_manifest_sha256"):
+                if key in meta:
+                    result[key] = meta[key]
     return result
 
 
