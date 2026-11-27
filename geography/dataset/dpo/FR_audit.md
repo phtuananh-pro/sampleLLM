@@ -29,6 +29,8 @@ Structural review of all 260 committed pairs; not human semantic certification.
 - Contextual humor pairs compare source-grounded wit with a neutral answer; curated neutral paraphrases are used wherever available.
 - Forced-humor pairs use 65 distinct deliberately weak suffixes.
 - The SFT v4 and DPO v3 training facts are disjoint from both stages' validation facts; 260 normalized DPO prompts are unique.
-- 119/130 neutral comparisons use a curated paraphrase; 89/130 fall within the chosen/rejected word-count ratio 0.8–1.25 (not token counts).
+- 119/130 neutral comparisons use a curated paraphrase; 87/130 fall within the chosen/rejected word-count ratio 0.8–1.25 (not token counts).
 - Human semantic review and actual generation evaluation are pending. A preference label does not certify humor quality.
 - Preserve DPO v2 as a Git baseline. See [structural audit](../_reports/FR_sft_v4_dpo_v3.json).
+
+The DPO v3 coverage correction replaces 36 training pairs while retaining all 17 validation pairs and the preference counts. Every one of the eight country sections now has 30 or 31 training pairs, satisfying the existing generator coverage rule. The SFT v4 dataset is unchanged.
