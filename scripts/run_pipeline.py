@@ -128,6 +128,7 @@ def preflight_outputs(stages: tuple[str, ...], *, overwrite: bool = False) -> No
 def build_parser()->argparse.ArgumentParser:
     ap=argparse.ArgumentParser(description="Qwen3.5 pretrained -> CPT -> SFT -> DPO")
     ap.add_argument("--stages",choices=tuple(SEQUENCES),default="all")
+    ap.add_argument("--model",choices=["0.8B","2B"],default="2B",help="Qwen3.5 Base size; must match any cached base")
     ap.add_argument("--profile",choices=["test","full"],default="test")
     ap.add_argument("--countries",nargs="+",default=["FR","VN","US"],
                     help="ISO country codes or all, used by every prepared dataset")
@@ -157,7 +158,7 @@ def main()->None:
             raise ValueError("SFT epochs and learning rate must be positive")
         countries=resolve_countries(args.countries)
         preflight_outputs(selected, overwrite=args.overwrite_checkpoints)
-        run_command(["-m","src.download_pretrained"],commands)
+        run_command(["-m","src.download_pretrained","--model",args.model],commands)
         run_command(["scripts/prepare_data.py","--profile",args.profile,"--countries",*countries,"--context-length",str(args.context_length),*(
             ["--force"] if args.force_data else [])],commands)
         for stage in selected:
