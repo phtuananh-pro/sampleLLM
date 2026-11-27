@@ -36,3 +36,21 @@ Train and validation fact groups are disjoint across both stages. The separate 1
 See [structural audit](_reports/FR_sft_v4_dpo_v3.json) and [DPO audit](dpo/FR_audit.md). All new responses are AI-curated and require semantic/human review. Structural checks are not proof of factual or humor quality. Do not expand to other countries before evaluating the new France SFT and DPO checkpoints.
 
 The DPO v3 coverage correction replaces 36 training pairs while retaining all 17 validation pairs and the preference counts. Every one of the eight country sections now has 30 or 31 training pairs, satisfying the existing generator coverage rule. The SFT v4 dataset is unchanged.
+
+## World-v1 frozen corpus (194-country index)
+
+The France SFT v4 / DPO v3 pilot is accepted for this educational project and remains byte-identical. The new 193-country bundles are in [world_v1/](world_v1/manifest.json). The manifest records exact shard Git blob fingerprints, Wikipedia revision provenance, country coverage and per-country counts. Training preparation expands the compact frozen data; it does not regenerate examples or call an API.
+
+| Stage | Train | Validation |
+|---|---:|---:|
+| CPT source passages | 21,682 | 2,369 |
+| SFT | 24,926 | 2,018 |
+| DPO | 17,220 | 1,363 |
+
+There are 1,209 separate evaluation prompts. The 193 new countries have disjoint supervised source-paragraph and fact splits, including the separate evaluation set. France retains its original prompt-held-out evaluation (some facts overlap). CPT and pretraining may contain held-out facts.
+
+SFT targets up to 240 distinct training facts per country and DPO up to 120 training pairs per country. Available source material and suitable humor constrain actual sizes. Across the entire world corpus, 15,703/24,926 SFT train answers contain light commentary (63.0%). DPO train counts: 10,091 contextual-vs-dry, 1,075 contextual-vs-forced, 6,054 factual contrasts. The mix differs from the France pilot; these are automatically generated candidates, not a human-validated optimal mix. Numeric/cloze questions and extractive answers trade natural phrasing for coverage and traceability. No production factual accuracy or humor claim is made.
+
+Use `--countries all` to select the complete frozen dataset. The original FR/VN/US-only runs remain available as legacy pilot datasets. A selection containing a non-pilot country uses world-v1 for all selected non-France countries. No separate dataset regeneration step is required.
+
+Read-only reproducibility check: `node dataset_generation/check_world_v1.mjs`. Actual Qwen chat-template, token-length and EOT validation runs locally before training. Do not train if any preflight check fails.
