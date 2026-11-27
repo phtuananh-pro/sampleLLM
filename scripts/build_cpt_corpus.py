@@ -57,6 +57,7 @@ def build(folder: Path, seed: int) -> dict:
         "generator_version":"wikipedia-cpt-v1",
         "seed":seed,
         "countries":countries,
+        **({"world_manifest_sha256":origin["world_manifest_sha256"]} if "world_manifest_sha256" in origin else {}),
         "canonical_source_sha256":origin["canonical_source_sha256"],
         "knowledge_manifest_sha256":origin["knowledge_manifest_sha256"],
         "wikipedia_generator_manifest_sha256":sha256(meta_path),
