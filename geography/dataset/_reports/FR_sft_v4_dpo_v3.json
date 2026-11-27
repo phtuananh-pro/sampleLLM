@@ -33,8 +33,18 @@
     "unique_forced_rejections": 65,
     "style_pair_dry_paraphrases": 119,
     "style_pair_word_ratio_median": 1.125,
-    "style_pair_ratio_within_25_percent": 89,
-    "style_pair_count": 130
+    "style_pair_ratio_within_25_percent": 87,
+    "style_pair_count": 130,
+    "train_section_counts": {
+      "General": 31,
+      "Geography": 31,
+      "Demographics": 30,
+      "Culture": 30,
+      "Etymology": 30,
+      "Economy": 31,
+      "Politics": 30,
+      "History": 30
+    }
   },
   "checks": {
     "all_original_facts_prompts_evidence_splits_preserved": true,
@@ -42,12 +52,271 @@
     "dpo_train_validation_fact_overlap": 0,
     "cross_stage_training_validation_fact_overlap": 0,
     "held_out_eval_prompt_overlap": 0,
-    "independent_eval_fact_overlap_with_sft_train": 4
+    "independent_eval_fact_overlap_with_sft_train": 4,
+    "dpo_minimum_30_per_train_section": true
   },
   "limitations": [
     "AI-authored humor, dry paraphrases and negative answers require semantic review.",
     "Word-count ratio is only a proxy for Qwen token-length balance; plain-vs-humorous sequences can remain length-imbalanced.",
     "The separate 16-question evaluation set is prompt-held-out, not necessarily fact-held-out. CPT and pretraining may expose evaluation facts.",
     "No tokenizer validation, retraining or inference performed here."
-  ]
+  ],
+  "coverage_correction": {
+    "replaced_training_pairs": 36,
+    "validation_unchanged": true,
+    "changes": [
+      {
+        "id": "dpo-FR-v3-0002",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0195-1"
+      },
+      {
+        "id": "dpo-FR-v3-0001",
+        "from": "General",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0196-1"
+      },
+      {
+        "id": "dpo-FR-v3-0010",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0197-1"
+      },
+      {
+        "id": "dpo-FR-v3-0009",
+        "from": "General",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0199-1"
+      },
+      {
+        "id": "dpo-FR-v3-0016",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0201-1"
+      },
+      {
+        "id": "dpo-FR-v3-0015",
+        "from": "General",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0202-1"
+      },
+      {
+        "id": "dpo-FR-v3-0021",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0215-1"
+      },
+      {
+        "id": "dpo-FR-v3-0020",
+        "from": "General",
+        "to": "Demographics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0222-1"
+      },
+      {
+        "id": "dpo-FR-v3-0061",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0194-1"
+      },
+      {
+        "id": "dpo-FR-v3-0062",
+        "from": "General",
+        "to": "Demographics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0202-2"
+      },
+      {
+        "id": "dpo-FR-v3-0065",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0203-1"
+      },
+      {
+        "id": "dpo-FR-v3-0066",
+        "from": "General",
+        "to": "Demographics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0211-1"
+      },
+      {
+        "id": "dpo-FR-v3-0074",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0212-2"
+      },
+      {
+        "id": "dpo-FR-v3-0071",
+        "from": "General",
+        "to": "Demographics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0214-1"
+      },
+      {
+        "id": "dpo-FR-v3-0080",
+        "from": "Geography",
+        "to": "Demographics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0223-1"
+      },
+      {
+        "id": "dpo-FR-v3-0025",
+        "from": "Geography",
+        "to": "History",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0064-2"
+      },
+      {
+        "id": "dpo-FR-v3-0028",
+        "from": "General",
+        "to": "History",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0065-1"
+      },
+      {
+        "id": "dpo-FR-v3-0029",
+        "from": "Geography",
+        "to": "History",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0067-2"
+      },
+      {
+        "id": "dpo-FR-v3-0032",
+        "from": "General",
+        "to": "History",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0068-1"
+      },
+      {
+        "id": "dpo-FR-v3-0033",
+        "from": "Geography",
+        "to": "History",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0076-1"
+      },
+      {
+        "id": "dpo-FR-v3-0036",
+        "from": "General",
+        "to": "History",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0088-2"
+      },
+      {
+        "id": "dpo-FR-v3-0040",
+        "from": "General",
+        "to": "History",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0089-1"
+      },
+      {
+        "id": "dpo-FR-v3-0102",
+        "from": "Geography",
+        "to": "History",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0064-3"
+      },
+      {
+        "id": "dpo-FR-v3-0076",
+        "from": "General",
+        "to": "History",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0081-1"
+      },
+      {
+        "id": "dpo-FR-v3-0125",
+        "from": "Geography",
+        "to": "History",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0097-1"
+      },
+      {
+        "id": "dpo-FR-v3-0006",
+        "from": "Economy",
+        "to": "Politics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0134-2"
+      },
+      {
+        "id": "dpo-FR-v3-0044",
+        "from": "General",
+        "to": "Politics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0137-1"
+      },
+      {
+        "id": "dpo-FR-v3-0052",
+        "from": "Geography",
+        "to": "Politics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0141-1"
+      },
+      {
+        "id": "dpo-FR-v3-0004",
+        "from": "Culture",
+        "to": "Politics",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0153-2"
+      },
+      {
+        "id": "dpo-FR-v3-0064",
+        "from": "Economy",
+        "to": "Politics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0142-1"
+      },
+      {
+        "id": "dpo-FR-v3-0081",
+        "from": "General",
+        "to": "Politics",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0159-1"
+      },
+      {
+        "id": "dpo-FR-v3-0054",
+        "from": "Geography",
+        "to": "Etymology",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0040-1"
+      },
+      {
+        "id": "dpo-FR-v3-0011",
+        "from": "Culture",
+        "to": "Etymology",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0055-1"
+      },
+      {
+        "id": "dpo-FR-v3-0019",
+        "from": "Economy",
+        "to": "Etymology",
+        "style": "factual_accuracy",
+        "source": "sft-FR-v4-0058-1"
+      },
+      {
+        "id": "dpo-FR-v3-0126",
+        "from": "General",
+        "to": "Etymology",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0035-1"
+      },
+      {
+        "id": "dpo-FR-v3-0143",
+        "from": "Geography",
+        "to": "Etymology",
+        "style": "contextual_humor",
+        "source": "sft-FR-v4-0061-1"
+      }
+    ]
+  }
 }
