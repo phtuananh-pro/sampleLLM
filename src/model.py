@@ -16,6 +16,7 @@ LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj",
                 "in_proj_qkv", "in_proj_z", "in_proj_b", "in_proj_a", "out_proj",
                 "gate_proj", "up_proj", "down_proj"]
 MODEL_ID = "Qwen/Qwen3.5-2B-Base"
+MODEL_IDS = {"0.8B": "Qwen/Qwen3.5-0.8B-Base", "2B": MODEL_ID}
 
 
 def training_dtype(device: str = "auto") -> torch.dtype:
@@ -49,11 +50,11 @@ def load_checkpoint(path: str | Path, *, trainable: bool = False, dtype=None) ->
     base = base_checkpoint_for(path)
     base_info = read_manifest(base)
     source = base_info.get("source_model_id")
-    if source and source != MODEL_ID:
-        raise ValueError(f"Expected {MODEL_ID}; found {source}. Archive the old checkpoint directory and download a fresh base.")
+    if source and source not in MODEL_IDS.values():
+        raise ValueError(f"Expected a supported Qwen3.5 Base model; found {source}. Archive the old checkpoint directory and download a fresh base.")
     kwargs = dict(local_files_only=True, dtype=dtype or training_dtype(),
                   attn_implementation="sdpa")
-    if source == MODEL_ID:
+    if source in MODEL_IDS.values():
         # Transformers extracts the text-only causal LM from the composite
         # Qwen3.5 config/weights. Reject silently initialized text parameters.
         model, loading = AutoModelForCausalLM.from_pretrained(
