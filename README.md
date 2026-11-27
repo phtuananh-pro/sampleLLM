@@ -18,7 +18,7 @@ A practical illustration of [Frontier Models Guide (FMg), Part V: LLMs in Realit
 
 Qwen3.5 combines gated linear attention and full attention. We adapt both attention types and MLP projections; the original embeddings and backbone remain frozen. The upstream checkpoint is multimodal, but this project loads its text causal LM. Qwen's model card documents pretrained control tokens intended to support LoRA without embedding fine-tuning. See [our Qwen3-0.6B investigation](docs/qwen3-base-case-study.md) for why the earlier model was retired.
 
-**Status:** France CPT and factual SFT v3/DPO v2 were trained and evaluated. The post-DPO reports showed weak humor transfer and some factual regressions. France SFT v4 and DPO v3 datasets are now committed; retraining and evaluation are pending. Reuse the existing CPT checkpoint.
+**Status:** France CPT → SFT v4 → DPO v3 completed; the educational pilot quality is accepted, though factual and humor weaknesses remain. World-v1 is frozen for all 194 country-index entries. Full-world training has not yet run.
 
 ## 1. Installation
 
@@ -93,7 +93,7 @@ Start with France only to isolate learning behavior before expanding to Vietnam 
 | `data/dpo/train.jsonl`, `validation.jsonl` | Chosen/rejected preferences |
 | `data/eval/geography_eval.jsonl` | Held-out question evaluation |
 
-For three countries, rerun preparation with `--countries FR VN US` and use a fresh checkpoint lineage. Do not mix country scopes between stages accidentally. The 194-country source snapshot and curated datasets remain committed.
+For the legacy three-country pilot, use `--countries FR VN US`. For the frozen world-v1 corpus, use `--countries all` (or an explicit selection including a non-pilot code). Start a fresh CPT lineage when changing scope.
 
 ## 3. Preflight: inspect pretrained embeddings and train CPT
 
@@ -189,7 +189,7 @@ python -m src.infer --checkpoint checkpoints/02_sft --prompt "What is the capita
 python -m src.compare_stages --max-prompts 10 --device cuda
 ```
 
-Omit `--prompt` for interactive inference. Auto mode uses plain text for pretrained/CPT and native chat formatting for SFT/DPO. The optional system prompt changes the input distribution; `--system=` matches user-only examples. Default interactive turns are independent.
+Omit `--prompt` for interactive inference. Chat labels are cyan (User) and green (Geography bot); only the labels are colored. Use `--no-color` or set `NO_COLOR` to disable colors. Auto mode uses plain text for pretrained/CPT and native chat formatting for SFT/DPO. The optional system prompt changes the input distribution; `--system=` matches user-only examples. Default interactive turns are independent.
 
 After the individual gates pass, the orchestrator can run a selected stage or the whole lifecycle. It prepares data automatically and reuses the pinned base. For example, on a fresh lineage:
 
@@ -218,7 +218,7 @@ The SFT run selected epoch 1 (best validation loss 1.13612); all three epochs we
 | Command | Important options |
 |---|---|
 | `src.download_pretrained` | `--revision`, `--output` |
-| `scripts/prepare_data.py` | `--profile test/full`, `--countries FR VN US`, `--seed 42` |
+| `scripts/prepare_data.py` | `--profile test/full`, `--countries all` or ISO codes, `--seed 42`, `--context-length 512` |
 | `src.train` | `--stage cpt/sft/dpo`, `--checkpoint`, `--output`, `--train-data`, `--validation-data` |
 | Optimization | `--epochs`, `--max-steps`, `--learning-rate` (CPT 1e-4, SFT 5e-5, DPO 5e-6), `--weight-decay 0.01` |
 | Memory | `--device auto/cuda/cpu`, `--context-length 512`, `--batch-size 1`, `--gradient-accumulation-steps 8` |
@@ -249,3 +249,48 @@ The source snapshot and canonical datasets are already committed. Do not regener
 ## Licensing
 
 Code: see [LICENSE](LICENSE). Wikidata facts: CC0. Wikipedia text and derivatives: CC BY-SA 4.0; see [article attribution and revisions](geography/knowledge/manifest.json). External model and humor sources retain their own licenses.
+
+## Full-world training (194 countries)
+
+The frozen [world-v1 manifest](geography/dataset/world_v1/manifest.json) covers all 194 entries in the committed country index. France remains unchanged; 193 additional country bundles are deterministic source-grounded candidates. No API calls or dataset regeneration are needed during preparation.
+
+| Stage | Train | Validation |
+|---|---:|---:|
+| CPT source passages (packed into blocks during training) | 21,682 | 2,369 |
+| SFT | 24,926 | 2,018 |
+| DPO | 17,220 | 1,363 |
+
+A further 1,209 evaluation prompts are available. SFT train commentary is 63.0%, not the France pilot's 80%; DPO is 58.6% contextual-vs-dry, 6.2% contextual-vs-forced and 35.2% factual contrasts. These automatically extracted candidates trade natural question phrasing and humor diversity for scale and source traceability. See [dataset documentation](geography/dataset/README.md) for limitations.
+
+### Prepare and validate (no training)
+
+```powershell
+git pull
+python scripts/prepare_data.py --profile full --countries all --seed 42 --context-length 512 --force
+```
+
+Preparation checks source hashes, frozen shard fingerprints, exact records, all selected countries in each split, supervised fact isolation, and the local Qwen chat-template token lengths and end-of-turn supervision. Stop if a check fails. Optional maintainer reproducibility check: `node dataset_generation/check_world_v1.mjs`.
+
+### Archive the France pilot and launch
+
+Preserve a complete independent pilot lineage before replacing the stage checkpoints. Example for Windows PowerShell, assuming the four pilot checkpoints exist:
+
+```powershell
+$pilot = "checkpoints-france-pilot-" + (Get-Date -Format yyyyMMdd-HHmmss)
+New-Item -ItemType Directory -Path $pilot | Out-Null
+Copy-Item checkpoints/00_pretrained "$pilot/00_pretrained" -Recurse
+Move-Item checkpoints/01_cpt,checkpoints/02_sft,checkpoints/03_dpo -Destination $pilot
+
+python scripts/run_pipeline.py --stages all --profile full --countries all --device cuda --context-length 512 --sft-epochs 1 --skip-compare
+```
+
+The pipeline uses the pinned cached pretrained model, then fresh CPT, SFT and DPO stages (one epoch each). Prepared data is deterministic; the pipeline repeats preflight before training. `--skip-compare` skips the potentially long automatic full evaluation; it does not skip training validation. Training from an old pilot parent with world-v1 data is rejected. The actual runtime depends on packed CPT tokens, sequence lengths and hardware; the full run has not been benchmarked.
+
+After training, use a small evaluation first:
+
+```powershell
+python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo --max-examples 100
+python -m src.infer --checkpoint checkpoints/03_dpo --device cuda --system=
+```
+
+Remove the evaluation cap to evaluate all SFT validation questions.
