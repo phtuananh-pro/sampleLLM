@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and pin the unchanged Qwen3.5-2B-Base checkpoint once.
+"""Download and pin a supported Qwen3.5 Base checkpoint once.
 
 Model weights are stored locally under checkpoints/00_pretrained/, Git-ignored.
 Only a real upstream commit SHA is recorded; the downloaded model is NEVER
@@ -12,11 +12,13 @@ from huggingface_hub import model_info, snapshot_download
 from transformers import AutoConfig, AutoTokenizer
 from .checkpoint_manifest import write_pretrained_manifest, read_manifest
 
-MODEL_ID="Qwen/Qwen3.5-2B-Base"
+from .model import MODEL_ID, MODEL_IDS
 DEFAULT_OUTPUT=Path("checkpoints/00_pretrained")
 
 
 def download(model_id: str = MODEL_ID, output: str | Path = DEFAULT_OUTPUT, revision: str = "main") -> Path:
+    if model_id not in MODEL_IDS.values():
+        raise ValueError(f"Unsupported pretrained model: {model_id}")
     destination=Path(output)
     if (destination/"stage_manifest.json").is_file():
         manifest=read_manifest(destination)
@@ -47,11 +49,12 @@ def download(model_id: str = MODEL_ID, output: str | Path = DEFAULT_OUTPUT, revi
 
 
 def main() -> None:
-    ap=argparse.ArgumentParser(description="Fetch and pin Qwen3.5-2B-Base")
+    ap=argparse.ArgumentParser(description="Fetch and pin a Qwen3.5 Base model")
+    ap.add_argument("--model", choices=tuple(MODEL_IDS), default="2B", help="Qwen3.5 Base size (default: 2B)")
     ap.add_argument("--revision",default="main",help="Hub branch/tag or immutable commit SHA")
     ap.add_argument("--output",default=str(DEFAULT_OUTPUT))
     a=ap.parse_args()
-    download(output=a.output,revision=a.revision)
+    download(model_id=MODEL_IDS[a.model],output=a.output,revision=a.revision)
 
 
 if __name__=="__main__":
