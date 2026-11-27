@@ -172,3 +172,12 @@ Related from-scratch training examples: [sampleGPT](https://github.com/phtuananh
 ## Licensing
 
 Code: see [LICENSE](LICENSE). Wikidata facts: CC0. Wikipedia text and derivatives: CC BY-SA 4.0; see [article attribution and revisions](geography/knowledge/manifest.json). External model and humor sources retain their own licenses.
+
+### Controlled post-DPO evaluation
+
+```powershell
+python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo
+python -m src.eval_dpo_probe --reference-checkpoint checkpoints/02_sft --dpo-checkpoint checkpoints/03_dpo --train-data data/dpo/train.jsonl --validation-data data/dpo/validation.jsonl
+```
+
+The first command repeats the same SFT validation questions across all four stages, exports DPO versus SFT metric deltas and human factual/humor review columns. Grade humor independently of truth; do not infer factual accuracy from lexical overlap. The second measures preference margins on held-out pairs. See [France DPO audit](geography/dataset/dpo/FR_audit.md). SFT holdout is not necessarily DPO holdout.

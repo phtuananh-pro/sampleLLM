@@ -1,4 +1,4 @@
-"""Read-only controlled Base -> CPT -> SFT evaluation, before DPO.
+"""Read-only controlled Base -> CPT -> SFT evaluation, optionally including DPO.
 
 Use the same native chat token IDs, reference prefixes and greedy decoding for
 every model. Conditional reference likelihood and lexical overlap are diagnostic
@@ -130,19 +130,19 @@ def evaluate_one(model, tokenizer, prepared, reference, max_new_tokens, settings
     }
 
 
-def make_summary(rows):
+def make_summary(rows, stages=STAGES):
     groups = defaultdict(list)
     for row in rows:
         groups[row["fact_key"]].append(row)
     return {
         "overall": {stage: summarize([r["outputs"][stage] for r in rows])
-                    for stage in STAGES},
+                    for stage in stages},
         "fact_groups": [
             {"fact_key": key, "country": group[0]["country"],
              "reference": group[0]["reference"], "variants": len(group),
              "fact_seen_in_sft_train": group[0]["fact_seen_in_sft_train"],
              "stages": {stage: summarize([r["outputs"][stage] for r in group])
-                        for stage in STAGES}}
+                        for stage in stages}}
             for key, group in sorted(groups.items())
         ],
     }
@@ -155,6 +155,7 @@ def main():
     p.add_argument("--pretrained", default="checkpoints/00_pretrained")
     p.add_argument("--cpt", default="checkpoints/01_cpt")
     p.add_argument("--sft", default="checkpoints/02_sft")
+    p.add_argument("--dpo", help="optional DPO checkpoint for post-DPO comparison")
     p.add_argument("--train-data", default="data/sft/train.jsonl")
     p.add_argument("--validation-data", default="data/sft/validation.jsonl")
     p.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
@@ -165,7 +166,10 @@ def main():
     if args.max_new_tokens < 1 or (args.max_examples is not None and args.max_examples < 1):
         p.error("limits must be positive")
     paths = [Path(args.pretrained), Path(args.cpt), Path(args.sft)]
-    validate_lineage(paths, allow_prefix=True)
+    stages = STAGES + (("dpo",) if args.dpo else ())
+    if args.dpo:
+        paths.append(Path(args.dpo))
+    validate_lineage(paths, allow_prefix=not args.dpo)
     manifests = [read_manifest(path) for path in paths]
     train, val = load_jsonl(args.train_data), load_jsonl(args.validation_data)
     train_facts = validate_records(train, val)
@@ -195,7 +199,7 @@ def main():
     device = choose_device(args.device)
     out = Path(args.output or f"reports/factual_eval_{datetime.now():%Y-%m-%d_%H-%M-%S_%f}")
     out.mkdir(parents=True, exist_ok=False)
-    for stage, path in zip(STAGES, paths):
+    for stage, path in zip(stages, paths):
         print(f"Loading {stage}: {path}", flush=True)
         model = load_checkpoint(path, trainable=False, dtype=training_dtype(args.device)).to(device)
         model.eval()
@@ -209,13 +213,13 @@ def main():
             gc.collect()
             if device.type == "cuda":
                 torch.cuda.empty_cache()
-    summary = make_summary(rows)
+    summary = make_summary(rows, stages)
     report = {
         "metric_note": "Teacher-forced reference likelihood measures conditional prediction, not factual knowledge. Lexical overlap is not factual accuracy. Base chat performance also depends on instruction-following ability. Fact holdout is relative to SFT only, not CPT or original pretraining.",
         "train_data": str(args.train_data), "train_sha256": train_hash,
         "validation_data": str(args.validation_data), "validation_sha256": val_hash,
-        "checkpoints": dict(zip(STAGES, map(str, paths))),
-        "manifests": dict(zip(STAGES, manifests)),
+        "checkpoints": dict(zip(stages, map(str, paths))),
+        "manifests": dict(zip(stages, manifests)),
         "format": "native chat, same token IDs for all stages; no added system message",
         "generation_settings": settings, "device": str(device),
         "summary": summary, "rows": rows,
@@ -223,9 +227,11 @@ def main():
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     columns = ["id", "fact_key", "country", "fact_seen_in_sft_train", "question",
                "reference", "evidence"] + [
-                   f"{stage}_{field}" for stage in STAGES
+                   f"{stage}_{field}" for stage in stages
                    for field in ("answer", "reference_mean_nll", "eot_probability",
                                  "natural_eot", "factual_accuracy_0_2", "notes")]
+    if args.dpo:
+        columns += ["dpo_vs_sft_humor_preference", "dpo_humor_notes"]
     with (out / "human_review.csv").open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
@@ -233,11 +239,11 @@ def main():
             entry = {k: row[k] for k in ("id", "fact_key", "country", "fact_seen_in_sft_train", "reference")}
             entry["question"] = "\n".join(m["content"] for m in row["prompt"])
             entry["evidence"] = json.dumps(row["evidence"], ensure_ascii=False)
-            for stage in STAGES:
+            for stage in stages:
                 for field in ("answer", "reference_mean_nll", "eot_probability", "natural_eot"):
                     entry[f"{stage}_{field}"] = row["outputs"][stage][field]
             writer.writerow(entry)
-    lines = ["# Controlled factual evaluation (pre-DPO)", "",
+    lines = ["# Controlled factual evaluation (post-DPO)" if args.dpo else "# Controlled factual evaluation (pre-DPO)", "",
              report["metric_note"], "",
              f"- Questions: {len(rows)}; fact groups: {len(summary['fact_groups'])}",
              f"- SFT validation SHA-256: {val_hash}", "",
@@ -245,12 +251,17 @@ def main():
              "|---|---:|---:|---:|---:|---:|"]
     for stage, metrics in summary["overall"].items():
         lines.append(f"| {stage} | {metrics['reference_mean_nll']:.5f} | {metrics['reference_top1_accuracy']:.2%} | {metrics['mean_eot_probability']:.2%} | {metrics['natural_eot_rate']:.2%} | {metrics['mean_lexical_f1']:.3f} |")
+    if args.dpo:
+        lines += ["", "## DPO versus SFT", "", "Human review: humor preference -1=SFT, 0=tie, 1=DPO; assess factual accuracy separately. Lower exact-reference likelihood may reflect style changes, not factual regression."]
+        for metric in ("reference_mean_nll", "reference_top1_accuracy", "natural_eot_rate", "mean_eot_probability", "mean_lexical_f1"):
+            delta = summary["overall"]["dpo"][metric] - summary["overall"]["sft"][metric]
+            lines.append(f"- {metric} delta (DPO minus SFT): {delta:+.5f}")
     lines += ["", "## Per-fact comparisons", "",
-              "| Fact ID | Variants | Seen in SFT training | Base NLL | CPT NLL | SFT NLL |",
-              "|---|---:|---|---:|---:|---:|"]
+              "| Fact ID | Variants | Seen in SFT training | " + " | ".join(stage + " NLL" for stage in stages) + " |",
+              "|---|---:|---|" + "---:|" * len(stages)]
     for group in summary["fact_groups"]:
         m = group["stages"]
-        lines.append(f"| {group['fact_key']} | {group['variants']} | {group['fact_seen_in_sft_train']} | {m['pretrained']['reference_mean_nll']:.4f} | {m['cpt']['reference_mean_nll']:.4f} | {m['sft']['reference_mean_nll']:.4f} |")
+        lines.append(f"| {group['fact_key']} | {group['variants']} | {group['fact_seen_in_sft_train']} | " + " | ".join(f"{m[stage]['reference_mean_nll']:.4f}" for stage in stages) + " |")
     lines += ["", "Review human_review.csv: 0=incorrect, 1=partial, 2=correct; blank=unreviewed.",
               "Do not treat lexical F1 or likelihood as human factual grades."]
     (out / "summary.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
