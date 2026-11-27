@@ -18,9 +18,11 @@ A practical illustration of [Frontier Models Guide (FMg), Part V: LLMs in Realit
 
 Qwen3.5 combines gated linear attention and full attention. We adapt both attention types and MLP projections; the original embeddings and backbone remain frozen. The upstream checkpoint is multimodal, but this project loads its text causal LM. Qwen's model card documents pretrained control tokens intended to support LoRA without embedding fine-tuning. See [our Qwen3-0.6B investigation](docs/qwen3-base-case-study.md) for why the earlier model was retired.
 
-**Status:** migration prepared; local CUDA training and quality validation pending. The steps below are acceptance gates, not claims of demonstrated performance.
+**Status:** France CPT and SFT completed on RTX 3060 12 GB. The best SFT checkpoint is from epoch 1 of 3; natural termination passed on 85/85 validation questions. Factual errors remain. DPO and CPU inference runtime validation are pending in the committed reports.
 
-## 1. Install and start clean
+## 1. Installation
+
+### NVIDIA GPU (CUDA)
 
 Windows PowerShell, from the repository root (Python 3.12 recommended):
 
@@ -35,6 +37,32 @@ python -m pytest -q
 ```
 
 If you already have a working compatible virtual environment, activate it instead of recreating it. On Linux use `python3.12 -m venv .venv` and `source .venv/bin/activate`. The pinned CUDA wheels require a compatible NVIDIA driver. Some integration tests skip until trained checkpoints exist.
+
+### CPU only (no NVIDIA GPU required)
+
+Create a separate environment. Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv-cpu
+.\.venv-cpu\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements-cpu.txt
+python -c "import torch, transformers, peft; print(torch.__version__); print('CUDA available:', torch.cuda.is_available())"
+```
+
+Linux/macOS:
+
+```bash
+python3.12 -m venv .venv-cpu
+source .venv-cpu/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-cpu.txt
+python -c "import torch, transformers, peft; print(torch.__version__); print('CUDA available:', torch.cuda.is_available())"
+```
+
+The CPU requirements retain the training/evaluation library versions but select CPU-only PyTorch on Windows/Linux and standard PyTorch on macOS. CPU inference uses FP32. Use `--device cpu` explicitly; `auto` falls back to CPU when CUDA is unavailable. No CUDA toolkit or NVIDIA driver is required. CPU training is supported by the device selection code but is not recommended for this experiment. Installation and inference on a clean CPU-only machine still need runtime verification.
+
+### Migration from the old model
 
 **Migration only:** preserve previous local checkpoints in a separate directory before downloading the new model. Old adapters and tokenizer IDs are incompatible. Do not use `--overwrite-checkpoint` to convert old models.
 
@@ -121,7 +149,38 @@ python -m src.eval_geography --device cuda --output reports/geography_eval_qwen3
 
 DPO compares a trainable policy against a frozen SFT reference adapter on the same backbone; it must not sacrifice factual accuracy for style. Existing France DPO pairs are an older/smaller curated set than SFT v3; review their factual equivalence and humor before training. The full evaluator compares pretrained, CPT, SFT and DPO, measures lexical overlap and preference margins, and exports a human review CSV. Lexical metrics are not truth or humor judgments.
 
+### Controlled post-DPO evaluation
+
+```powershell
+python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo
+python -m src.eval_dpo_probe --reference-checkpoint checkpoints/02_sft --dpo-checkpoint checkpoints/03_dpo --train-data data/dpo/train.jsonl --validation-data data/dpo/validation.jsonl
+```
+
+The first command repeats the same SFT validation questions across all four stages, exports DPO versus SFT metric deltas and human factual/humor review columns. Grade humor independently of truth; do not infer factual accuracy from lexical overlap. The second measures preference margins on held-out pairs. See [France DPO audit](geography/dataset/dpo/FR_audit.md). SFT holdout is not necessarily DPO holdout.
+
 ## 7. Inference and repeatable experiments
+
+### Inference without training (CPU or GPU)
+
+Obtain the trained cumulative adapter (for example `checkpoints/03_dpo`) from a completed local run or a published checkpoint bundle when available. The repository currently does not include trained weights. Keep the adapter's configuration, weights, tokenizer files and stage manifest together. Place the base at the relative path recorded in the adapter manifest (normally `../00_pretrained`). Download the **exact** Qwen3.5-2B-Base revision used for training, supplied with the adapter by its producer:
+
+```powershell
+python -m src.download_pretrained --revision <exact-base-commit-sha>
+python -m src.infer --checkpoint checkpoints/03_dpo --device cpu --system= --no-repeat-ngram-size 0
+```
+
+Replace `<exact-base-commit-sha>` with the actual upstream SHA before running. Use `--device cuda` for NVIDIA GPU inference or omit the device flag for automatic selection. SFT inference works the same way with `checkpoints/02_sft`. Each adapter is cumulative: the selected adapter and the frozen base are sufficient; intermediate CPT/SFT adapters, datasets and training are not required for DPO inference.
+
+### Inference memory estimates
+
+| Device | Runtime precision | Text backbone weights only | Recommended capacity (estimate) |
+|---|---|---:|---:|
+| CPU | FP32 | ~7.1 GiB | 16 GiB RAM or more |
+| NVIDIA GPU | BF16 (FP16 fallback) | ~3.5 GiB | 8 GiB VRAM or more |
+
+Estimates use 1,898,644,288 runtime parameters. Adapter, activations, cache, loading transients, Python and OS add memory beyond weight size; long contexts may require substantially more. A 16 GiB CPU machine is a planning target, not a measured minimum. CPU throughput and peak memory have not been benchmarked. The measured CPT/SFT adapters each occupy 64.21 MiB on disk; the DPO adapter is expected to be similar if only the cumulative policy is saved.
+
+### Compare trained stages
 
 ```powershell
 python -m src.infer --checkpoint checkpoints/00_pretrained --mode completion --prompt "France is a country" --device cuda
@@ -140,7 +199,21 @@ python scripts/run_pipeline.py --stages cpt+sft --profile full --countries FR --
 
 Do not run the full pipeline blindly. Use `--overwrite-checkpoint` (single stage) or `--overwrite-checkpoints` (selected pipeline stages) only intentionally; old outputs are archived after new output validation. A new upstream model requires a fresh lineage, not an overwrite.
 
-## 8. Configuration and artifacts
+## 8. Training time and VRAM
+
+France pilot, Windows, RTX 3060 12 GB, BF16 LoRA rank 16, context 512, batch 1, accumulation 8. Times include stage loading, training, validation and checkpoint publication.
+
+| Stage | Train / validation examples | Epochs | Wall time | Peak allocated VRAM | Peak reserved VRAM |
+|---|---:|---:|---:|---:|---:|
+| [CPT (measured)](reports/train_cpt_2026-11-26_18-28-06_915252.md) | 39 / 4 packed sequences | 1 | 3m 18s | 5.23 GiB | 5.61 GiB |
+| [SFT (measured)](reports/train_sft_2026-11-26_19-12-46_685517.md) | 1,240 / 85 | 3 | 3h 28m 49s | 4.14 GiB | 5.59 GiB |
+| DPO (planning estimate only) | 243 / 17 pairs | 1 | ~25–45 min | Not measured | ~6–10 GiB |
+
+DPO planning estimate extrapolates the measured SFT throughput (~0.30 examples/s) to 243 pairs, allowing extra work for chosen/rejected policy and frozen reference scoring plus evaluation overhead. DPO shares one backbone with a frozen reference adapter; memory depends on pair length, padding, trainer and kernels. The time and memory ranges are unvalidated budgeting assumptions, not benchmarks or guarantees. Use 12 GiB VRAM for the first DPO run. The measured peak reserved values are PyTorch allocator high-water marks, not total GPU usage. Actual consumption includes non-PyTorch allocations and other processes. More countries, epochs or longer contexts can increase time considerably. See `reports/train_*.md` for exact settings and measurements.
+
+The SFT run selected epoch 1 (best validation loss 1.13612); all three epochs were executed. The measured SFT time is therefore for three epochs, not for a one-epoch run.
+
+## 9. Configuration and artifacts
 
 | Command | Important options |
 |---|---|
@@ -156,7 +229,7 @@ Do not run the full pipeline blindly. Use `--overwrite-checkpoint` (single stage
 
 Use `--help` for exact defaults. Each training stage records timestamped progress, elapsed time, loss, metrics and peak CUDA allocator memory in `reports/train_*.md`. Checkpoint manifests include model/tokenizer identity, dataset hash, stage ancestry, training arguments and library versions. Model weights and generated datasets are Git-ignored. A single adapter is independently loadable with its pinned base; do not mix adapters from different base revisions.
 
-## 9. Relationship to FMg
+## 10. Relationship to FMg
 
 | FMg Part V | Implementation |
 |---|---|
@@ -169,15 +242,10 @@ Use `--help` for exact defaults. Each training stage records timestamped progres
 
 Related from-scratch training examples: [sampleGPT](https://github.com/phtuananh-pro/sampleGPT), [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT).
 
+## Source maintenance
+
+The source snapshot and canonical datasets are already committed. Do not regenerate them for routine training. For deliberate source refresh and provenance checks, see [geography_generation/README.md](geography_generation/README.md). The [humor library](geography/dataset/dpo/humor/README.md) is not ready-to-train preference data. The previous Qwen3-0.6B experiment remains documented in [the case study](docs/qwen3-base-case-study.md).
+
 ## Licensing
 
 Code: see [LICENSE](LICENSE). Wikidata facts: CC0. Wikipedia text and derivatives: CC BY-SA 4.0; see [article attribution and revisions](geography/knowledge/manifest.json). External model and humor sources retain their own licenses.
-
-### Controlled post-DPO evaluation
-
-```powershell
-python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo
-python -m src.eval_dpo_probe --reference-checkpoint checkpoints/02_sft --dpo-checkpoint checkpoints/03_dpo --train-data data/dpo/train.jsonl --validation-data data/dpo/validation.jsonl
-```
-
-The first command repeats the same SFT validation questions across all four stages, exports DPO versus SFT metric deltas and human factual/humor review columns. Grade humor independently of truth; do not infer factual accuracy from lexical overlap. The second measures preference margins on held-out pairs. See [France DPO audit](geography/dataset/dpo/FR_audit.md). SFT holdout is not necessarily DPO holdout.

@@ -1,0 +1,15 @@
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+torch==2.15.0+cpu; sys_platform == "win32"
+torch==2.15.0+cpu; sys_platform == "linux"
+torch==2.15.0; sys_platform == "darwin"
+numpy>=1.24
+transformers==5.12.1
+datasets==5.0.0
+tokenizers==0.22.2
+trl==1.14.1
+accelerate==1.15.0
+safetensors==0.8.0
+huggingface_hub==1.19.0
+pytest==9.1.1
+peft>=0.18,<1
