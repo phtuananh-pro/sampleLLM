@@ -9,7 +9,7 @@ A practical illustration of [Frontier Models Guide (FMg), Part V: LLMs in Realit
       |
 01_cpt            Cumulative LoRA: geography text
       |
-02_sft            Cumulative LoRA: factual question -> answer
+02_sft            Cumulative LoRA: factual question -> accurate, contextually witty answer
       |
 03_dpo            Cumulative LoRA: prefer accurate, engaging answers
       |
@@ -18,7 +18,7 @@ A practical illustration of [Frontier Models Guide (FMg), Part V: LLMs in Realit
 
 Qwen3.5 combines gated linear attention and full attention. We adapt both attention types and MLP projections; the original embeddings and backbone remain frozen. The upstream checkpoint is multimodal, but this project loads its text causal LM. Qwen's model card documents pretrained control tokens intended to support LoRA without embedding fine-tuning. See [our Qwen3-0.6B investigation](docs/qwen3-base-case-study.md) for why the earlier model was retired.
 
-**Status:** France CPT and SFT completed on RTX 3060 12 GB. The best SFT checkpoint is from epoch 1 of 3; natural termination passed on 85/85 validation questions. Factual errors remain. DPO and CPU inference runtime validation are pending in the committed reports.
+**Status:** France CPT and factual SFT v3/DPO v2 were trained and evaluated. The post-DPO reports showed weak humor transfer and some factual regressions. France SFT v4 and DPO v3 datasets are now committed; retraining and evaluation are pending. Reuse the existing CPT checkpoint.
 
 ## 1. Installation
 
@@ -89,7 +89,7 @@ Start with France only to isolate learning behavior before expanding to Vietnam 
 | Generated path | Objective |
 |---|---|
 | `data/cpt/train.txt`, `validation.txt` | Geography next-token prediction |
-| `data/sft/train.jsonl`, `validation.jsonl` | Grounded factual assistant responses |
+| `data/sft/train.jsonl`, `validation.jsonl` | Grounded factual assistant responses, with contextual humor where appropriate |
 | `data/dpo/train.jsonl`, `validation.jsonl` | Chosen/rejected preferences |
 | `data/eval/geography_eval.jsonl` | Held-out question evaluation |
 
@@ -137,9 +137,9 @@ Example questions: What is the capital of France? Which countries border France 
 python -m src.eval_factual --device cuda
 ```
 
-This read-only diagnostic evaluates Base, CPT and SFT with exactly the same native chat token IDs, greedy decoding, reference completion and stop criteria. DPO is not required. It checks the training file hash against the SFT manifest and groups validation variants by their curated fact IDs. Compare teacher-forced reference-token NLL (excluding EOT and trailing template tokens), EOT probability, generated answers and human factual judgments. Lower reference NLL does not necessarily mean a more factual answer; a Base model's native-chat output also depends on instruction following. The timestamped directory contains `summary.md`, `report.json` and `human_review.csv`. Review factual accuracy on each stage before deciding whether CPT, SFT data or training settings need revision. Push these reports before retraining.
+This read-only diagnostic evaluates Base, CPT and SFT with exactly the same native chat token IDs, greedy decoding, reference completion and stop criteria. DPO is not required. It checks the training file hash against the SFT manifest and groups validation variants by their curated fact IDs. Compare teacher-forced reference-token NLL (excluding EOT and trailing template tokens), EOT probability, generated answers and human factual judgments. Lower reference NLL does not necessarily mean a more factual answer; a Base model's native-chat output also depends on instruction following. The timestamped directory contains `summary.md`, `report.json` and `human_review.csv`. Review factual accuracy and contextual humor separately. SFT must already generate appropriate humor before DPO. Factual NLL uses the factual answer, not the humorous suffix; EOT probability after the bare factual reference is not an appropriate stopping target for humorous answers, so use actual natural termination. Review each stage before deciding whether training settings need revision. Push these reports before retraining.
 
-## 6. DPO (only after factual SFT passes)
+## 6. DPO (only after factual and humor SFT evaluation passes)
 
 ```powershell
 python -m src.train --stage dpo --device cuda --epochs 1 --learning-rate 5e-6 --beta 0.1 --context-length 512 --batch-size 1 --gradient-accumulation-steps 8
@@ -147,7 +147,7 @@ python -m src.infer --checkpoint checkpoints/03_dpo --device cuda --system= --no
 python -m src.eval_geography --device cuda --output reports/geography_eval_qwen35
 ```
 
-DPO compares a trainable policy against a frozen SFT reference adapter on the same backbone; it must not sacrifice factual accuracy for style. Existing France DPO pairs are an older/smaller curated set than SFT v3; review their factual equivalence and humor before training. The full evaluator compares pretrained, CPT, SFT and DPO, measures lexical overlap and preference margins, and exports a human review CSV. Lexical metrics are not truth or humor judgments.
+DPO compares a trainable policy against a frozen SFT reference adapter on the same backbone; it must not sacrifice factual accuracy for style. France DPO v3 rebalances contextual humor versus neutral answers (122/243 train), contextual versus forced humor (61/243), and factual accuracy (60/243). SFT v4 already teaches contextual humor in 80% of demonstrations. Review factual equivalence and humor before training. The full evaluator compares pretrained, CPT, SFT and DPO, measures lexical overlap and preference margins, and exports a human review CSV. Lexical metrics are not truth or humor judgments.
 
 ### Controlled post-DPO evaluation
 
@@ -156,7 +156,7 @@ python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo
 python -m src.eval_dpo_probe --reference-checkpoint checkpoints/02_sft --dpo-checkpoint checkpoints/03_dpo --train-data data/dpo/train.jsonl --validation-data data/dpo/validation.jsonl
 ```
 
-The first command repeats the same SFT validation questions across all four stages, exports DPO versus SFT metric deltas and human factual/humor review columns. Grade humor independently of truth; do not infer factual accuracy from lexical overlap. The second measures preference margins on held-out pairs. See [France DPO audit](geography/dataset/dpo/FR_audit.md). SFT holdout is not necessarily DPO holdout.
+The first command repeats the same SFT validation questions across all four stages, exports DPO versus SFT metric deltas and human factual/humor review columns. Grade humor independently of truth; do not infer factual accuracy from lexical overlap. The second measures preference margins on held-out pairs. See [France DPO audit](geography/dataset/dpo/FR_audit.md). France SFT v4 and DPO v3 share the same fact-group holdout boundary. The separate 16-prompt evaluation set is prompt-held-out, not necessarily fact-held-out.
 
 ## 7. Inference and repeatable experiments
 
