@@ -2059,5 +2059,40 @@
     "Up to 240 unique training facts and 120 DPO pairs per country, limited by available source-backed candidates.",
     "Humor is template-based contextual commentary, not independently rated. Actual preference ratios vary with eligible source facts.",
     "CPT and pretrained knowledge may include held-out supervised facts. The separate France eval set remains prompt-held-out, not necessarily fact-held-out."
-  ]
+  ],
+  "total_counts_including_france": {
+    "cpt": {
+      "train": 21682,
+      "validation": 2369
+    },
+    "sft": {
+      "train": 24926,
+      "validation": 2018,
+      "humorous_train": 15703,
+      "humorous_validation": 1168
+    },
+    "dpo": {
+      "train": 17220,
+      "validation": 1363,
+      "styles": {
+        "train": {
+          "factual_accuracy": 6054,
+          "contextual_humor": 10091,
+          "avoid_forced_humor": 1075
+        },
+        "validation": {
+          "factual_accuracy": 519,
+          "contextual_humor": 779,
+          "avoid_forced_humor": 65
+        }
+      }
+    },
+    "eval": 1209
+  },
+  "france_pilot_git_blobs": {
+    "cpt": "0c2ac632b364ecd6660c7c27d52bee400a8c3821",
+    "sft": "5f3006b8b444e7869a277f3bb2d3fd192e083ebd",
+    "dpo": "5c3fe0ba26982ea73f298ccd6f424a68f5e952",
+    "eval": "f0da0d0dd9dc3728b92dcbccaa7c3306bb81bd21"
+  }
 }
