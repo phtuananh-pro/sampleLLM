@@ -20,7 +20,7 @@ Use the exact commands in the public README, in this order:
 3. Train CPT; inspect peak VRAM and loss. Low CPT loss is not proof of new knowledge.
 4. Train the isolated one-example SFT probe, with native unweighted loss and no repeat guard. Verify complete correct answer and natural stop. Audit the actual trainer batch and boundary probabilities.
 5. Train final SFT from CPT (not from the probe), select best validation-loss epoch, inspect held-out termination and factual correctness. Stop if these fail.
-6. Review DPO pair quality, train DPO from the accepted SFT, compare facts and humor against SFT. Stop if factual performance degrades.
+6. Run `python -m src.eval_factual --device cuda` before DPO. Compare all three stages on the same prompt IDs and reference targets, reviewing fact groups and answers. Do not infer factual accuracy from lexical scores or token NLL. A held-out SFT fact can still occur in CPT or pretraining. Only after factual SFT passes, review DPO pair quality, train DPO from the accepted SFT, and compare facts and humor against SFT. Stop if factual performance degrades.
 7. Expand to three countries in a separate fresh lineage only after the France experiment passes.
 
 If there is a failure, push the timestamped report(s), not the weights. Do not automatically restart a full training run. Suggested SFT budget is three epochs at 5e-5, not a validated optimum. If one-example memorization fails, analyze the actual labels, per-token logits, gradients, adapter activation and reload consistency before tuning.

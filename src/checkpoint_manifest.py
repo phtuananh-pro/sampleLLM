@@ -246,18 +246,18 @@ def write_manifest(
     return manifest
 
 
-def validate_lineage(checkpoints: list[str | Path]) -> None:
-    """Validate pretrained -> CPT -> SFT -> DPO parent links and shared base."""
-    if len(checkpoints) != 4:
-        raise ValueError("Lineage requires four checkpoints: pretrained, CPT, SFT, DPO")
+def validate_lineage(checkpoints: list[str | Path], *, allow_prefix: bool = False) -> None:
+    """Validate stage parent links and shared base; optionally allow pre-DPO evaluation."""
+    if len(checkpoints) != 4 and not (allow_prefix and len(checkpoints) == 3):
+        raise ValueError("Lineage requires four checkpoints: pretrained, CPT, SFT, DPO (or first three with allow_prefix)")
     paths = [Path(p).resolve() for p in checkpoints]
     info = [validate_checkpoint(p) for p in paths]
-    expected = list(LINEAGE)
+    expected = list(LINEAGE)[:len(paths)]
     if [m["stage"] for m in info] != expected:
         raise ValueError(f"Expected checkpoint stages {expected}")
     if info[0]["parent_checkpoint"] is not None:
         raise ValueError("The pretrained checkpoint must have no parent")
-    for index in range(1,4):
+    for index in range(1,len(paths)):
         declared=(paths[index]/info[index]["parent_checkpoint"]).resolve()
         if declared != paths[index-1]:
             raise ValueError(f"Incorrect checkpoint parent: {paths[index]}")

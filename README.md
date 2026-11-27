@@ -103,6 +103,14 @@ The trainer evaluates each epoch and publishes the lowest validation-loss adapte
 
 Example questions: What is the capital of France? Which countries border France to the southeast? What was the French Revolution?
 
+### Controlled factual evaluation before DPO
+
+```powershell
+python -m src.eval_factual --device cuda
+```
+
+This read-only diagnostic evaluates Base, CPT and SFT with exactly the same native chat token IDs, greedy decoding, reference completion and stop criteria. DPO is not required. It checks the training file hash against the SFT manifest and groups validation variants by their curated fact IDs. Compare teacher-forced reference-token NLL (excluding EOT and trailing template tokens), EOT probability, generated answers and human factual judgments. Lower reference NLL does not necessarily mean a more factual answer; a Base model's native-chat output also depends on instruction following. The timestamped directory contains `summary.md`, `report.json` and `human_review.csv`. Review factual accuracy on each stage before deciding whether CPT, SFT data or training settings need revision. Push these reports before retraining.
+
 ## 6. DPO (only after factual SFT passes)
 
 ```powershell
