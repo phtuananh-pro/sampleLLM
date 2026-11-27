@@ -111,7 +111,7 @@ def normalized_question(row):
 
 
 def validate_france_factual_sft(rows_train, rows_val):
-    """France v3: factual-only completions and fact-group holdout."""
+    """Validate France v3/v4 factual anchors, style contract and fact-group holdout."""
     train = [r for r in rows_train if r["country_code"] == "FR"]
     val = [r for r in rows_val if r["country_code"] == "FR"]
     rows = train + val
@@ -121,10 +121,52 @@ def validate_france_factual_sft(rows_train, rows_val):
     if {r["fact_id"] for r in train} & {r["fact_id"] for r in val}:
         raise ValueError("FR SFT: fact-group leakage between splits")
     for row in rows:
-        if (row.get("style") != "direct_factual" or len(row["prompt"]) != 1
-                or len(row["completion"]) != 1
-                or row["completion"][0]["content"] != row["factual_answer"]):
+        if (len(row["prompt"]) != 1 or len(row["completion"]) != 1
+                or row["prompt"][0]["role"] != "user"
+                or row["completion"][0]["role"] != "assistant"
+                or not row.get("factual_answer", "").strip()):
             raise ValueError(f"FR SFT: expected factual single-turn record: {row['id']}")
+        fact = row["factual_answer"]
+        content = row["completion"][0]["content"]
+        style = row.get("style")
+        if style == "direct_factual":
+            valid = content == fact
+        elif style == "contextual_humor":
+            valid = content.startswith(fact + " ") and bool(content[len(fact):].strip())
+        else:
+            valid = False
+        if not valid:
+            raise ValueError(f"FR SFT: invalid factual anchor or style: {row['id']}")
+
+
+def validate_france_dpo(rows_train, rows_val):
+    """Check preference structure and split isolation; semantic judgments remain human."""
+    train = [r for r in rows_train if r["country_code"] == "FR"]
+    val = [r for r in rows_val if r["country_code"] == "FR"]
+    rows = train + val
+    if not rows or not all(r.get("id", "").startswith("dpo-FR-v3-") for r in rows):
+        return
+    questions = [normalized_question(r) for r in rows]
+    if len(set(questions)) != len(questions):
+        raise ValueError("FR DPO: duplicate normalized question")
+    if {r["fact_id"] for r in train} & {r["fact_id"] for r in val}:
+        raise ValueError("FR DPO: fact-group leakage between splits")
+    for row in rows:
+        fact = row["factual_answer"]
+        chosen = row["chosen"][0]["content"]
+        rejected = row["rejected"][0]["content"]
+        style = row["style"]
+        if style == "factual_accuracy":
+            valid = chosen == fact and rejected != fact
+        elif style == "contextual_humor":
+            valid = chosen.startswith(fact + " ") and rejected != chosen
+        elif style == "avoid_forced_humor":
+            valid = (chosen.startswith(fact + " ") and rejected.startswith(fact + " ")
+                     and rejected != chosen)
+        else:
+            valid = False
+        if not valid:
+            raise ValueError(f"FR DPO: invalid preference structure: {row['id']}")
 
 
 def validate_training_format(stage, records, tokenizer, context_length=512):
@@ -199,6 +241,8 @@ def validate_stage(stage, selected, tokenizer):
             raise ValueError(f"{stage} {split}: prepared IDs differ from curated source")
     if stage == "sft" and "FR" in selected:
         validate_france_factual_sft(rows_train, rows_val)
+    if stage == "dpo" and "FR" in selected:
+        validate_france_dpo(rows_train, rows_val)
     sections = {row["section"] for country_rows in curated.values() for row in country_rows if row["split"] == "train"}
     subsections = {row.get("subsection", "") for country_rows in curated.values() for row in country_rows
                    if row["split"] == "train" and row.get("subsection")}
