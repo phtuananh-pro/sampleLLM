@@ -29,8 +29,10 @@ Post-DPO evaluation and manual inference indicated weak humor transfer despite i
 
 SFT v4 preserves all 1,325 original questions, factual answers, evidence and split assignments. Of the 1,240 training and 85 validation examples, 992 and 68 respectively append contextual humor; 248 and 17 remain factual-only. Sensitive subjects without approved quips remain factual. Humor varies across question formulations. The authored quip candidates are in `dataset_generation/fr_humor_v4.tsv` (pipe-delimited).
 
-DPO v3 has 243/17 train/validation pairs. It prefers contextual humor over neutral responses (122/8), over forced humor (61/4), and factual answers over deliberately false answers (60/5). Factual contrasts are style-neutral; humor comparisons are designed to preserve the same facts. 119 of 130 neutral comparisons use a curated dry paraphrase; 89 of 130 have chosen/rejected word-count ratios between 0.8 and 1.25. These are word counts, not tokenizer counts.
+DPO v3 has 243/17 train/validation pairs. It prefers contextual humor over neutral responses (122/8), over forced humor (61/4), and factual answers over deliberately false answers (60/5). Factual contrasts are style-neutral; humor comparisons are designed to preserve the same facts. 119 of 130 neutral comparisons use a curated dry paraphrase; 87 of 130 have chosen/rejected word-count ratios between 0.8 and 1.25. These are word counts, not tokenizer counts.
 
 Train and validation fact groups are disjoint across both stages. The separate 16-prompt evaluation set remains unchanged and prompt-held-out, with some factual overlap. CPT and original pretraining may also contain held-out facts.
 
 See [structural audit](_reports/FR_sft_v4_dpo_v3.json) and [DPO audit](dpo/FR_audit.md). All new responses are AI-curated and require semantic/human review. Structural checks are not proof of factual or humor quality. Do not expand to other countries before evaluating the new France SFT and DPO checkpoints.
+
+The DPO v3 coverage correction replaces 36 training pairs while retaining all 17 validation pairs and the preference counts. Every one of the eight country sections now has 30 or 31 training pairs, satisfying the existing generator coverage rule. The SFT v4 dataset is unchanged.
