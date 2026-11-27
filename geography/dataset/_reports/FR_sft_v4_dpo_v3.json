@@ -1,0 +1,53 @@
+{
+  "version": "France SFT v4 / DPO v3",
+  "baseline": {
+    "sft_blob": "3f449c8af771cdcd9674772da3d6fac9bd24e0c7",
+    "dpo_blob": "2de5445bab56a6e3f4744e0c9b4094d11d81ee8d",
+    "report_commit": "01a48ca91788c02baafff091c86fffa6ee6c982d"
+  },
+  "sft": {
+    "train": {
+      "contextual_humor": 992,
+      "direct_factual": 248
+    },
+    "validation": {
+      "contextual_humor": 68,
+      "direct_factual": 17
+    },
+    "unique_prompts": 1325,
+    "train_fact_groups": 240,
+    "validation_fact_groups": 17
+  },
+  "dpo": {
+    "train": {
+      "factual_accuracy": 60,
+      "contextual_humor": 122,
+      "avoid_forced_humor": 61
+    },
+    "validation": {
+      "factual_accuracy": 5,
+      "contextual_humor": 8,
+      "avoid_forced_humor": 4
+    },
+    "unique_prompts": 260,
+    "unique_forced_rejections": 65,
+    "style_pair_dry_paraphrases": 119,
+    "style_pair_word_ratio_median": 1.125,
+    "style_pair_ratio_within_25_percent": 89,
+    "style_pair_count": 130
+  },
+  "checks": {
+    "all_original_facts_prompts_evidence_splits_preserved": true,
+    "sft_train_validation_fact_overlap": 0,
+    "dpo_train_validation_fact_overlap": 0,
+    "cross_stage_training_validation_fact_overlap": 0,
+    "held_out_eval_prompt_overlap": 0,
+    "independent_eval_fact_overlap_with_sft_train": 4
+  },
+  "limitations": [
+    "AI-authored humor, dry paraphrases and negative answers require semantic review.",
+    "Word-count ratio is only a proxy for Qwen token-length balance; plain-vs-humorous sequences can remain length-imbalanced.",
+    "The separate 16-question evaluation set is prompt-held-out, not necessarily fact-held-out. CPT and pretraining may expose evaluation facts.",
+    "No tokenizer validation, retraining or inference performed here."
+  ]
+}
