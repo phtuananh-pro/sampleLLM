@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -324,6 +326,12 @@ def load_for_inference(checkpoint: str | Path, device: str = "auto", *, runtime_
     return model, tokenizer, manifest
 
 
+def colored_label(label: str, color: str, enabled: bool) -> str:
+    """Color the speaker label only; prompt and generated answer stay unstyled."""
+    text = f"{label} > "
+    return f"\033[{color}m{text}\033[0m" if enabled else text
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Run fixed-weight inference from any sampleLLM conceptual checkpoint"
@@ -340,6 +348,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=("You are an accurate geography assistant. Answer directly in no more than two concise sentences. "
                  "Do not repeat phrases. If humor is requested, give one brief, relevant joke."),
     )
+    parser.add_argument("--no-color", action="store_true", help="disable terminal speaker colors")
     parser.add_argument("--prompt", help="Generate once instead of opening the interactive loop")
     parser.add_argument("--show-context-text", action="store_true")
     parser.add_argument("--max-new-tokens", type=int, default=100)
@@ -356,6 +365,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
+    use_color = not args.no_color and "NO_COLOR" not in os.environ and sys.stdout.isatty()
+    if use_color and os.name == "nt":
+        # Enable virtual-terminal processing for the classic Windows console.
+        os.system("")
     model, tokenizer, manifest = load_for_inference(args.checkpoint, args.device, runtime_validation=True)
     mode = resolve_inference_mode(args.mode, manifest["stage"])
     for warning in manifest.get("runtime_warnings", []):
@@ -399,7 +412,7 @@ def main() -> None:
                                           repetition_penalty=args.repetition_penalty,
                                           no_repeat_ngram_size=args.no_repeat_ngram_size)
             prefix = "Geography bot"
-        print(f"{prefix} > {reply or '(special-token-only output)'}")
+        print(colored_label(prefix, "32", use_color and mode == "chat") + (reply or "(special-token-only output)"))
         print(
             f"[{stats['input_tokens']} input tokens, {stats['generated_tokens']} generated, "
             f"{stats['generation_seconds']:.3f}s, {stats['tokens_per_second']:.1f} token/s]"
@@ -418,7 +431,7 @@ def main() -> None:
     )
     while True:
         try:
-            user_text = input(f"{prompt_label} > ").strip()
+            user_text = input(colored_label(prompt_label, "36", use_color and mode == "chat")).strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
