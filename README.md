@@ -1,296 +1,297 @@
 # sampleLLM — Funny Geography Chatbot
 
-A practical illustration of [Frontier Models Guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/): adapt a pretrained foundation model into a useful geography chatbot using continued pretraining (CPT), supervised fine-tuning (SFT) and direct preference optimization (DPO).
-
-**Model:** [Qwen3.5-2B-Base](https://huggingface.co/Qwen/Qwen3.5-2B-Base), not the instruction-tuned variant. Text-only training with BF16 LoRA, targeting an NVIDIA RTX 3060 12 GB. No RAG, external search, agent runtime or quantization initially.
+A practical illustration of [Frontier Models guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/). Adapt a pretrained language model into a geography chatbot that gives factual answers with contextual humor.
 
 ```text
-00_pretrained     Immutable upstream text backbone + tokenizer
+Qwen3.5 Base    Pretrained foundation model (frozen)
       |
-01_cpt            Cumulative LoRA: geography text
+01_cpt          Continued pretraining: geography text
       |
-02_sft            Cumulative LoRA: factual question -> accurate, contextually witty answer
+02_sft          Supervised fine-tuning: questions and answers
       |
-03_dpo            Cumulative LoRA: prefer accurate, engaging answers
+03_dpo          Direct preference optimization: preferred vs rejected answers
       |
-                  Direct fixed-weight inference
+                Inference
 ```
 
-Qwen3.5 combines gated linear attention and full attention. We adapt both attention types and MLP projections; the original embeddings and backbone remain frozen. The upstream checkpoint is multimodal, but this project loads its text causal LM. Qwen's model card documents pretrained control tokens intended to support LoRA without embedding fine-tuning. See [our Qwen3-0.6B investigation](docs/qwen3-base-case-study.md) for why the earlier model was retired.
+All three training stages use LoRA: the backbone stays frozen and the adapter accumulates the changes. No RAG, external search or agent runtime is required.
 
-**Status:** France CPT → SFT v4 → DPO v3 completed; the educational pilot quality is accepted, though factual and humor weaknesses remain. World-v1 is frozen for all 194 country-index entries. Full-world training has not yet run.
+**Start here:** install, download the 2B base and try the included France checkpoint. Training is optional.
 
 ## 1. Installation
 
-### NVIDIA GPU (CUDA)
+Clone the repository and run the commands from its root. Python 3.12 is recommended.
 
-Windows PowerShell, from the repository root (Python 3.12 recommended):
+**Windows (PowerShell):**
 
 ```powershell
-git pull
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -c "import torch, transformers, peft, trl; print(torch.__version__, transformers.__version__, peft.__version__, trl.__version__); print(torch.cuda.is_available()); print(torch.cuda.is_bf16_supported() if torch.cuda.is_available() else 'CPU')"
-python -m pytest -q
 ```
 
-If you already have a working compatible virtual environment, activate it instead of recreating it. On Linux use `python3.12 -m venv .venv` and `source .venv/bin/activate`. The pinned CUDA wheels require a compatible NVIDIA driver. Some integration tests skip until trained checkpoints exist.
-
-### CPU only (no NVIDIA GPU required)
-
-Create a separate environment. Windows PowerShell:
-
-```powershell
-py -3.12 -m venv .venv-cpu
-.\.venv-cpu\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements-cpu.txt
-python -c "import torch, transformers, peft; print(torch.__version__); print('CUDA available:', torch.cuda.is_available())"
-```
-
-Linux/macOS:
+**Linux (Bash):**
 
 ```bash
-python3.12 -m venv .venv-cpu
-source .venv-cpu/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements-cpu.txt
-python -c "import torch, transformers, peft; print(torch.__version__); print('CUDA available:', torch.cuda.is_available())"
+python -m pip install -r requirements.txt
 ```
 
-The CPU requirements retain the training/evaluation library versions but select CPU-only PyTorch on Windows/Linux and standard PyTorch on macOS. CPU inference uses FP32. Use `--device cpu` explicitly; `auto` falls back to CPU when CUDA is unavailable. No CUDA toolkit or NVIDIA driver is required. CPU training is supported by the device selection code but is not recommended for this experiment. Installation and inference on a clean CPU-only machine still need runtime verification.
+The commands above install CUDA-enabled PyTorch for NVIDIA GPUs. For a CPU-only installation (including macOS), use `requirements-cpu.txt` instead of `requirements.txt`. A compatible NVIDIA driver is required for CUDA.
 
-### Migration from the old model
+Check GPU availability:
 
-**Migration only:** preserve previous local checkpoints in a separate directory before downloading the new model. Old adapters and tokenizer IDs are incompatible. Do not use `--overwrite-checkpoint` to convert old models.
-
-```powershell
-if (Test-Path checkpoints) {
-    Move-Item checkpoints ("checkpoints-qwen3-0.6b-" + (Get-Date -Format yyyyMMdd-HHmmss))
-}
+```bash
+python -c "import torch; print('CUDA available:', torch.cuda.is_available())"
 ```
 
-Keep the backup outside version control (or move it outside this repository). The local data directory can be regenerated from committed sources; do not delete the source datasets. No need to download Wikipedia.
+CPU inference uses FP32; CUDA uses BF16 when supported, otherwise FP16. GPU training is recommended. Clean CPU-only inference has not been independently verified.
 
-## 2. Download pretrained model, then prepare data
+## 2. Download pretrained model
 
-```powershell
-python -m src.download_pretrained
+Choose one official **Base** model (not the instruction-tuned variant):
+
+| Model | Use |
+|---|---|
+| [Qwen3.5-2B-Base](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | Default; required for the included France adapter. |
+| [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) | Smaller alternative for new training experiments; not yet validated end to end in this project. |
+
+```bash
+# Default: 2B
+python -m src.download_pretrained --model 2B
+
+# Alternative: 0.8B (use a fresh checkpoint directory/lineage)
+python -m src.download_pretrained --model 0.8B
+```
+
+Run **one** of these commands, not both in the same checkpoint directory. The downloader stores the model in `checkpoints/00_pretrained/` and pins the resolved upstream revision in its stage manifest. It reuses a matching download and refuses an incompatible existing checkpoint. Use `--revision` to specify a known upstream commit SHA.
+
+If changing model size, move the existing `checkpoints/` directory outside the repository or use a separate clone before downloading and training again. Adapters from different base models or revisions must not be mixed.
+
+## 3. Inference — no training required
+
+The repository includes a trained France DPO adapter in [trained_models/03_dpo_FR](trained_models/03_dpo_FR/). It was trained on Qwen3.5-2B-Base with the CPT → SFT → DPO pipeline.
+
+Download the 2B base as shown above. The shipped adapter expects `../00_pretrained` relative to itself. Copy it beside the downloaded base once (this command works in PowerShell and Bash):
+
+```bash
+python -c "import shutil; shutil.copytree('trained_models/03_dpo_FR', 'checkpoints/03_dpo_FR')"
+```
+
+Start the chatbot:
+
+```bash
+python -m src.infer --checkpoint checkpoints/03_dpo_FR --system= --no-repeat-ngram-size 0
+```
+
+Or ask a single question:
+
+```bash
+python -m src.infer --checkpoint checkpoints/03_dpo_FR --system= --no-repeat-ngram-size 0 --prompt "What is the capital of France?"
+```
+
+Try these questions:
+
+- Which countries border France?
+- What was the French Revolution?
+- Why is the Eiffel Tower famous?
+
+The device is selected automatically. Add `--device cuda` or `--device cpu` to select explicitly. Interactive turns are independent by default. The speaker labels are colored; use `--no-color` to disable them.
+
+Only the frozen base and this cumulative adapter are needed: no CPT/SFT checkpoints or training datasets. The original training base revision SHA is not included in the distributed adapter manifest. For exact reproduction, obtain that SHA from the original `00_pretrained/stage_manifest.json` and use `--revision` when downloading the 2B base; otherwise the download pins the current upstream revision, whose equivalence to the training revision is not established.
+
+This is an educational model, not a reliable geography reference. The France pilot is usable but still makes factual and humor mistakes.
+
+## 4. Train the full pipeline for one country (recommended)
+
+Start with France (`FR`) instead of all countries. Its curated datasets are already committed. No Wikipedia download, external API or dataset generation is needed.
+
+### 4.1 Prepare data
+
+```bash
 python scripts/prepare_data.py --profile full --countries FR --seed 42
-python scripts/validate_datasets.py all --countries FR
 ```
 
-Download resolves and records the exact upstream revision in `checkpoints/00_pretrained/stage_manifest.json`. It refuses an incompatible existing pretrained checkpoint. The dataset validator requires the downloaded tokenizer, hence the ordering above.
+This prepares and validates the CPT, SFT, DPO and evaluation data under `data/`.
 
-Start with France only to isolate learning behavior before expanding to Vietnam and the USA. The committed France pilot has 1,240 SFT training and 85 validation examples, 243/17 DPO pairs, and 16 held-out prompts. The underlying facts can overlap between splits; held-out questions do not establish unseen-fact generalization. The `test` profile is a mechanics check, not a quality benchmark.
+### 4.2 Train CPT, SFT and DPO
 
-| Generated path | Objective |
-|---|---|
-| `data/cpt/train.txt`, `validation.txt` | Geography next-token prediction |
-| `data/sft/train.jsonl`, `validation.jsonl` | Grounded factual assistant responses, with contextual humor where appropriate |
-| `data/dpo/train.jsonl`, `validation.jsonl` | Chosen/rejected preferences |
-| `data/eval/geography_eval.jsonl` | Held-out question evaluation |
+Run the complete three-stage pipeline:
 
-For the legacy three-country pilot, use `--countries FR VN US`. For the frozen world-v1 corpus, use `--countries all` (or an explicit selection including a non-pilot code). Start a fresh CPT lineage when changing scope.
-
-## 3. Preflight: inspect pretrained embeddings and train CPT
-
-```powershell
-python -m src.debug_embeddings
-python -m src.infer --checkpoint checkpoints/00_pretrained --device cuda --mode completion --prompt "France is a country in" --max-new-tokens 40 --no-repeat-ngram-size 0
-python -m src.train --stage cpt --device cuda --context-length 512 --batch-size 1 --gradient-accumulation-steps 8 --log-steps 1
+```bash
+python scripts/run_pipeline.py --model 2B --stages all --profile full --countries FR --device cuda --sft-epochs 1 --skip-compare
 ```
 
-Inspect the embedding report: conversational output tokens should not share identical rows with other tokens. If they do, stop and investigate. The first CPT run is also a hardware pilot; inspect the reported peak allocated/reserved CUDA memory. France CPT is small. If memory is insufficient, first retry with `--context-length 256` (ensure all supervised examples fit before using that setting for SFT). The hybrid linear-attention fallback may be slower on Windows without optional optimized kernels. Do not install extra CUDA extensions unless necessary.
+For a new 0.8B lineage, use `--model 0.8B` instead. The pipeline reuses the matching pretrained download and prepared data. One SFT epoch is a quick starting budget, not a guarantee of the same behavior as the released France adapter.
 
-## 4. SFT single-example acceptance test
+| Stage | What it learns | Output |
+|---|---|---|
+| CPT | Next-token prediction on geography text | `checkpoints/01_cpt` |
+| SFT | Accurate, assistant-style responses with contextual humor | `checkpoints/02_sft` |
+| DPO | Preference for better answers relative to frozen SFT | `checkpoints/03_dpo` |
 
-Use one actual training example for both training and evaluation. This tests memorization and termination, not generalization. The probe must not become the parent of the final SFT run.
+### 4.3 Run inference on your trained model
 
-```powershell
-python -m src.train --stage sft --checkpoint checkpoints/01_cpt --output checkpoints/02_sft_probe --train-data data/sft/train.jsonl --validation-data data/sft/train.jsonl --max-train-examples 1 --max-eval-examples 1 --max-steps 100 --learning-rate 5e-5 --device cuda --batch-size 1 --gradient-accumulation-steps 1 --context-length 512 --log-steps 10
-python -m src.eval_termination --checkpoint checkpoints/02_sft_probe --validation-data data/sft/train.jsonl --max-examples 1 --device cuda --max-new-tokens 128
-python -m src.debug_sft --checkpoints checkpoints/00_pretrained checkpoints/01_cpt checkpoints/02_sft_probe --device cuda --audit-trainer --trainer-checkpoint checkpoints/02_sft_probe
+```bash
+python -m src.infer --checkpoint checkpoints/03_dpo --system= --no-repeat-ngram-size 0
 ```
 
-Require correct answer initiation, exact reference content, natural termination and high teacher-forced EOT probability. Review actual generated text (not just loss). The report compares token IDs, probabilities, raw outputs and actual TRL labels. A rank of 1 can be shared by tied logits; check probability and actual emitted token too. Do not continue if the probe fails; investigate before increasing training time. All current stages use the official tokenizer/chat template. The diagnostic also compares a prefilled non-thinking prompt.
+To train another country, replace `FR` with its ISO code (for example `VN` or `US`) and start a fresh CPT/SFT/DPO lineage. Archive existing training checkpoints first; the pipeline refuses to overwrite them by default. The included France adapter under `trained_models/` remains unchanged.
 
-## 5. Train final SFT checkpoint
+## 5. Study each training stage separately
 
-Only after the probe succeeds, train from the original CPT adapter, not from the memorization probe.
+After preparing the dataset, train and inspect each stage before proceeding:
 
-```powershell
-python -m src.train --stage sft --device cuda --epochs 3 --epoch-checkpoints --learning-rate 5e-5 --context-length 512 --batch-size 1 --gradient-accumulation-steps 8
-python -m src.eval_termination --checkpoint checkpoints/02_sft --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
-python -m src.infer --checkpoint checkpoints/02_sft --device cuda --system= --no-repeat-ngram-size 0
+```bash
+# CPT
+python -m src.train --stage cpt --device cuda
+python -m src.infer --checkpoint checkpoints/01_cpt --mode completion --prompt "France is a country in"
+
+# SFT
+python -m src.train --stage sft --device cuda --epochs 1
+python -m src.infer --checkpoint checkpoints/02_sft --system= --no-repeat-ngram-size 0
+
+# DPO
+python -m src.train --stage dpo --device cuda --epochs 1
+python -m src.infer --checkpoint checkpoints/03_dpo --system= --no-repeat-ngram-size 0
 ```
 
-The trainer evaluates each epoch and publishes the lowest validation-loss adapter. Three epochs is an initial budget, not an optimized hyperparameter. Inspect held-out answers and actual termination; target at least 95% natural termination on validation, with no systematic garbage or repetition and strong factual accuracy. Compare before and after CPT/SFT on the same question and format when diagnosing training effects. Do not use a repetition guard to hide model failures.
+CPT starts from the pretrained base; SFT inherits the CPT adapter; DPO inherits SFT and scores preferences against a frozen SFT reference. Try similar prompts before and after each stage. Do not continue to DPO if SFT cannot answer questions or terminate reliably.
 
-Example questions: What is the capital of France? Which countries border France to the southeast? What was the French Revolution?
+Use `--help` for individual scripts. The pipeline also accepts `--stages cpt`, `sft`, `dpo`, `cpt+sft` and `sft+dpo`. Downstream stages require the matching earlier checkpoints.
 
-### Controlled factual evaluation before DPO
+## 6. Training time and hardware
 
-```powershell
-python -m src.eval_factual --device cuda
-```
+Measured France runs with Qwen3.5-2B-Base, RTX 3060 12 GB, BF16 LoRA rank 16, context 512, batch size 1 and gradient accumulation 8:
 
-This read-only diagnostic evaluates Base, CPT and SFT with exactly the same native chat token IDs, greedy decoding, reference completion and stop criteria. DPO is not required. It checks the training file hash against the SFT manifest and groups validation variants by their curated fact IDs. Compare teacher-forced reference-token NLL (excluding EOT and trailing template tokens), EOT probability, generated answers and human factual judgments. Lower reference NLL does not necessarily mean a more factual answer; a Base model's native-chat output also depends on instruction following. The timestamped directory contains `summary.md`, `report.json` and `human_review.csv`. Review factual accuracy and contextual humor separately. SFT must already generate appropriate humor before DPO. Factual NLL uses the factual answer, not the humorous suffix; EOT probability after the bare factual reference is not an appropriate stopping target for humorous answers, so use actual natural termination. Review each stage before deciding whether training settings need revision. Push these reports before retraining.
+| Stage | Train / validation | Epochs | Elapsed | Peak reserved VRAM |
+|---|---:|---:|---:|---:|
+| [CPT](reports/train_cpt_2026-11-26_18-28-06_915252.md) | 39 / 4 packed sequences | 1 | 3m 18s | 5.61 GiB |
+| [SFT](reports/train_sft_2026-11-26_19-12-46_685517.md) | 1,240 / 85 | 3 | 3h 28m 49s | 5.59 GiB |
+| [DPO](reports/train_dpo_2026-11-27_14-34-19_144728.md) | 243 / 17 pairs | 1 | 18m 37s | 6.88 GiB |
 
-## 6. DPO (only after factual and humor SFT evaluation passes)
+These are individual measured runs, not a benchmark of the one-epoch command above. SFT selected epoch 1 by validation loss in the recorded three-epoch run. VRAM is the PyTorch allocator high-water mark, not total device usage. The 0.8B alternative has not been benchmarked here.
 
-```powershell
-python -m src.train --stage dpo --device cuda --epochs 1 --learning-rate 5e-6 --beta 0.1 --context-length 512 --batch-size 1 --gradient-accumulation-steps 8
-python -m src.infer --checkpoint checkpoints/03_dpo --device cuda --system= --no-repeat-ngram-size 0
-python -m src.eval_geography --device cuda --output reports/geography_eval_qwen35
-```
+For 2B inference, plan for around 8 GiB VRAM or 16 GiB system RAM on CPU. These are estimates, not measured minima. The France DPO adapter weighs approximately 64 MiB (excluding the frozen base and tokenizer).
 
-DPO compares a trainable policy against a frozen SFT reference adapter on the same backbone; it must not sacrifice factual accuracy for style. France DPO v3 rebalances contextual humor versus neutral answers (122/243 train), contextual versus forced humor (61/243), and factual accuracy (60/243). SFT v4 already teaches contextual humor in 80% of demonstrations. Review factual equivalence and humor before training. The full evaluator compares pretrained, CPT, SFT and DPO, measures lexical overlap and preference margins, and exports a human review CSV. Lexical metrics are not truth or humor judgments.
+## 7. Train all countries (optional, expensive)
 
-### Controlled post-DPO evaluation
-
-```powershell
-python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo
-python -m src.eval_dpo_probe --reference-checkpoint checkpoints/02_sft --dpo-checkpoint checkpoints/03_dpo --train-data data/dpo/train.jsonl --validation-data data/dpo/validation.jsonl
-```
-
-The first command repeats the same SFT validation questions across all four stages, exports DPO versus SFT metric deltas and human factual/humor review columns. Grade humor independently of truth; do not infer factual accuracy from lexical overlap. The second measures preference margins on held-out pairs. See [France DPO audit](geography/dataset/dpo/FR_audit.md). France SFT v4 and DPO v3 share the same fact-group holdout boundary. The separate 16-prompt evaluation set is prompt-held-out, not necessarily fact-held-out.
-
-## 7. Inference and repeatable experiments
-
-### Inference without training (CPU or GPU)
-
-Obtain the trained cumulative adapter (for example `checkpoints/03_dpo`) from a completed local run or a published checkpoint bundle when available. The repository currently does not include trained weights. Keep the adapter's configuration, weights, tokenizer files and stage manifest together. Place the base at the relative path recorded in the adapter manifest (normally `../00_pretrained`). Download the **exact** Qwen3.5-2B-Base revision used for training, supplied with the adapter by its producer:
-
-```powershell
-python -m src.download_pretrained --revision <exact-base-commit-sha>
-python -m src.infer --checkpoint checkpoints/03_dpo --device cpu --system= --no-repeat-ngram-size 0
-```
-
-Replace `<exact-base-commit-sha>` with the actual upstream SHA before running. Use `--device cuda` for NVIDIA GPU inference or omit the device flag for automatic selection. SFT inference works the same way with `checkpoints/02_sft`. Each adapter is cumulative: the selected adapter and the frozen base are sufficient; intermediate CPT/SFT adapters, datasets and training are not required for DPO inference.
-
-### Inference memory estimates
-
-| Device | Runtime precision | Text backbone weights only | Recommended capacity (estimate) |
-|---|---|---:|---:|
-| CPU | FP32 | ~7.1 GiB | 16 GiB RAM or more |
-| NVIDIA GPU | BF16 (FP16 fallback) | ~3.5 GiB | 8 GiB VRAM or more |
-
-Estimates use 1,898,644,288 runtime parameters. Adapter, activations, cache, loading transients, Python and OS add memory beyond weight size; long contexts may require substantially more. A 16 GiB CPU machine is a planning target, not a measured minimum. CPU throughput and peak memory have not been benchmarked. The measured CPT/SFT adapters each occupy 64.21 MiB on disk; the DPO adapter is expected to be similar if only the cumulative policy is saved.
-
-### Compare trained stages
-
-```powershell
-python -m src.infer --checkpoint checkpoints/00_pretrained --mode completion --prompt "France is a country" --device cuda
-python -m src.infer --checkpoint checkpoints/01_cpt --mode completion --prompt "France is a country" --device cuda
-python -m src.infer --checkpoint checkpoints/02_sft --prompt "What is the capital of France?" --system= --no-repeat-ngram-size 0 --device cuda
-python -m src.compare_stages --max-prompts 10 --device cuda
-```
-
-Omit `--prompt` for interactive inference. Chat labels are cyan (User) and green (Geography bot); only the labels are colored. Use `--no-color` or set `NO_COLOR` to disable colors. Auto mode uses plain text for pretrained/CPT and native chat formatting for SFT/DPO. The optional system prompt changes the input distribution; `--system=` matches user-only examples. Default interactive turns are independent.
-
-After the individual gates pass, the orchestrator can run a selected stage or the whole lifecycle. It prepares data automatically and reuses the pinned base. For example, on a fresh lineage:
-
-```powershell
-python scripts/run_pipeline.py --stages cpt+sft --profile full --countries FR --device cuda --sft-epochs 3 --sft-epoch-checkpoints --skip-compare
-```
-
-Do not run the full pipeline blindly. Use `--overwrite-checkpoint` (single stage) or `--overwrite-checkpoints` (selected pipeline stages) only intentionally; old outputs are archived after new output validation. A new upstream model requires a fresh lineage, not an overwrite.
-
-## 8. Training time and VRAM
-
-France pilot, Windows, RTX 3060 12 GB, BF16 LoRA rank 16, context 512, batch 1, accumulation 8. Times include stage loading, training, validation and checkpoint publication.
-
-| Stage | Train / validation examples | Epochs | Wall time | Peak allocated VRAM | Peak reserved VRAM |
-|---|---:|---:|---:|---:|---:|
-| [CPT (measured)](reports/train_cpt_2026-11-26_18-28-06_915252.md) | 39 / 4 packed sequences | 1 | 3m 18s | 5.23 GiB | 5.61 GiB |
-| [SFT (measured)](reports/train_sft_2026-11-26_19-12-46_685517.md) | 1,240 / 85 | 3 | 3h 28m 49s | 4.14 GiB | 5.59 GiB |
-| DPO (planning estimate only) | 243 / 17 pairs | 1 | ~25–45 min | Not measured | ~6–10 GiB |
-
-DPO planning estimate extrapolates the measured SFT throughput (~0.30 examples/s) to 243 pairs, allowing extra work for chosen/rejected policy and frozen reference scoring plus evaluation overhead. DPO shares one backbone with a frozen reference adapter; memory depends on pair length, padding, trainer and kernels. The time and memory ranges are unvalidated budgeting assumptions, not benchmarks or guarantees. Use 12 GiB VRAM for the first DPO run. The measured peak reserved values are PyTorch allocator high-water marks, not total GPU usage. Actual consumption includes non-PyTorch allocations and other processes. More countries, epochs or longer contexts can increase time considerably. See `reports/train_*.md` for exact settings and measurements.
-
-The SFT run selected epoch 1 (best validation loss 1.13612); all three epochs were executed. The measured SFT time is therefore for three epochs, not for a one-epoch run.
-
-## 9. Configuration and artifacts
-
-| Command | Important options |
-|---|---|
-| `src.download_pretrained` | `--revision`, `--output` |
-| `scripts/prepare_data.py` | `--profile test/full`, `--countries all` or ISO codes, `--seed 42`, `--context-length 512` |
-| `src.train` | `--stage cpt/sft/dpo`, `--checkpoint`, `--output`, `--train-data`, `--validation-data` |
-| Optimization | `--epochs`, `--max-steps`, `--learning-rate` (CPT 1e-4, SFT 5e-5, DPO 5e-6), `--weight-decay 0.01` |
-| Memory | `--device auto/cuda/cpu`, `--context-length 512`, `--batch-size 1`, `--gradient-accumulation-steps 8` |
-| LoRA | CPT: `--lora-rank 16`, `--lora-alpha 32`, `--lora-dropout 0.05`; SFT/DPO inherit layout |
-| SFT | `--epoch-checkpoints`, `--continue-sft` (new optimizer), `--termination-loss-weight 1.0` (native TRL loss) |
-| Inference | `--mode`, `--prompt`, `--system`, `--max-new-tokens`, `--temperature`, `--no-repeat-ngram-size`, `--show-context-text` |
-| Diagnostics | `src.debug_embeddings`, `src.debug_sft`, `src.eval_termination`, `src.eval_geography` |
-
-Use `--help` for exact defaults. Each training stage records timestamped progress, elapsed time, loss, metrics and peak CUDA allocator memory in `reports/train_*.md`. Checkpoint manifests include model/tokenizer identity, dataset hash, stage ancestry, training arguments and library versions. Model weights and generated datasets are Git-ignored. A single adapter is independently loadable with its pinned base; do not mix adapters from different base revisions.
-
-## 10. Relationship to FMg
-
-| FMg Part V | Implementation |
-|---|---|
-| V.2–V.4: data collection, cleaning and mixtures | `geography/`, `scripts/prepare_data.py` |
-| V.5: continued pretraining | `01_cpt`, causal next-token training |
-| V.6: post-training | `02_sft`, assistant-completion loss; `03_dpo`, reference-relative preference loss |
-| V.6: PEFT / LoRA | `src/model.py`, low-rank weight updates |
-| V.7: evaluation | termination, factual accuracy and preference diagnostics |
-| V.8–V.9: inference and artifacts | `src/infer.py`, reusable checkpoints and manifests |
-
-Related from-scratch training examples: [sampleGPT](https://github.com/phtuananh-pro/sampleGPT), [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT).
-
-## Source maintenance
-
-The source snapshot and canonical datasets are already committed. Do not regenerate them for routine training. For deliberate source refresh and provenance checks, see [geography_generation/README.md](geography_generation/README.md). The [humor library](geography/dataset/dpo/humor/README.md) is not ready-to-train preference data. The previous Qwen3-0.6B experiment remains documented in [the case study](docs/qwen3-base-case-study.md).
-
-## Licensing
-
-Code: see [LICENSE](LICENSE). Wikidata facts: CC0. Wikipedia text and derivatives: CC BY-SA 4.0; see [article attribution and revisions](geography/knowledge/manifest.json). External model and humor sources retain their own licenses.
-
-## Full-world training (194 countries)
-
-The frozen [world-v1 manifest](geography/dataset/world_v1/manifest.json) covers all 194 entries in the committed country index. France remains unchanged; 193 additional country bundles are deterministic source-grounded candidates. No API calls or dataset regeneration are needed during preparation.
+The frozen [world-v1 dataset](geography/dataset/world_v1/manifest.json) covers all 194 entries in the country index.
 
 | Stage | Train | Validation |
 |---|---:|---:|
-| CPT source passages (packed into blocks during training) | 21,682 | 2,369 |
+| CPT source passages (packed during training) | 21,682 | 2,369 |
 | SFT | 24,926 | 2,018 |
 | DPO | 17,220 | 1,363 |
 
-A further 1,209 evaluation prompts are available. SFT train commentary is 63.0%, not the France pilot's 80%; DPO is 58.6% contextual-vs-dry, 6.2% contextual-vs-forced and 35.2% factual contrasts. These automatically extracted candidates trade natural question phrasing and humor diversity for scale and source traceability. See [dataset documentation](geography/dataset/README.md) for limitations.
+There are also 1,209 evaluation prompts. Most non-France examples were generated deterministically from the committed sources; their quality and diversity are not equivalent to the curated France pilot. See [dataset documentation](geography/dataset/README.md).
 
-### Prepare and validate (no training)
+**Full-world training has not been run and is not planned for this educational release because of its compute cost.** The procedure remains available for readers with sufficient hardware and time.
 
-```powershell
-git pull
-python scripts/prepare_data.py --profile full --countries all --seed 42 --context-length 512 --force
+Start from a fresh lineage, keeping a matching downloaded base. Move existing `01_cpt`, `02_sft` and `03_dpo` checkpoints outside the training directory before launching.
+
+```bash
+python scripts/prepare_data.py --profile full --countries all --force
+python scripts/run_pipeline.py --model 2B --stages all --profile full --countries all --device cuda --sft-epochs 1 --skip-compare
 ```
 
-Preparation checks source hashes, frozen shard fingerprints, exact records, all selected countries in each split, supervised fact isolation, and the local Qwen chat-template token lengths and end-of-turn supervision. Stop if a check fails. Optional maintainer reproducibility check: `node dataset_generation/check_world_v1.mjs`.
+Use `--model 0.8B` with a fresh 0.8B lineage for a smaller experiment. Preparation validates the frozen data and tokenizer contract. The full pipeline retains stage validation; `--skip-compare` only disables the expensive final comparison.
 
-### Archive the France pilot and launch
+## 8. Evaluation and diagnostics (optional)
 
-Preserve a complete independent pilot lineage before replacing the stage checkpoints. Example for Windows PowerShell, assuming the four pilot checkpoints exist:
+These commands are useful for studying training behavior, not required for ordinary inference.
 
-```powershell
-$pilot = "checkpoints-france-pilot-" + (Get-Date -Format yyyyMMdd-HHmmss)
-New-Item -ItemType Directory -Path $pilot | Out-Null
-Copy-Item checkpoints/00_pretrained "$pilot/00_pretrained" -Recurse
-Move-Item checkpoints/01_cpt,checkpoints/02_sft,checkpoints/03_dpo -Destination $pilot
+<details>
+<summary>Inspect model quality and compare stages</summary>
 
-python scripts/run_pipeline.py --stages all --profile full --countries all --device cuda --context-length 512 --sft-epochs 1 --skip-compare
+```bash
+python scripts/validate_datasets.py all --countries FR
+python -m src.eval_termination --checkpoint checkpoints/02_sft --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
+python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo
+python -m src.eval_dpo_probe --reference-checkpoint checkpoints/02_sft --dpo-checkpoint checkpoints/03_dpo --train-data data/dpo/train.jsonl --validation-data data/dpo/validation.jsonl
+python -m src.eval_geography --device cuda --max-prompts 10
 ```
 
-The pipeline uses the pinned cached pretrained model, then fresh CPT, SFT and DPO stages (one epoch each). Prepared data is deterministic; the pipeline repeats preflight before training. `--skip-compare` skips the potentially long automatic full evaluation; it does not skip training validation. Training from an old pilot parent with world-v1 data is rejected. The actual runtime depends on packed CPT tokens, sequence lengths and hardware; the full run has not been benchmarked.
+Adjust the country scope to match prepared data. Factual and DPO evaluations require the corresponding trained stages. Assess factual accuracy, contextual humor, and natural termination separately; lexical overlap and preference margins do not establish truth. Held-out questions do not necessarily test unseen facts.
 
-After training, use a small evaluation first:
+</details>
 
-```powershell
-python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo --max-examples 100
-python -m src.infer --checkpoint checkpoints/03_dpo --device cuda --system=
+<details>
+<summary>Debug token supervision or run a small integration test</summary>
+
+```bash
+python -m pytest -q
+python -m src.debug_embeddings
+python -m src.debug_sft --checkpoints checkpoints/00_pretrained checkpoints/01_cpt checkpoints/02_sft --device cuda --audit-trainer --trainer-checkpoint checkpoints/02_sft
 ```
 
-Remove the evaluation cap to evaluate all SFT validation questions.
+For a small mechanical test, use the pipeline with `--profile test --countries FR --max-steps 3 --skip-compare` on a fresh lineage. Do not treat smoke checkpoints as trained chatbot quality.
+
+The historical single-example memorization probe tests whether SFT can learn both answer content and natural termination; it is not evidence of generalization:
+
+```bash
+python -m src.train --stage sft --checkpoint checkpoints/01_cpt --output checkpoints/02_sft_probe --train-data data/sft/train.jsonl --validation-data data/sft/train.jsonl --max-train-examples 1 --max-eval-examples 1 --max-steps 100 --learning-rate 5e-5 --device cuda --batch-size 1 --gradient-accumulation-steps 1 --context-length 512 --log-steps 10
+python -m src.eval_termination --checkpoint checkpoints/02_sft_probe --validation-data data/sft/train.jsonl --max-examples 1 --device cuda --max-new-tokens 128
+```
+
+Never use this probe as the parent of the final SFT model.
+
+</details>
+
+## 9. Why Qwen3.5 Base? The token termination problem
+
+An earlier experiment with Qwen3-0.6B-Base exposed an important distinction: learning what to answer is not the same as learning when to stop.
+
+- EOS (`<|endoftext|>`) marks the end of a text sequence. EOT (`<|im_end|>`) marks the end of a conversational turn. Training supervises the appropriate EOT token using the native chat template; inference recognizes both as stop tokens.
+- With the original Qwen3-0.6B-Base frozen output head, 291 embedding/output rows were identical, including conversation-control tokens. Identical rows produce identical logits regardless of hidden state. Each token in that group had a theoretical probability ceiling of 1/291 (about 0.34%) under the full-vocabulary softmax.
+- SFT learned ordinary answer content but struggled to emit the end-of-turn token. Increasing EOT loss weight and overfitting examples did not remove the structural constraint. A decoding length cap or repetition guard does not fix learned termination.
+- Qwen3.5 Base model cards explicitly describe training conversation-control tokens to support LoRA with frozen embeddings. We switched to this family rather than altering the frozen output head.
+
+This diagnosis concerns the tested Qwen3-0.6B checkpoint and frozen-embedding LoRA setup, not every Qwen3 model or every fine-tuning method. Selective embedding/output-head fine-tuning was not tested. Read the [full case study](docs/qwen3-base-case-study.md) for evidence and reproduction details.
+
+## 10. Repository map and configuration
+
+| Path | Purpose |
+|---|---|
+| `geography/` | Committed source snapshot, canonical datasets and audits |
+| `scripts/` | Dataset preparation, validation and training pipeline |
+| `src/` | Model loading, LoRA training, inference and evaluation |
+| `trained_models/` | Distributed trained adapter checkpoints |
+| `checkpoints/` | Local pretrained model and trained stages (Git-ignored) |
+| `data/` | Generated trainer-facing datasets (Git-ignored) |
+| `reports/` | Training and evaluation reports |
+| `tests/` | Automated tests |
+
+Common training options:
+
+| Option | Purpose / default |
+|---|---|
+| `--epochs` | Number of training passes |
+| `--learning-rate` | CPT 1e-4; SFT 5e-5; DPO 5e-6 |
+| `--context-length` | Training sequence length (512) |
+| `--batch-size` / `--gradient-accumulation-steps` | Microbatch size (1) / accumulation (8) |
+| `--lora-rank` / `--lora-alpha` | CPT adapter dimensions (16 / 32); SFT and DPO inherit the layout |
+| `--beta` | DPO preference strength (0.1) |
+
+Pipeline-specific options include `--sft-epochs`, `--sft-epoch-checkpoints` and `--overwrite-checkpoints`. The last option archives and replaces selected outputs; use it only intentionally. Individual stages support `--overwrite-checkpoint` (singular).
+
+Source and dataset regeneration are maintainer tasks; see [geography_generation/README.md](geography_generation/README.md).
+
+## 11. Relationship to FMg
+
+| Part V | Implementation |
+|---|---|
+| V.2–V.4 — Data collection, cleaning, mixtures | Geography source and prepared datasets |
+| V.5 — Continued pretraining | CPT: causal next-token loss |
+| V.6 — Post-training and PEFT | SFT, DPO and LoRA |
+| V.7 — Evaluation | Factual, termination and preference diagnostics |
+| V.8–V.9 — Inference and artifacts | Fixed-weight generation, reusable adapters and manifests |
+
+Related from-scratch examples: [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT).
+
+## Licensing
+
+Code: see [LICENSE](LICENSE). Wikidata facts: CC0. Wikipedia text and derivatives: CC BY-SA 4.0; see [article attribution and revisions](geography/knowledge/manifest.json). External models and humor sources retain their own licenses.
