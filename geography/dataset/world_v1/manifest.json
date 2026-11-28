@@ -1,0 +1,2098 @@
+{
+  "version": "world-v1",
+  "complete": true,
+  "source_commit": "8e047f2e00636cbfacebdf975134ed0c46ad9f0f",
+  "country_source_sha256": "b8b87f7b4dd27e2a83c6c12f3780a3121836a881245219ff0d2dd82d43738c08",
+  "knowledge_manifest_git_blob_sha1": "5adf90517995261a5ae53523acd6a8a553daa67f",
+  "generator_blob": "4223d263b20e2a264704300d3df2eccb94fb8ce2",
+  "country_count": 194,
+  "unchanged_pilot": "FR",
+  "shards": {
+    "shard_00.json": {
+      "git_blob_sha1": "878c699631153fc75c4a2f295265a0ac860f923b",
+      "countries": [
+        "AD",
+        "AE",
+        "AF",
+        "AG",
+        "AL",
+        "AM",
+        "AO",
+        "AR",
+        "AT",
+        "AU"
+      ]
+    },
+    "shard_01.json": {
+      "git_blob_sha1": "7fd06f5c67b96a25a7fc5140044d195b3ff08f6e",
+      "countries": [
+        "AZ",
+        "BA",
+        "BB",
+        "BD",
+        "BE",
+        "BF",
+        "BG",
+        "BH",
+        "BI",
+        "BJ"
+      ]
+    },
+    "shard_02.json": {
+      "git_blob_sha1": "e783a2ae6ada325fd9854db6523001c796758eb5",
+      "countries": [
+        "BN",
+        "BO",
+        "BR",
+        "BS",
+        "BT",
+        "BW",
+        "BY",
+        "BZ",
+        "CA",
+        "CD"
+      ]
+    },
+    "shard_03.json": {
+      "git_blob_sha1": "2a93d5d544c3463db522ab055e8d8b651d4b5743",
+      "countries": [
+        "CF",
+        "CG",
+        "CH",
+        "CI",
+        "CL",
+        "CM",
+        "CN",
+        "CO",
+        "CR",
+        "CU",
+        "CV",
+        "CY",
+        "CZ",
+        "DE"
+      ]
+    },
+    "shard_04.json": {
+      "git_blob_sha1": "37e4e618f5e18f528357307d31e52b8b95055533",
+      "countries": [
+        "DJ",
+        "DK",
+        "DM",
+        "DO",
+        "DZ",
+        "EC",
+        "EE",
+        "EG",
+        "ER",
+        "ES",
+        "ET",
+        "FI",
+        "FJ",
+        "FM"
+      ]
+    },
+    "shard_05.json": {
+      "git_blob_sha1": "d059b203675a9158d14641f1349564a317d7e36a",
+      "countries": [
+        "GA",
+        "GB",
+        "GD",
+        "GE",
+        "GH",
+        "GM",
+        "GN",
+        "GQ",
+        "GR",
+        "GT",
+        "GW",
+        "GY",
+        "HN",
+        "HR"
+      ]
+    },
+    "shard_06.json": {
+      "git_blob_sha1": "8acd2f5c8e2e29fd85a7c877beee3b859854676d",
+      "countries": [
+        "HT",
+        "HU",
+        "ID",
+        "IE",
+        "IL",
+        "IN",
+        "IQ",
+        "IR",
+        "IS",
+        "IT",
+        "JM",
+        "JO",
+        "JP",
+        "KE"
+      ]
+    },
+    "shard_07.json": {
+      "git_blob_sha1": "52222be27a9cfb814948381b29bb2cbde76f34b9",
+      "countries": [
+        "KG",
+        "KH",
+        "KI",
+        "KM",
+        "KN",
+        "KP",
+        "KR",
+        "KW",
+        "KZ",
+        "LA",
+        "LB",
+        "LC",
+        "LI",
+        "LK"
+      ]
+    },
+    "shard_08.json": {
+      "git_blob_sha1": "454408b1121d0bf85410320888d96a6ba99b53ca",
+      "countries": [
+        "LR",
+        "LS",
+        "LT",
+        "LU",
+        "LV",
+        "LY",
+        "MA",
+        "MC",
+        "MD",
+        "ME",
+        "MG",
+        "MH",
+        "MK",
+        "ML"
+      ]
+    },
+    "shard_09.json": {
+      "git_blob_sha1": "b02c80159427ac2d3bf641754d1e648ec4299313",
+      "countries": [
+        "MM",
+        "MN",
+        "MR",
+        "MT",
+        "MU",
+        "MV",
+        "MW",
+        "MX",
+        "MY",
+        "MZ",
+        "NA",
+        "NE",
+        "NG",
+        "NI"
+      ]
+    },
+    "shard_10.json": {
+      "git_blob_sha1": "33e1e2a185871666a4b7359d6a7275f42111da30",
+      "countries": [
+        "NL",
+        "NO",
+        "NP",
+        "NR",
+        "NZ",
+        "OM",
+        "PA",
+        "PE",
+        "PG",
+        "PH",
+        "PK",
+        "PL",
+        "PT",
+        "PW"
+      ]
+    },
+    "shard_11.json": {
+      "git_blob_sha1": "22ea3baaccfd1a0090323a2d9ba332e8d78f9452",
+      "countries": [
+        "PY",
+        "QA",
+        "RO",
+        "RS",
+        "RU",
+        "RW",
+        "SA",
+        "SB",
+        "SC",
+        "SD",
+        "SE",
+        "SG",
+        "SI",
+        "SK"
+      ]
+    },
+    "shard_12.json": {
+      "git_blob_sha1": "e1d10f38f7b04cf9eec79d2fece96146dbb674cc",
+      "countries": [
+        "SL",
+        "SM",
+        "SN",
+        "SO",
+        "SR",
+        "SS",
+        "ST",
+        "SV",
+        "SY",
+        "SZ",
+        "TD",
+        "TG",
+        "TH",
+        "TJ"
+      ]
+    },
+    "shard_13.json": {
+      "git_blob_sha1": "ccb826a03ec5a9e91548e003c48baee7a22a06b3",
+      "countries": [
+        "TL",
+        "TM",
+        "TN",
+        "TO",
+        "TR",
+        "TT",
+        "TV",
+        "TW",
+        "TZ",
+        "UA",
+        "UG",
+        "US",
+        "UY",
+        "UZ"
+      ]
+    },
+    "shard_14.json": {
+      "git_blob_sha1": "7279ceb464826cbb1c90bdb650c1f1d507f627f3",
+      "countries": [
+        "VC",
+        "VE",
+        "VN",
+        "VU",
+        "WS",
+        "YE",
+        "ZA",
+        "ZM",
+        "ZW"
+      ]
+    }
+  },
+  "additional_country_counts": {
+    "cpt": {
+      "train": 21515,
+      "validation": 2353
+    },
+    "sft": {
+      "train": 23686,
+      "validation": 1933,
+      "humorous_train": 14711,
+      "humorous_validation": 1100
+    },
+    "dpo": {
+      "train": 16977,
+      "validation": 1346,
+      "styles": {
+        "train": {
+          "factual_accuracy": 5994,
+          "contextual_humor": 9969,
+          "avoid_forced_humor": 1014
+        },
+        "validation": {
+          "factual_accuracy": 514,
+          "contextual_humor": 771,
+          "avoid_forced_humor": 61
+        }
+      }
+    },
+    "eval": 1193
+  },
+  "additional_country_statistics": {
+    "AD": {
+      "cpt_train": 98,
+      "cpt_validation": 12,
+      "sft_train": 98,
+      "sft_validation": 7,
+      "dpo_train": 82,
+      "dpo_validation": 7,
+      "eval": 4
+    },
+    "AE": {
+      "cpt_train": 146,
+      "cpt_validation": 20,
+      "sft_train": 152,
+      "sft_validation": 13,
+      "dpo_train": 106,
+      "dpo_validation": 11,
+      "eval": 9
+    },
+    "AF": {
+      "cpt_train": 134,
+      "cpt_validation": 19,
+      "sft_train": 148,
+      "sft_validation": 13,
+      "dpo_train": 104,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "AG": {
+      "cpt_train": 56,
+      "cpt_validation": 7,
+      "sft_train": 79,
+      "sft_validation": 7,
+      "dpo_train": 65,
+      "dpo_validation": 2,
+      "eval": 3
+    },
+    "AL": {
+      "cpt_train": 125,
+      "cpt_validation": 15,
+      "sft_train": 114,
+      "sft_validation": 9,
+      "dpo_train": 85,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "AM": {
+      "cpt_train": 143,
+      "cpt_validation": 17,
+      "sft_train": 144,
+      "sft_validation": 12,
+      "dpo_train": 108,
+      "dpo_validation": 7,
+      "eval": 7
+    },
+    "AO": {
+      "cpt_train": 126,
+      "cpt_validation": 9,
+      "sft_train": 127,
+      "sft_validation": 10,
+      "dpo_train": 90,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "AR": {
+      "cpt_train": 136,
+      "cpt_validation": 15,
+      "sft_train": 138,
+      "sft_validation": 11,
+      "dpo_train": 105,
+      "dpo_validation": 10,
+      "eval": 7
+    },
+    "AT": {
+      "cpt_train": 121,
+      "cpt_validation": 20,
+      "sft_train": 145,
+      "sft_validation": 12,
+      "dpo_train": 105,
+      "dpo_validation": 9,
+      "eval": 7
+    },
+    "AU": {
+      "cpt_train": 107,
+      "cpt_validation": 6,
+      "sft_train": 121,
+      "sft_validation": 10,
+      "dpo_train": 93,
+      "dpo_validation": 9,
+      "eval": 6
+    },
+    "AZ": {
+      "cpt_train": 103,
+      "cpt_validation": 14,
+      "sft_train": 125,
+      "sft_validation": 10,
+      "dpo_train": 92,
+      "dpo_validation": 9,
+      "eval": 6
+    },
+    "BA": {
+      "cpt_train": 152,
+      "cpt_validation": 16,
+      "sft_train": 159,
+      "sft_validation": 13,
+      "dpo_train": 118,
+      "dpo_validation": 10,
+      "eval": 8
+    },
+    "BB": {
+      "cpt_train": 106,
+      "cpt_validation": 6,
+      "sft_train": 105,
+      "sft_validation": 8,
+      "dpo_train": 84,
+      "dpo_validation": 5,
+      "eval": 6
+    },
+    "BD": {
+      "cpt_train": 89,
+      "cpt_validation": 8,
+      "sft_train": 104,
+      "sft_validation": 8,
+      "dpo_train": 76,
+      "dpo_validation": 2,
+      "eval": 5
+    },
+    "BE": {
+      "cpt_train": 96,
+      "cpt_validation": 8,
+      "sft_train": 105,
+      "sft_validation": 9,
+      "dpo_train": 81,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "BF": {
+      "cpt_train": 155,
+      "cpt_validation": 9,
+      "sft_train": 158,
+      "sft_validation": 13,
+      "dpo_train": 109,
+      "dpo_validation": 8,
+      "eval": 8
+    },
+    "BG": {
+      "cpt_train": 72,
+      "cpt_validation": 10,
+      "sft_train": 107,
+      "sft_validation": 8,
+      "dpo_train": 77,
+      "dpo_validation": 5,
+      "eval": 5
+    },
+    "BH": {
+      "cpt_train": 142,
+      "cpt_validation": 22,
+      "sft_train": 160,
+      "sft_validation": 13,
+      "dpo_train": 117,
+      "dpo_validation": 7,
+      "eval": 8
+    },
+    "BI": {
+      "cpt_train": 88,
+      "cpt_validation": 5,
+      "sft_train": 90,
+      "sft_validation": 8,
+      "dpo_train": 51,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "BJ": {
+      "cpt_train": 76,
+      "cpt_validation": 3,
+      "sft_train": 85,
+      "sft_validation": 7,
+      "dpo_train": 61,
+      "dpo_validation": 7,
+      "eval": 4
+    },
+    "BN": {
+      "cpt_train": 104,
+      "cpt_validation": 8,
+      "sft_train": 101,
+      "sft_validation": 8,
+      "dpo_train": 68,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "BO": {
+      "cpt_train": 106,
+      "cpt_validation": 12,
+      "sft_train": 130,
+      "sft_validation": 10,
+      "dpo_train": 87,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "BR": {
+      "cpt_train": 141,
+      "cpt_validation": 13,
+      "sft_train": 145,
+      "sft_validation": 12,
+      "dpo_train": 108,
+      "dpo_validation": 7,
+      "eval": 7
+    },
+    "BS": {
+      "cpt_train": 86,
+      "cpt_validation": 14,
+      "sft_train": 102,
+      "sft_validation": 9,
+      "dpo_train": 74,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "BT": {
+      "cpt_train": 123,
+      "cpt_validation": 11,
+      "sft_train": 124,
+      "sft_validation": 10,
+      "dpo_train": 98,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "BW": {
+      "cpt_train": 83,
+      "cpt_validation": 3,
+      "sft_train": 90,
+      "sft_validation": 8,
+      "dpo_train": 68,
+      "dpo_validation": 4,
+      "eval": 5
+    },
+    "BY": {
+      "cpt_train": 99,
+      "cpt_validation": 7,
+      "sft_train": 133,
+      "sft_validation": 11,
+      "dpo_train": 91,
+      "dpo_validation": 6,
+      "eval": 8
+    },
+    "BZ": {
+      "cpt_train": 150,
+      "cpt_validation": 23,
+      "sft_train": 165,
+      "sft_validation": 15,
+      "dpo_train": 112,
+      "dpo_validation": 8,
+      "eval": 8
+    },
+    "CA": {
+      "cpt_train": 88,
+      "cpt_validation": 12,
+      "sft_train": 103,
+      "sft_validation": 8,
+      "dpo_train": 69,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "CD": {
+      "cpt_train": 140,
+      "cpt_validation": 10,
+      "sft_train": 143,
+      "sft_validation": 12,
+      "dpo_train": 94,
+      "dpo_validation": 5,
+      "eval": 7
+    },
+    "CF": {
+      "cpt_train": 66,
+      "cpt_validation": 8,
+      "sft_train": 86,
+      "sft_validation": 6,
+      "dpo_train": 65,
+      "dpo_validation": 5,
+      "eval": 4
+    },
+    "CG": {
+      "cpt_train": 45,
+      "cpt_validation": 6,
+      "sft_train": 59,
+      "sft_validation": 4,
+      "dpo_train": 46,
+      "dpo_validation": 4,
+      "eval": 2
+    },
+    "CH": {
+      "cpt_train": 137,
+      "cpt_validation": 22,
+      "sft_train": 160,
+      "sft_validation": 14,
+      "dpo_train": 114,
+      "dpo_validation": 10,
+      "eval": 8
+    },
+    "CI": {
+      "cpt_train": 85,
+      "cpt_validation": 7,
+      "sft_train": 89,
+      "sft_validation": 8,
+      "dpo_train": 75,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "CL": {
+      "cpt_train": 148,
+      "cpt_validation": 18,
+      "sft_train": 164,
+      "sft_validation": 13,
+      "dpo_train": 120,
+      "dpo_validation": 9,
+      "eval": 9
+    },
+    "CM": {
+      "cpt_train": 94,
+      "cpt_validation": 10,
+      "sft_train": 101,
+      "sft_validation": 8,
+      "dpo_train": 63,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "CN": {
+      "cpt_train": 94,
+      "cpt_validation": 15,
+      "sft_train": 111,
+      "sft_validation": 9,
+      "dpo_train": 73,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "CO": {
+      "cpt_train": 128,
+      "cpt_validation": 14,
+      "sft_train": 139,
+      "sft_validation": 11,
+      "dpo_train": 107,
+      "dpo_validation": 7,
+      "eval": 8
+    },
+    "CR": {
+      "cpt_train": 79,
+      "cpt_validation": 14,
+      "sft_train": 96,
+      "sft_validation": 8,
+      "dpo_train": 75,
+      "dpo_validation": 5,
+      "eval": 4
+    },
+    "CU": {
+      "cpt_train": 125,
+      "cpt_validation": 19,
+      "sft_train": 142,
+      "sft_validation": 13,
+      "dpo_train": 100,
+      "dpo_validation": 8,
+      "eval": 8
+    },
+    "CV": {
+      "cpt_train": 77,
+      "cpt_validation": 10,
+      "sft_train": 97,
+      "sft_validation": 7,
+      "dpo_train": 86,
+      "dpo_validation": 5,
+      "eval": 5
+    },
+    "CY": {
+      "cpt_train": 137,
+      "cpt_validation": 12,
+      "sft_train": 141,
+      "sft_validation": 12,
+      "dpo_train": 113,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "CZ": {
+      "cpt_train": 131,
+      "cpt_validation": 13,
+      "sft_train": 133,
+      "sft_validation": 11,
+      "dpo_train": 103,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "DE": {
+      "cpt_train": 88,
+      "cpt_validation": 7,
+      "sft_train": 104,
+      "sft_validation": 8,
+      "dpo_train": 75,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "DJ": {
+      "cpt_train": 108,
+      "cpt_validation": 16,
+      "sft_train": 111,
+      "sft_validation": 9,
+      "dpo_train": 85,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "DK": {
+      "cpt_train": 115,
+      "cpt_validation": 15,
+      "sft_train": 131,
+      "sft_validation": 10,
+      "dpo_train": 98,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "DM": {
+      "cpt_train": 89,
+      "cpt_validation": 9,
+      "sft_train": 95,
+      "sft_validation": 7,
+      "dpo_train": 74,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "DO": {
+      "cpt_train": 141,
+      "cpt_validation": 20,
+      "sft_train": 142,
+      "sft_validation": 13,
+      "dpo_train": 94,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "DZ": {
+      "cpt_train": 111,
+      "cpt_validation": 18,
+      "sft_train": 119,
+      "sft_validation": 11,
+      "dpo_train": 94,
+      "dpo_validation": 9,
+      "eval": 7
+    },
+    "EC": {
+      "cpt_train": 130,
+      "cpt_validation": 14,
+      "sft_train": 138,
+      "sft_validation": 11,
+      "dpo_train": 93,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "EE": {
+      "cpt_train": 148,
+      "cpt_validation": 21,
+      "sft_train": 177,
+      "sft_validation": 16,
+      "dpo_train": 120,
+      "dpo_validation": 12,
+      "eval": 9
+    },
+    "EG": {
+      "cpt_train": 167,
+      "cpt_validation": 23,
+      "sft_train": 180,
+      "sft_validation": 15,
+      "dpo_train": 120,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "ER": {
+      "cpt_train": 124,
+      "cpt_validation": 20,
+      "sft_train": 130,
+      "sft_validation": 10,
+      "dpo_train": 95,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "ES": {
+      "cpt_train": 164,
+      "cpt_validation": 16,
+      "sft_train": 159,
+      "sft_validation": 14,
+      "dpo_train": 106,
+      "dpo_validation": 11,
+      "eval": 8
+    },
+    "ET": {
+      "cpt_train": 142,
+      "cpt_validation": 14,
+      "sft_train": 160,
+      "sft_validation": 14,
+      "dpo_train": 120,
+      "dpo_validation": 11,
+      "eval": 9
+    },
+    "FI": {
+      "cpt_train": 145,
+      "cpt_validation": 12,
+      "sft_train": 147,
+      "sft_validation": 12,
+      "dpo_train": 104,
+      "dpo_validation": 6,
+      "eval": 7
+    },
+    "FJ": {
+      "cpt_train": 113,
+      "cpt_validation": 17,
+      "sft_train": 132,
+      "sft_validation": 12,
+      "dpo_train": 94,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "FM": {
+      "cpt_train": 41,
+      "cpt_validation": 3,
+      "sft_train": 55,
+      "sft_validation": 5,
+      "dpo_train": 45,
+      "dpo_validation": 4,
+      "eval": 3
+    },
+    "GA": {
+      "cpt_train": 68,
+      "cpt_validation": 11,
+      "sft_train": 87,
+      "sft_validation": 6,
+      "dpo_train": 67,
+      "dpo_validation": 5,
+      "eval": 4
+    },
+    "GB": {
+      "cpt_train": 147,
+      "cpt_validation": 15,
+      "sft_train": 178,
+      "sft_validation": 15,
+      "dpo_train": 120,
+      "dpo_validation": 10,
+      "eval": 8
+    },
+    "GD": {
+      "cpt_train": 75,
+      "cpt_validation": 11,
+      "sft_train": 99,
+      "sft_validation": 8,
+      "dpo_train": 72,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "GE": {
+      "cpt_train": 135,
+      "cpt_validation": 15,
+      "sft_train": 152,
+      "sft_validation": 12,
+      "dpo_train": 110,
+      "dpo_validation": 8,
+      "eval": 9
+    },
+    "GH": {
+      "cpt_train": 71,
+      "cpt_validation": 10,
+      "sft_train": 86,
+      "sft_validation": 6,
+      "dpo_train": 57,
+      "dpo_validation": 3,
+      "eval": 4
+    },
+    "GM": {
+      "cpt_train": 88,
+      "cpt_validation": 16,
+      "sft_train": 116,
+      "sft_validation": 9,
+      "dpo_train": 82,
+      "dpo_validation": 3,
+      "eval": 6
+    },
+    "GN": {
+      "cpt_train": 75,
+      "cpt_validation": 9,
+      "sft_train": 93,
+      "sft_validation": 8,
+      "dpo_train": 60,
+      "dpo_validation": 7,
+      "eval": 4
+    },
+    "GQ": {
+      "cpt_train": 85,
+      "cpt_validation": 6,
+      "sft_train": 102,
+      "sft_validation": 9,
+      "dpo_train": 79,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "GR": {
+      "cpt_train": 149,
+      "cpt_validation": 19,
+      "sft_train": 168,
+      "sft_validation": 14,
+      "dpo_train": 120,
+      "dpo_validation": 11,
+      "eval": 8
+    },
+    "GT": {
+      "cpt_train": 152,
+      "cpt_validation": 15,
+      "sft_train": 141,
+      "sft_validation": 11,
+      "dpo_train": 86,
+      "dpo_validation": 7,
+      "eval": 8
+    },
+    "GW": {
+      "cpt_train": 69,
+      "cpt_validation": 10,
+      "sft_train": 83,
+      "sft_validation": 7,
+      "dpo_train": 55,
+      "dpo_validation": 6,
+      "eval": 4
+    },
+    "GY": {
+      "cpt_train": 77,
+      "cpt_validation": 13,
+      "sft_train": 86,
+      "sft_validation": 7,
+      "dpo_train": 69,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "HN": {
+      "cpt_train": 112,
+      "cpt_validation": 11,
+      "sft_train": 116,
+      "sft_validation": 9,
+      "dpo_train": 82,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "HR": {
+      "cpt_train": 90,
+      "cpt_validation": 15,
+      "sft_train": 111,
+      "sft_validation": 9,
+      "dpo_train": 86,
+      "dpo_validation": 5,
+      "eval": 6
+    },
+    "HT": {
+      "cpt_train": 136,
+      "cpt_validation": 16,
+      "sft_train": 155,
+      "sft_validation": 14,
+      "dpo_train": 104,
+      "dpo_validation": 7,
+      "eval": 8
+    },
+    "HU": {
+      "cpt_train": 102,
+      "cpt_validation": 10,
+      "sft_train": 113,
+      "sft_validation": 9,
+      "dpo_train": 74,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "ID": {
+      "cpt_train": 89,
+      "cpt_validation": 16,
+      "sft_train": 97,
+      "sft_validation": 7,
+      "dpo_train": 76,
+      "dpo_validation": 7,
+      "eval": 4
+    },
+    "IE": {
+      "cpt_train": 125,
+      "cpt_validation": 5,
+      "sft_train": 141,
+      "sft_validation": 12,
+      "dpo_train": 100,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "IL": {
+      "cpt_train": 133,
+      "cpt_validation": 15,
+      "sft_train": 149,
+      "sft_validation": 13,
+      "dpo_train": 97,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "IN": {
+      "cpt_train": 89,
+      "cpt_validation": 10,
+      "sft_train": 98,
+      "sft_validation": 8,
+      "dpo_train": 78,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "IQ": {
+      "cpt_train": 116,
+      "cpt_validation": 11,
+      "sft_train": 126,
+      "sft_validation": 11,
+      "dpo_train": 78,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "IR": {
+      "cpt_train": 157,
+      "cpt_validation": 19,
+      "sft_train": 161,
+      "sft_validation": 13,
+      "dpo_train": 94,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "IS": {
+      "cpt_train": 126,
+      "cpt_validation": 18,
+      "sft_train": 150,
+      "sft_validation": 12,
+      "dpo_train": 117,
+      "dpo_validation": 9,
+      "eval": 7
+    },
+    "IT": {
+      "cpt_train": 163,
+      "cpt_validation": 12,
+      "sft_train": 168,
+      "sft_validation": 15,
+      "dpo_train": 120,
+      "dpo_validation": 8,
+      "eval": 8
+    },
+    "JM": {
+      "cpt_train": 121,
+      "cpt_validation": 13,
+      "sft_train": 137,
+      "sft_validation": 11,
+      "dpo_train": 105,
+      "dpo_validation": 9,
+      "eval": 7
+    },
+    "JO": {
+      "cpt_train": 103,
+      "cpt_validation": 10,
+      "sft_train": 118,
+      "sft_validation": 9,
+      "dpo_train": 87,
+      "dpo_validation": 4,
+      "eval": 7
+    },
+    "JP": {
+      "cpt_train": 80,
+      "cpt_validation": 11,
+      "sft_train": 108,
+      "sft_validation": 8,
+      "dpo_train": 76,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "KE": {
+      "cpt_train": 162,
+      "cpt_validation": 14,
+      "sft_train": 171,
+      "sft_validation": 14,
+      "dpo_train": 120,
+      "dpo_validation": 11,
+      "eval": 8
+    },
+    "KG": {
+      "cpt_train": 99,
+      "cpt_validation": 10,
+      "sft_train": 106,
+      "sft_validation": 8,
+      "dpo_train": 75,
+      "dpo_validation": 4,
+      "eval": 6
+    },
+    "KH": {
+      "cpt_train": 100,
+      "cpt_validation": 17,
+      "sft_train": 114,
+      "sft_validation": 9,
+      "dpo_train": 76,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "KI": {
+      "cpt_train": 113,
+      "cpt_validation": 11,
+      "sft_train": 117,
+      "sft_validation": 9,
+      "dpo_train": 99,
+      "dpo_validation": 5,
+      "eval": 6
+    },
+    "KM": {
+      "cpt_train": 65,
+      "cpt_validation": 3,
+      "sft_train": 75,
+      "sft_validation": 6,
+      "dpo_train": 61,
+      "dpo_validation": 5,
+      "eval": 3
+    },
+    "KN": {
+      "cpt_train": 61,
+      "cpt_validation": 10,
+      "sft_train": 77,
+      "sft_validation": 7,
+      "dpo_train": 61,
+      "dpo_validation": 5,
+      "eval": 3
+    },
+    "KP": {
+      "cpt_train": 88,
+      "cpt_validation": 9,
+      "sft_train": 111,
+      "sft_validation": 9,
+      "dpo_train": 68,
+      "dpo_validation": 5,
+      "eval": 5
+    },
+    "KR": {
+      "cpt_train": 127,
+      "cpt_validation": 12,
+      "sft_train": 140,
+      "sft_validation": 11,
+      "dpo_train": 94,
+      "dpo_validation": 8,
+      "eval": 8
+    },
+    "KW": {
+      "cpt_train": 136,
+      "cpt_validation": 20,
+      "sft_train": 139,
+      "sft_validation": 11,
+      "dpo_train": 101,
+      "dpo_validation": 4,
+      "eval": 7
+    },
+    "KZ": {
+      "cpt_train": 165,
+      "cpt_validation": 18,
+      "sft_train": 165,
+      "sft_validation": 14,
+      "dpo_train": 120,
+      "dpo_validation": 12,
+      "eval": 8
+    },
+    "LA": {
+      "cpt_train": 64,
+      "cpt_validation": 5,
+      "sft_train": 70,
+      "sft_validation": 6,
+      "dpo_train": 51,
+      "dpo_validation": 5,
+      "eval": 3
+    },
+    "LB": {
+      "cpt_train": 130,
+      "cpt_validation": 14,
+      "sft_train": 133,
+      "sft_validation": 11,
+      "dpo_train": 82,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "LC": {
+      "cpt_train": 56,
+      "cpt_validation": 6,
+      "sft_train": 82,
+      "sft_validation": 6,
+      "dpo_train": 62,
+      "dpo_validation": 5,
+      "eval": 4
+    },
+    "LI": {
+      "cpt_train": 107,
+      "cpt_validation": 10,
+      "sft_train": 100,
+      "sft_validation": 8,
+      "dpo_train": 76,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "LK": {
+      "cpt_train": 115,
+      "cpt_validation": 13,
+      "sft_train": 121,
+      "sft_validation": 11,
+      "dpo_train": 96,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "LR": {
+      "cpt_train": 123,
+      "cpt_validation": 12,
+      "sft_train": 133,
+      "sft_validation": 11,
+      "dpo_train": 87,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "LS": {
+      "cpt_train": 64,
+      "cpt_validation": 7,
+      "sft_train": 78,
+      "sft_validation": 6,
+      "dpo_train": 53,
+      "dpo_validation": 4,
+      "eval": 4
+    },
+    "LT": {
+      "cpt_train": 137,
+      "cpt_validation": 15,
+      "sft_train": 137,
+      "sft_validation": 11,
+      "dpo_train": 106,
+      "dpo_validation": 8,
+      "eval": 8
+    },
+    "LU": {
+      "cpt_train": 100,
+      "cpt_validation": 13,
+      "sft_train": 117,
+      "sft_validation": 9,
+      "dpo_train": 84,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "LV": {
+      "cpt_train": 125,
+      "cpt_validation": 15,
+      "sft_train": 129,
+      "sft_validation": 10,
+      "dpo_train": 98,
+      "dpo_validation": 10,
+      "eval": 6
+    },
+    "LY": {
+      "cpt_train": 119,
+      "cpt_validation": 13,
+      "sft_train": 132,
+      "sft_validation": 12,
+      "dpo_train": 98,
+      "dpo_validation": 6,
+      "eval": 8
+    },
+    "MA": {
+      "cpt_train": 129,
+      "cpt_validation": 13,
+      "sft_train": 139,
+      "sft_validation": 11,
+      "dpo_train": 108,
+      "dpo_validation": 10,
+      "eval": 8
+    },
+    "MC": {
+      "cpt_train": 99,
+      "cpt_validation": 10,
+      "sft_train": 109,
+      "sft_validation": 10,
+      "dpo_train": 87,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "MD": {
+      "cpt_train": 116,
+      "cpt_validation": 7,
+      "sft_train": 131,
+      "sft_validation": 10,
+      "dpo_train": 100,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "ME": {
+      "cpt_train": 101,
+      "cpt_validation": 9,
+      "sft_train": 107,
+      "sft_validation": 8,
+      "dpo_train": 74,
+      "dpo_validation": 5,
+      "eval": 6
+    },
+    "MG": {
+      "cpt_train": 142,
+      "cpt_validation": 9,
+      "sft_train": 151,
+      "sft_validation": 12,
+      "dpo_train": 109,
+      "dpo_validation": 7,
+      "eval": 8
+    },
+    "MH": {
+      "cpt_train": 100,
+      "cpt_validation": 7,
+      "sft_train": 99,
+      "sft_validation": 8,
+      "dpo_train": 83,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "MK": {
+      "cpt_train": 92,
+      "cpt_validation": 14,
+      "sft_train": 115,
+      "sft_validation": 9,
+      "dpo_train": 82,
+      "dpo_validation": 4,
+      "eval": 5
+    },
+    "ML": {
+      "cpt_train": 96,
+      "cpt_validation": 10,
+      "sft_train": 116,
+      "sft_validation": 9,
+      "dpo_train": 74,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "MM": {
+      "cpt_train": 132,
+      "cpt_validation": 11,
+      "sft_train": 146,
+      "sft_validation": 13,
+      "dpo_train": 83,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "MN": {
+      "cpt_train": 94,
+      "cpt_validation": 11,
+      "sft_train": 111,
+      "sft_validation": 9,
+      "dpo_train": 79,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "MR": {
+      "cpt_train": 94,
+      "cpt_validation": 8,
+      "sft_train": 95,
+      "sft_validation": 7,
+      "dpo_train": 56,
+      "dpo_validation": 4,
+      "eval": 4
+    },
+    "MT": {
+      "cpt_train": 106,
+      "cpt_validation": 10,
+      "sft_train": 107,
+      "sft_validation": 8,
+      "dpo_train": 77,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "MU": {
+      "cpt_train": 150,
+      "cpt_validation": 14,
+      "sft_train": 140,
+      "sft_validation": 11,
+      "dpo_train": 114,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "MV": {
+      "cpt_train": 128,
+      "cpt_validation": 16,
+      "sft_train": 127,
+      "sft_validation": 10,
+      "dpo_train": 101,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "MW": {
+      "cpt_train": 62,
+      "cpt_validation": 8,
+      "sft_train": 78,
+      "sft_validation": 6,
+      "dpo_train": 59,
+      "dpo_validation": 4,
+      "eval": 3
+    },
+    "MX": {
+      "cpt_train": 138,
+      "cpt_validation": 12,
+      "sft_train": 151,
+      "sft_validation": 12,
+      "dpo_train": 114,
+      "dpo_validation": 9,
+      "eval": 7
+    },
+    "MY": {
+      "cpt_train": 70,
+      "cpt_validation": 12,
+      "sft_train": 89,
+      "sft_validation": 7,
+      "dpo_train": 67,
+      "dpo_validation": 4,
+      "eval": 4
+    },
+    "MZ": {
+      "cpt_train": 80,
+      "cpt_validation": 14,
+      "sft_train": 93,
+      "sft_validation": 7,
+      "dpo_train": 66,
+      "dpo_validation": 4,
+      "eval": 4
+    },
+    "NA": {
+      "cpt_train": 113,
+      "cpt_validation": 12,
+      "sft_train": 126,
+      "sft_validation": 10,
+      "dpo_train": 87,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "NE": {
+      "cpt_train": 83,
+      "cpt_validation": 11,
+      "sft_train": 107,
+      "sft_validation": 8,
+      "dpo_train": 65,
+      "dpo_validation": 3,
+      "eval": 5
+    },
+    "NG": {
+      "cpt_train": 144,
+      "cpt_validation": 11,
+      "sft_train": 155,
+      "sft_validation": 12,
+      "dpo_train": 102,
+      "dpo_validation": 6,
+      "eval": 9
+    },
+    "NI": {
+      "cpt_train": 150,
+      "cpt_validation": 20,
+      "sft_train": 169,
+      "sft_validation": 14,
+      "dpo_train": 112,
+      "dpo_validation": 7,
+      "eval": 8
+    },
+    "NL": {
+      "cpt_train": 65,
+      "cpt_validation": 4,
+      "sft_train": 66,
+      "sft_validation": 5,
+      "dpo_train": 45,
+      "dpo_validation": 3,
+      "eval": 3
+    },
+    "NO": {
+      "cpt_train": 179,
+      "cpt_validation": 17,
+      "sft_train": 185,
+      "sft_validation": 15,
+      "dpo_train": 120,
+      "dpo_validation": 12,
+      "eval": 8
+    },
+    "NP": {
+      "cpt_train": 98,
+      "cpt_validation": 7,
+      "sft_train": 109,
+      "sft_validation": 8,
+      "dpo_train": 74,
+      "dpo_validation": 7,
+      "eval": 5
+    },
+    "NR": {
+      "cpt_train": 59,
+      "cpt_validation": 3,
+      "sft_train": 74,
+      "sft_validation": 6,
+      "dpo_train": 58,
+      "dpo_validation": 6,
+      "eval": 3
+    },
+    "NZ": {
+      "cpt_train": 88,
+      "cpt_validation": 5,
+      "sft_train": 104,
+      "sft_validation": 8,
+      "dpo_train": 84,
+      "dpo_validation": 8,
+      "eval": 5
+    },
+    "OM": {
+      "cpt_train": 127,
+      "cpt_validation": 18,
+      "sft_train": 137,
+      "sft_validation": 11,
+      "dpo_train": 90,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "PA": {
+      "cpt_train": 108,
+      "cpt_validation": 22,
+      "sft_train": 121,
+      "sft_validation": 11,
+      "dpo_train": 95,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "PE": {
+      "cpt_train": 129,
+      "cpt_validation": 9,
+      "sft_train": 131,
+      "sft_validation": 11,
+      "dpo_train": 96,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "PG": {
+      "cpt_train": 93,
+      "cpt_validation": 8,
+      "sft_train": 99,
+      "sft_validation": 9,
+      "dpo_train": 76,
+      "dpo_validation": 8,
+      "eval": 5
+    },
+    "PH": {
+      "cpt_train": 105,
+      "cpt_validation": 13,
+      "sft_train": 130,
+      "sft_validation": 11,
+      "dpo_train": 98,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "PK": {
+      "cpt_train": 126,
+      "cpt_validation": 16,
+      "sft_train": 128,
+      "sft_validation": 10,
+      "dpo_train": 84,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "PL": {
+      "cpt_train": 126,
+      "cpt_validation": 6,
+      "sft_train": 133,
+      "sft_validation": 12,
+      "dpo_train": 92,
+      "dpo_validation": 6,
+      "eval": 8
+    },
+    "PT": {
+      "cpt_train": 84,
+      "cpt_validation": 7,
+      "sft_train": 97,
+      "sft_validation": 7,
+      "dpo_train": 74,
+      "dpo_validation": 3,
+      "eval": 4
+    },
+    "PW": {
+      "cpt_train": 54,
+      "cpt_validation": 4,
+      "sft_train": 64,
+      "sft_validation": 4,
+      "dpo_train": 52,
+      "dpo_validation": 4,
+      "eval": 2
+    },
+    "PY": {
+      "cpt_train": 100,
+      "cpt_validation": 9,
+      "sft_train": 103,
+      "sft_validation": 9,
+      "dpo_train": 81,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "QA": {
+      "cpt_train": 124,
+      "cpt_validation": 10,
+      "sft_train": 143,
+      "sft_validation": 12,
+      "dpo_train": 99,
+      "dpo_validation": 9,
+      "eval": 7
+    },
+    "RO": {
+      "cpt_train": 96,
+      "cpt_validation": 16,
+      "sft_train": 119,
+      "sft_validation": 9,
+      "dpo_train": 86,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "RS": {
+      "cpt_train": 163,
+      "cpt_validation": 18,
+      "sft_train": 171,
+      "sft_validation": 15,
+      "dpo_train": 120,
+      "dpo_validation": 12,
+      "eval": 8
+    },
+    "RU": {
+      "cpt_train": 136,
+      "cpt_validation": 16,
+      "sft_train": 161,
+      "sft_validation": 13,
+      "dpo_train": 101,
+      "dpo_validation": 8,
+      "eval": 9
+    },
+    "RW": {
+      "cpt_train": 99,
+      "cpt_validation": 6,
+      "sft_train": 119,
+      "sft_validation": 9,
+      "dpo_train": 86,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "SA": {
+      "cpt_train": 128,
+      "cpt_validation": 21,
+      "sft_train": 149,
+      "sft_validation": 12,
+      "dpo_train": 103,
+      "dpo_validation": 7,
+      "eval": 8
+    },
+    "SB": {
+      "cpt_train": 94,
+      "cpt_validation": 13,
+      "sft_train": 121,
+      "sft_validation": 10,
+      "dpo_train": 91,
+      "dpo_validation": 9,
+      "eval": 6
+    },
+    "SC": {
+      "cpt_train": 88,
+      "cpt_validation": 5,
+      "sft_train": 91,
+      "sft_validation": 7,
+      "dpo_train": 73,
+      "dpo_validation": 6,
+      "eval": 4
+    },
+    "SD": {
+      "cpt_train": 138,
+      "cpt_validation": 9,
+      "sft_train": 140,
+      "sft_validation": 11,
+      "dpo_train": 71,
+      "dpo_validation": 7,
+      "eval": 7
+    },
+    "SE": {
+      "cpt_train": 151,
+      "cpt_validation": 17,
+      "sft_train": 153,
+      "sft_validation": 13,
+      "dpo_train": 120,
+      "dpo_validation": 10,
+      "eval": 9
+    },
+    "SG": {
+      "cpt_train": 100,
+      "cpt_validation": 11,
+      "sft_train": 113,
+      "sft_validation": 9,
+      "dpo_train": 89,
+      "dpo_validation": 5,
+      "eval": 5
+    },
+    "SI": {
+      "cpt_train": 158,
+      "cpt_validation": 18,
+      "sft_train": 194,
+      "sft_validation": 17,
+      "dpo_train": 120,
+      "dpo_validation": 12,
+      "eval": 8
+    },
+    "SK": {
+      "cpt_train": 172,
+      "cpt_validation": 12,
+      "sft_train": 167,
+      "sft_validation": 15,
+      "dpo_train": 116,
+      "dpo_validation": 10,
+      "eval": 9
+    },
+    "SL": {
+      "cpt_train": 181,
+      "cpt_validation": 19,
+      "sft_train": 181,
+      "sft_validation": 15,
+      "dpo_train": 106,
+      "dpo_validation": 5,
+      "eval": 8
+    },
+    "SM": {
+      "cpt_train": 69,
+      "cpt_validation": 5,
+      "sft_train": 82,
+      "sft_validation": 6,
+      "dpo_train": 60,
+      "dpo_validation": 5,
+      "eval": 4
+    },
+    "SN": {
+      "cpt_train": 79,
+      "cpt_validation": 6,
+      "sft_train": 88,
+      "sft_validation": 7,
+      "dpo_train": 64,
+      "dpo_validation": 5,
+      "eval": 4
+    },
+    "SO": {
+      "cpt_train": 158,
+      "cpt_validation": 17,
+      "sft_train": 146,
+      "sft_validation": 13,
+      "dpo_train": 105,
+      "dpo_validation": 7,
+      "eval": 7
+    },
+    "SR": {
+      "cpt_train": 83,
+      "cpt_validation": 13,
+      "sft_train": 106,
+      "sft_validation": 8,
+      "dpo_train": 91,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "SS": {
+      "cpt_train": 124,
+      "cpt_validation": 15,
+      "sft_train": 134,
+      "sft_validation": 11,
+      "dpo_train": 73,
+      "dpo_validation": 8,
+      "eval": 8
+    },
+    "ST": {
+      "cpt_train": 85,
+      "cpt_validation": 10,
+      "sft_train": 96,
+      "sft_validation": 7,
+      "dpo_train": 75,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "SV": {
+      "cpt_train": 132,
+      "cpt_validation": 15,
+      "sft_train": 134,
+      "sft_validation": 11,
+      "dpo_train": 97,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "SY": {
+      "cpt_train": 141,
+      "cpt_validation": 11,
+      "sft_train": 141,
+      "sft_validation": 11,
+      "dpo_train": 79,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "SZ": {
+      "cpt_train": 75,
+      "cpt_validation": 6,
+      "sft_train": 78,
+      "sft_validation": 6,
+      "dpo_train": 60,
+      "dpo_validation": 4,
+      "eval": 4
+    },
+    "TD": {
+      "cpt_train": 69,
+      "cpt_validation": 8,
+      "sft_train": 85,
+      "sft_validation": 6,
+      "dpo_train": 60,
+      "dpo_validation": 4,
+      "eval": 5
+    },
+    "TG": {
+      "cpt_train": 80,
+      "cpt_validation": 8,
+      "sft_train": 90,
+      "sft_validation": 7,
+      "dpo_train": 55,
+      "dpo_validation": 4,
+      "eval": 4
+    },
+    "TH": {
+      "cpt_train": 133,
+      "cpt_validation": 11,
+      "sft_train": 138,
+      "sft_validation": 12,
+      "dpo_train": 99,
+      "dpo_validation": 5,
+      "eval": 8
+    },
+    "TJ": {
+      "cpt_train": 99,
+      "cpt_validation": 8,
+      "sft_train": 103,
+      "sft_validation": 8,
+      "dpo_train": 76,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "TL": {
+      "cpt_train": 62,
+      "cpt_validation": 5,
+      "sft_train": 72,
+      "sft_validation": 5,
+      "dpo_train": 55,
+      "dpo_validation": 5,
+      "eval": 3
+    },
+    "TM": {
+      "cpt_train": 107,
+      "cpt_validation": 12,
+      "sft_train": 117,
+      "sft_validation": 10,
+      "dpo_train": 78,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "TN": {
+      "cpt_train": 127,
+      "cpt_validation": 7,
+      "sft_train": 122,
+      "sft_validation": 10,
+      "dpo_train": 86,
+      "dpo_validation": 7,
+      "eval": 6
+    },
+    "TO": {
+      "cpt_train": 83,
+      "cpt_validation": 6,
+      "sft_train": 89,
+      "sft_validation": 7,
+      "dpo_train": 67,
+      "dpo_validation": 6,
+      "eval": 5
+    },
+    "TR": {
+      "cpt_train": 109,
+      "cpt_validation": 9,
+      "sft_train": 121,
+      "sft_validation": 10,
+      "dpo_train": 80,
+      "dpo_validation": 6,
+      "eval": 7
+    },
+    "TT": {
+      "cpt_train": 144,
+      "cpt_validation": 15,
+      "sft_train": 160,
+      "sft_validation": 13,
+      "dpo_train": 120,
+      "dpo_validation": 12,
+      "eval": 8
+    },
+    "TV": {
+      "cpt_train": 148,
+      "cpt_validation": 15,
+      "sft_train": 148,
+      "sft_validation": 12,
+      "dpo_train": 120,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "TW": {
+      "cpt_train": 128,
+      "cpt_validation": 17,
+      "sft_train": 152,
+      "sft_validation": 13,
+      "dpo_train": 111,
+      "dpo_validation": 12,
+      "eval": 9
+    },
+    "TZ": {
+      "cpt_train": 137,
+      "cpt_validation": 21,
+      "sft_train": 161,
+      "sft_validation": 14,
+      "dpo_train": 118,
+      "dpo_validation": 10,
+      "eval": 9
+    },
+    "UA": {
+      "cpt_train": 133,
+      "cpt_validation": 21,
+      "sft_train": 143,
+      "sft_validation": 11,
+      "dpo_train": 87,
+      "dpo_validation": 4,
+      "eval": 7
+    },
+    "UG": {
+      "cpt_train": 147,
+      "cpt_validation": 14,
+      "sft_train": 142,
+      "sft_validation": 12,
+      "dpo_train": 94,
+      "dpo_validation": 9,
+      "eval": 8
+    },
+    "US": {
+      "cpt_train": 123,
+      "cpt_validation": 21,
+      "sft_train": 154,
+      "sft_validation": 13,
+      "dpo_train": 113,
+      "dpo_validation": 7,
+      "eval": 9
+    },
+    "UY": {
+      "cpt_train": 90,
+      "cpt_validation": 14,
+      "sft_train": 115,
+      "sft_validation": 9,
+      "dpo_train": 91,
+      "dpo_validation": 8,
+      "eval": 5
+    },
+    "UZ": {
+      "cpt_train": 134,
+      "cpt_validation": 14,
+      "sft_train": 142,
+      "sft_validation": 12,
+      "dpo_train": 106,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "VC": {
+      "cpt_train": 61,
+      "cpt_validation": 7,
+      "sft_train": 80,
+      "sft_validation": 6,
+      "dpo_train": 59,
+      "dpo_validation": 4,
+      "eval": 3
+    },
+    "VE": {
+      "cpt_train": 155,
+      "cpt_validation": 15,
+      "sft_train": 157,
+      "sft_validation": 13,
+      "dpo_train": 113,
+      "dpo_validation": 11,
+      "eval": 9
+    },
+    "VN": {
+      "cpt_train": 78,
+      "cpt_validation": 9,
+      "sft_train": 98,
+      "sft_validation": 8,
+      "dpo_train": 74,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "VU": {
+      "cpt_train": 104,
+      "cpt_validation": 14,
+      "sft_train": 126,
+      "sft_validation": 10,
+      "dpo_train": 105,
+      "dpo_validation": 8,
+      "eval": 6
+    },
+    "WS": {
+      "cpt_train": 102,
+      "cpt_validation": 15,
+      "sft_train": 118,
+      "sft_validation": 10,
+      "dpo_train": 99,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "YE": {
+      "cpt_train": 121,
+      "cpt_validation": 15,
+      "sft_train": 115,
+      "sft_validation": 10,
+      "dpo_train": 80,
+      "dpo_validation": 6,
+      "eval": 6
+    },
+    "ZA": {
+      "cpt_train": 122,
+      "cpt_validation": 14,
+      "sft_train": 130,
+      "sft_validation": 10,
+      "dpo_train": 98,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "ZM": {
+      "cpt_train": 111,
+      "cpt_validation": 8,
+      "sft_train": 126,
+      "sft_validation": 11,
+      "dpo_train": 86,
+      "dpo_validation": 8,
+      "eval": 7
+    },
+    "ZW": {
+      "cpt_train": 122,
+      "cpt_validation": 8,
+      "sft_train": 129,
+      "sft_validation": 10,
+      "dpo_train": 90,
+      "dpo_validation": 9,
+      "eval": 6
+    }
+  },
+  "review_status": "automatically_generated_not_human_reviewed",
+  "validation": {
+    "normalized_question_duplicates": 0,
+    "supervised_fact_split_overlap": 0,
+    "source_paragraph_split_overlap": 0,
+    "missing_stage_splits": 0,
+    "preference_structure_errors": 0,
+    "tokenizer_validation": "required locally with pinned Qwen tokenizer"
+  },
+  "notes": [
+    "193 countries use compact frozen source-grounded extracts; France retains the original pilot files.",
+    "Up to 240 unique training facts and 120 DPO pairs per country, limited by available source-backed candidates.",
+    "Humor is template-based contextual commentary, not independently rated. Actual preference ratios vary with eligible source facts.",
+    "CPT and pretrained knowledge may include held-out supervised facts. The separate France eval set remains prompt-held-out, not necessarily fact-held-out."
+  ],
+  "total_counts_including_france": {
+    "cpt": {
+      "train": 21682,
+      "validation": 2369
+    },
+    "sft": {
+      "train": 24926,
+      "validation": 2018,
+      "humorous_train": 15703,
+      "humorous_validation": 1168
+    },
+    "dpo": {
+      "train": 17220,
+      "validation": 1363,
+      "styles": {
+        "train": {
+          "factual_accuracy": 6054,
+          "contextual_humor": 10091,
+          "avoid_forced_humor": 1075
+        },
+        "validation": {
+          "factual_accuracy": 519,
+          "contextual_humor": 779,
+          "avoid_forced_humor": 65
+        }
+      }
+    },
+    "eval": 1209
+  },
+  "france_pilot_git_blobs": {
+    "cpt": "0c2ac632b364ecd6660c7c27d52bee400a8c3821",
+    "sft": "5f3006b8b444e7869a277f3bb2d3fd192e083ebd",
+    "dpo": "5c3fe0ba26982ea73f298ccd6f424a68f5e952",
+    "eval": "f0da0d0dd9dc3728b92dcbccaa7c3306bb81bd21"
+  }
+}

@@ -1,0 +1,15 @@
+sampleLLM — France DPO adapter
+Copyright (c) 2026 Tuan Anh (original adapter contributions)
+
+Based on Qwen/Qwen3.5-2B-Base:
+https://huggingface.co/Qwen/Qwen3.5-2B-Base
+Upstream license: https://huggingface.co/Qwen/Qwen3.5-2B-Base/blob/main/LICENSE
+
+Changes: cumulative LoRA adaptation by continued pretraining (CPT),
+supervised fine-tuning (SFT), and direct preference optimization (DPO).
+Bundled Qwen tokenizer assets retain upstream Apache-2.0 terms.
+The pretrained backbone is downloaded separately.
+
+Training data includes Wikipedia-derived material (CC BY-SA 4.0).
+See ../../THIRD_PARTY_LICENSES.md and ../../geography/knowledge/manifest.json
+for data attribution, license scope and limitations.

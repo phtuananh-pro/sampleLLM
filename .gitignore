@@ -1,0 +1,54 @@
+# Private files
+instructions/*
+# Generated training datasets; the canonical country index and Wikipedia snapshot remain committed.
+data/
+
+# Downloaded Qwen weights and learned adapter checkpoints
+# Legacy local tokenizer from old random-init experiments (never commit)
+tokenizer/
+checkpoints/*
+checkpoints-qwen3-0.6b-*/
+!checkpoints/.gitkeep
+reports/
+artifacts/
+.trainer-*/
+**/.trainer-*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual env
+.venv/
+.venv-cpu/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Test and tool caches
+.pytest_cache/
+.pt2/
+.pytest-temp*/
+.coverage
+htmlcov/
+.huggingface/
+
+# PyTorch checkpoints
+*.pt
+*.pth
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Country-index regeneration is intentionally not part of this repo.

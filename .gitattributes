@@ -1,0 +1,11 @@
+# Cross-platform text files
+* text=auto eol=lf
+
+# Preserve frozen datasets and model artifacts
+geography/** -text
+trained_models/** -text
+
+# Binary files
+*.safetensors binary
+*.bin binary
+*.pt binary
