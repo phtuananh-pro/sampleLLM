@@ -31,8 +31,7 @@ Frontier Models guide itself.
 The distributed sampleLLM LoRA adapter weights are licensed under Apache-2.0
 to the extent of the project author's rights. Bundled Qwen tokenizer assets
 retain their upstream Apache-2.0 license. Wikipedia text and copyrightable
-adaptations remain CC BY-SA 4.0; Wikidata data is CC0. Imported humor material
-retains its source license and attribution requirements.
+adaptations remain CC BY-SA 4.0; Wikidata data is CC0. Any third-party material retains its source license and attribution requirements.
 
 See THIRD_PARTY_LICENSES.md for the component-specific terms, attribution,
 and limitations, and trained_models/03_dpo_FR/LICENSE for Apache-2.0.

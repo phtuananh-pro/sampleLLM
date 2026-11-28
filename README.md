@@ -1,64 +1,62 @@
 # sampleLLM — Funny Geography Chatbot
 
-A companion implementation of [Frontier Models guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/). The goal is to understand how a pretrained foundation model becomes a specialized assistant through successive training stages, using real code, datasets, training objectives and checkpoints that readers can inspect and reproduce on consumer hardware.
+A practical companion to [Frontier Models guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/). The goal is to go through the main model-training stages of Part V: reuse a pretrained base model, then perform continued pretraining (CPT), supervised fine-tuning (SFT) and direct preference optimization (DPO).
 
-The concrete example is an English-language geography chatbot that answers factual questions about countries with contextually appropriate humor. Geography provides a well-defined knowledge domain; humor introduces a behavioral preference beyond factual accuracy. The chatbot is a teaching vehicle, not the main objective of the project.
+We build a specialized English-language geography chatbot that gives factual answers about countries with relevant humor. Geography provides a concrete knowledge domain for CPT; question-answer demonstrations teach assistant behavior during SFT; DPO teaches preferences for factual and appropriately humorous answers.
+
+This project focuses on training the model itself, not retrieval, tool calling, or agent orchestration. For those aspects of building an assistant, see the companion project [sampleFMgLLM](https://github.com/phtuananh-pro/sampleFMgLLM).
+
+**Hardware:** an NVIDIA GPU with CUDA is strongly recommended for training, which can take much longer on a CPU-only PC. A CPU-only PC with sufficient RAM can run inference using the included France checkpoint without retraining.
 
 ## Relationship to FMg
 
-While [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT) illustrate training a small decoder-only Transformer from random initialization, sampleLLM starts from an existing Qwen3.5 Base model. It illustrates the practical lifecycle of adapting a foundation model to a specific domain and desired assistant behavior.
+While [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT) illustrate training small Transformers from random initialization, sampleLLM starts with an existing pretrained foundation model.
 
 ```text
-Qwen3.5 Base    Pretrained foundation model (frozen)
+00_pretrained   Reuse Qwen3.5 Base
       |
-01_cpt          Continued pretraining: geography text
+01_cpt          Learn domain text (next-token prediction)
       |
-02_sft          Supervised fine-tuning: questions and answers
+02_sft          Learn question-answer behavior (supervised fine-tuning)
       |
-03_dpo          Direct preference optimization: preferred vs rejected answers
+03_dpo          Learn response preferences (direct preference optimization)
       |
                 Inference
 ```
 
-| FMg chapter | What this repository demonstrates |
+| FMg Part V | What this repository illustrates |
 |---|---|
-| V.1 — The Real LLM Pipeline | Successive stages, distinct objectives and checkpoint lineage |
-| V.2–V.4 — Data collection, cleaning and mixtures | Source provenance, curated corpora, training/validation splits and task-specific datasets |
-| V.5 — Pretraining the Base Model in Practice | Continued pretraining (CPT): domain adaptation through causal next-token prediction, starting from existing weights |
-| V.6 — Post-Training | SFT: learn assistant responses from demonstrations; DPO: optimize relative preferences against a frozen SFT reference |
-| V.6 — Parameter-efficient fine-tuning | LoRA: learn low-rank parameter updates without retraining the entire backbone |
-| V.7 — Evaluation | Inspect factual accuracy, humor, preference margins and natural response termination |
-| V.8–V.9 — Inference and model artifacts | Generate with fixed learned weights; reuse cumulative adapters with a matching pretrained base |
+| V.1 — The LLM pipeline | Training stages, objectives and checkpoint lineage |
+| V.2–V.4 — Training data | Wikipedia source collection, dataset preparation and validation |
+| V.5 — Pretraining | Reuse existing pretrained weights, then adapt to geography through CPT |
+| V.6 — Post-training | SFT on desired answers; DPO on chosen/rejected answers |
+| V.6 — PEFT / LoRA | Update low-rank adapters while keeping the base weights frozen |
+| V.7 — Evaluation | Compare factual responses, preferences and natural termination |
+| V.8–V.9 — Inference and artifacts | Generate with fixed weights and reusable cumulative adapters |
 
-The same frozen backbone is used across a training lineage; each stage changes the cumulative LoRA adapter, not the underlying pretrained weights. Readers can compare the behavior of the base, CPT, SFT and DPO checkpoints to understand what each objective contributes. CPT is not training a foundation model from scratch, and DPO is not a substitute for learning factual content or useful assistant behavior during earlier stages.
-
-The project deliberately excludes RAG, external search, agent orchestration and serving at scale so that the effects of training can be studied directly. One country is sufficient to demonstrate the complete lifecycle; all 194 country datasets are available for optional larger experiments.
-
-**Start here:** install, download the 2B base and try the included France checkpoint. Training is optional.
+Each stage produces a checkpoint that can be inspected independently with the matching frozen base. One country is sufficient to demonstrate the complete training lifecycle. All 194 countries are available for larger experiments.
 
 ## 1. Installation
 
-Clone the repository and run the commands from its root. Python 3.12 is recommended.
-
-**Windows (PowerShell):**
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-**Linux (Bash):**
+Requires Python 3.11 or later and a compatible Python/PyTorch environment. Clone the repository and run the following from its root. On Linux/macOS, `python` must refer to your Python 3 installation.
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+```
+
+Activate the environment:
+
+- PowerShell: ` .\.venv\Scripts\Activate.ps1`
+- Bash: `source .venv/bin/activate`
+
+Install dependencies:
+
+```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-The commands above install CUDA-enabled PyTorch for NVIDIA GPUs. For a CPU-only installation (including macOS), use `requirements-cpu.txt` instead of `requirements.txt`. A compatible NVIDIA driver is required for CUDA.
+For a CPU-only PC (including macOS), use `requirements-cpu.txt` instead of `requirements.txt`. CUDA requires a compatible NVIDIA driver.
 
 Check GPU availability:
 
@@ -66,28 +64,17 @@ Check GPU availability:
 python -c "import torch; print('CUDA available:', torch.cuda.is_available())"
 ```
 
-CPU inference uses FP32; CUDA uses BF16 when supported, otherwise FP16. GPU training is recommended. Clean CPU-only inference has not been independently verified.
-
 ## 2. Download pretrained model
 
-Choose one official **Base** model (not the instruction-tuned variant):
-
-| Model | Use |
-|---|---|
-| [Qwen3.5-2B-Base](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | Default; required for the included France adapter. |
-| [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) | Smaller alternative for new training experiments; not yet validated end to end in this project. |
+Download [Qwen3.5-2B-Base](https://huggingface.co/Qwen/Qwen3.5-2B-Base), the default pretrained model and the model required by the included France DPO adapter.
 
 ```bash
-# Default: 2B
-python -m src.download_pretrained --model 2B
-
-# Alternative: 0.8B (use a fresh checkpoint directory/lineage)
-python -m src.download_pretrained --model 0.8B
+python -m src.download_pretrained
 ```
 
-Run **one** of these commands, not both in the same checkpoint directory. The downloader stores the model in `checkpoints/00_pretrained/` and pins the resolved upstream revision in its stage manifest. It reuses a matching download and refuses an incompatible existing checkpoint. Use `--revision` to specify a known upstream commit SHA.
+The downloader stores the model under `checkpoints/00_pretrained/` and records its exact upstream revision. The base is downloaded once and reused. Use `--revision` to pin a known upstream commit.
 
-If changing model size, move the existing `checkpoints/` directory outside the repository or use a separate clone before downloading and training again. Adapters from different base models or revisions must not be mixed.
+Other supported pretrained models can be selected for new training experiments (see `python -m src.download_pretrained --help`). They require their own CPT, SFT and DPO training before specialized chatbot inference. The shipped France adapter is not interchangeable with a different model. Use a fresh checkpoint directory or separate clone when changing models.
 
 ## 3. Inference — no training required
 
@@ -125,7 +112,7 @@ This is an educational model, not a reliable geography reference. The France pil
 
 ## 4. Train the full pipeline for one country (recommended)
 
-Start with France (`FR`) instead of all countries. Its curated datasets are already committed. No Wikipedia download, external API or dataset generation is needed.
+Start with France (`FR`) instead of all countries. Its curated datasets are already committed; see [dataset structure](geography/dataset/README.md). No Wikipedia download, external API or dataset generation is needed.
 
 ### 4.1 Prepare data
 
@@ -187,9 +174,9 @@ Measured France runs with Qwen3.5-2B-Base, RTX 3060 12 GB, BF16 LoRA rank 16, co
 
 | Stage | Train / validation | Epochs | Elapsed | Peak reserved VRAM |
 |---|---:|---:|---:|---:|
-| [CPT](reports/train_cpt_2026-11-26_18-28-06_915252.md) | 39 / 4 packed sequences | 1 | 3m 18s | 5.61 GiB |
-| [SFT](reports/train_sft_2026-11-26_19-12-46_685517.md) | 1,240 / 85 | 3 | 3h 28m 49s | 5.59 GiB |
-| [DPO](reports/train_dpo_2026-11-27_14-34-19_144728.md) | 243 / 17 pairs | 1 | 18m 37s | 6.88 GiB |
+| CPT | 39 / 4 packed sequences | 1 | 3m 18s | 5.61 GiB |
+| SFT | 1,240 / 85 | 3 | 3h 28m 49s | 5.59 GiB |
+| DPO | 243 / 17 pairs | 1 | 18m 37s | 6.88 GiB |
 
 These are individual measured runs, not a benchmark of the one-epoch command above. SFT selected epoch 1 by validation loss in the recorded three-epoch run. VRAM is the PyTorch allocator high-water mark, not total device usage. The 0.8B alternative has not been benchmarked here.
 
@@ -197,7 +184,7 @@ For 2B inference, plan for around 8 GiB VRAM or 16 GiB system RAM on CPU. These 
 
 ## 7. Train all countries (optional, expensive)
 
-The frozen [world-v1 dataset](geography/dataset/world_v1/manifest.json) covers all 194 entries in the country index.
+The committed [geography dataset](geography/dataset/README.md) covers all 194 entries in the country index.
 
 | Stage | Train | Validation |
 |---|---:|---:|
@@ -240,57 +227,27 @@ python scripts/run_pipeline.py --model 2B --stages all --profile full --countrie
 
 Use `--model 0.8B` with a fresh 0.8B lineage for a smaller experiment. Preparation validates the frozen data and tokenizer contract. The full pipeline retains stage validation; `--skip-compare` only disables the expensive final comparison.
 
-## 8. Evaluation and diagnostics (optional)
+## 8. Evaluation (optional)
 
-These commands are useful for studying training behavior, not required for ordinary inference.
-
-<details>
-<summary>Inspect model quality and compare stages</summary>
+After training, evaluate the model and compare the four checkpoints:
 
 ```bash
-python scripts/validate_datasets.py all --countries FR
-python -m src.eval_termination --checkpoint checkpoints/02_sft --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
-python -m src.eval_factual --device cuda --dpo checkpoints/03_dpo
-python -m src.eval_dpo_probe --reference-checkpoint checkpoints/02_sft --dpo-checkpoint checkpoints/03_dpo --train-data data/dpo/train.jsonl --validation-data data/dpo/validation.jsonl
 python -m src.eval_geography --device cuda --max-prompts 10
 ```
 
-Adjust the country scope to match prepared data. Factual and DPO evaluations require the corresponding trained stages. Assess factual accuracy, contextual humor, and natural termination separately; lexical overlap and preference margins do not establish truth. Held-out questions do not necessarily test unseen facts.
-
-</details>
-
-<details>
-<summary>Debug token supervision or run a small integration test</summary>
+Check whether SFT responses end naturally:
 
 ```bash
-python -m pytest -q
-python -m src.debug_embeddings
-python -m src.debug_sft --checkpoints checkpoints/00_pretrained checkpoints/01_cpt checkpoints/02_sft --device cuda --audit-trainer --trainer-checkpoint checkpoints/02_sft
+python -m src.eval_termination --checkpoint checkpoints/02_sft --validation-data data/sft/validation.jsonl --device cuda --max-new-tokens 128
 ```
 
-For a small mechanical test, use the pipeline with `--profile test --countries FR --max-steps 3 --skip-compare` on a fresh lineage. Do not treat smoke checkpoints as trained chatbot quality.
+Evaluation reports are generated locally. Assess factual accuracy and humor separately; automatic scores alone do not establish either.
 
-The historical single-example memorization probe tests whether SFT can learn both answer content and natural termination; it is not evidence of generalization:
+## 9. Why Qwen3.5 Base?
 
-```bash
-python -m src.train --stage sft --checkpoint checkpoints/01_cpt --output checkpoints/02_sft_probe --train-data data/sft/train.jsonl --validation-data data/sft/train.jsonl --max-train-examples 1 --max-eval-examples 1 --max-steps 100 --learning-rate 5e-5 --device cuda --batch-size 1 --gradient-accumulation-steps 1 --context-length 512 --log-steps 10
-python -m src.eval_termination --checkpoint checkpoints/02_sft_probe --validation-data data/sft/train.jsonl --max-examples 1 --device cuda --max-new-tokens 128
-```
+A chatbot must learn both what to answer and when to stop. Some base models, including the Qwen3-0.6B-Base checkpoint tested here, have identical output embeddings for multiple conversation-control tokens. With the output head frozen during LoRA, the model cannot learn to reliably distinguish those tokens, even when the correct end-of-turn token is included in SFT.
 
-Never use this probe as the parent of the final SFT model.
-
-</details>
-
-## 9. Why Qwen3.5 Base? The token termination problem
-
-An earlier experiment with Qwen3-0.6B-Base exposed an important distinction: learning what to answer is not the same as learning when to stop.
-
-- EOS (`<|endoftext|>`) marks the end of a text sequence. EOT (`<|im_end|>`) marks the end of a conversational turn. Training supervises the appropriate EOT token using the native chat template; inference recognizes both as stop tokens.
-- With the original Qwen3-0.6B-Base frozen output head, 291 embedding/output rows were identical, including conversation-control tokens. Identical rows produce identical logits regardless of hidden state. Each token in that group had a theoretical probability ceiling of 1/291 (about 0.34%) under the full-vocabulary softmax.
-- SFT learned ordinary answer content but struggled to emit the end-of-turn token. Increasing EOT loss weight and overfitting examples did not remove the structural constraint. A decoding length cap or repetition guard does not fix learned termination.
-- Qwen3.5 Base model cards explicitly describe training conversation-control tokens to support LoRA with frozen embeddings. We switched to this family rather than altering the frozen output head.
-
-This diagnosis concerns the tested Qwen3-0.6B checkpoint and frozen-embedding LoRA setup, not every Qwen3 model or every fine-tuning method. Selective embedding/output-head fine-tuning was not tested. Read the [full case study](docs/qwen3-base-case-study.md) for evidence and reproduction details.
+Qwen3.5 Base provides pretrained conversation-control tokens better suited to this adaptation method. This is why the project uses Qwen3.5 rather than Qwen3. The native chat template teaches the assistant end-of-turn token during SFT, and inference stops when the appropriate termination token is generated.
 
 ## 10. Repository map and configuration
 
@@ -302,7 +259,7 @@ This diagnosis concerns the tested Qwen3-0.6B checkpoint and frozen-embedding Lo
 | `trained_models/` | Distributed trained adapter checkpoints |
 | `checkpoints/` | Local pretrained model and trained stages (Git-ignored) |
 | `data/` | Generated trainer-facing datasets (Git-ignored) |
-| `reports/` | Training and evaluation reports |
+| `reports/` | Locally generated training and evaluation reports (Git-ignored) |
 | `tests/` | Automated tests |
 
 Common training options:
@@ -318,7 +275,7 @@ Common training options:
 
 Pipeline-specific options include `--sft-epochs`, `--sft-epoch-checkpoints` and `--overwrite-checkpoints`. The last option archives and replaces selected outputs; use it only intentionally. Individual stages support `--overwrite-checkpoint` (singular).
 
-Source and dataset regeneration are maintainer tasks; see [geography_generation/README.md](geography_generation/README.md).
+The source knowledge and training datasets are already committed. See [Dataset structure](geography/dataset/README.md).
 
 ## Licensing
 
@@ -331,6 +288,5 @@ This is a multi-license repository:
 | Distributed France LoRA adapter | [Apache-2.0](trained_models/03_dpo_FR/LICENSE), to the extent of the project author's rights |
 | Wikipedia text and copyrightable adaptations | CC BY-SA 4.0 |
 | Wikidata structured data | CC0 |
-| Imported humor source library | MIT as recorded by the source repositories |
 
 See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for attribution, upstream terms and licensing limitations. The independently published FMg has its own license. No license grant here overrides third-party rights, including any applicable ShareAlike obligations.

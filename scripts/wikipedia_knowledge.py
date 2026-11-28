@@ -1,7 +1,7 @@
 """Read and verify the committed Wikipedia article snapshot.
 
 The article snapshot (CC BY-SA 4.0) is distinct from the source code
-(Apache-2.0) and from generated training datasets (ignored by Git).
+(MIT) and from generated training datasets (ignored by Git).
 """
 from __future__ import annotations
 
@@ -39,9 +39,7 @@ def load_snapshot(root: Path = KNOWLEDGE, source: Path = COUNTRIES) -> tuple[lis
     manifest_path = root / "manifest.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(
-            f"Missing {manifest_path}. Maintainer must run: "
-            "python scripts/fetch_wikipedia_knowledge.py --user-agent 'sampleLLM/1.0 (your-contact@example.org)' "
-            "and commit geography/knowledge/ first."
+            f"Missing {manifest_path}. Restore geography/knowledge/ from the repository."
         )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     entries = manifest.get("articles")
@@ -54,7 +52,7 @@ def load_snapshot(root: Path = KNOWLEDGE, source: Path = COUNTRIES) -> tuple[lis
         missing = sorted(codes - set(entries))
         extra = sorted(set(entries) - codes)
         raise ValueError(f"Incomplete Wikipedia snapshot: missing={missing}, extra={extra}; "
-                         "run the one-time maintainer downloader again")
+                         "restore the committed knowledge snapshot")
     if manifest.get("license") != "CC-BY-SA-4.0":
         raise ValueError("Wikipedia article snapshot must declare CC-BY-SA-4.0")
     for country in expected:

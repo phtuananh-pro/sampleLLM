@@ -9,7 +9,6 @@ The root [MIT license](LICENSE) applies to original sampleLLM code and documenta
 | Original trained LoRA adapter weights | Apache-2.0, to the extent of the project author's rights |
 | Wikipedia text and copyrightable adaptations | CC BY-SA 4.0 |
 | Wikidata structured data | CC0 1.0 |
-| Imported humor source library | MIT, as identified by the source repositories |
 
 ## Models
 
@@ -25,9 +24,9 @@ English Wikipedia contributors: [CC BY-SA 4.0](https://creativecommons.org/licen
 
 Wikidata contributors: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Structured facts retain source identifiers.
 
-## Humor source library
+## Humor provenance
 
-The [imported files](geography/dataset/dpo/humor/) originate from [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT) (copyright 2026 Tuan Anh Pham; MIT), which identifies [Humor ShareGPT 5K](https://huggingface.co/datasets/briancconnelly/humor-sharegpt-5k) as its upstream MIT-licensed source. See [provenance](geography/dataset/dpo/humor/sources.json). Preserve applicable MIT notices. The upstream dataset's full copyright notice and individual joke rights have not been independently verified.
+During data development, [sampleJokesGPT](https://github.com/phtuananh-pro/sampleJokesGPT) (copyright 2026 Tuan Anh Pham; MIT) provided a style-reference library derived from [Humor ShareGPT 5K](https://huggingface.co/datasets/briancconnelly/humor-sharegpt-5k), identified as MIT by that source repository. The raw joke library is not included in this release. Any retained third-party material remains subject to its original rights and notices.
 
 ## Other material
 

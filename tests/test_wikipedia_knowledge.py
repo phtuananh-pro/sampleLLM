@@ -141,24 +141,6 @@ def test_curated_rows_can_select_france_without_other_countries():
     assert all(row["country_code"] == "FR" for records in rows.values() for row in records)
 
 
-def test_article_html_conversion_uses_source_text_only():
-    pytest.importorskip("bs4")
-    from geography_generation.fetch_wikipedia_knowledge import html_to_markdown
-    html = (
-        '<div class="mw-parser-output">'
-        '<table class="infobox"><tr><th>Capital</th><td>Copenhagen</td></tr></table>'
-        '<p>' + "Denmark is a country in Europe with a rich history. " * 12 + '</p>'
-        '<h2>Geography</h2><p>' + "Coasts and islands are found in Denmark. " * 12 + '</p>'
-        '<h2>References</h2><p>Bibliographic noise should be omitted.</p>'
-        '</div>'
-    )
-    content = html_to_markdown(html, "Denmark")
-    assert "# Denmark" in content and "Copenhagen" in content
-    assert "## Geography" in content
-    assert "Bibliographic noise" not in content
-    assert "Coasts and islands" in content
-
-
 def test_committed_curated_pilot():
     from scripts.build_wikipedia_datasets import curated_rows, ROOT
     full = curated_rows(ROOT / "geography/dataset", "full", 42)

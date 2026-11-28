@@ -1,9 +1,9 @@
-# Geography knowledge base — committed Wikipedia snapshot
+# Geography knowledge
 
-This directory includes **194 Markdown country articles** under `articles/<ISO>.md` and `manifest.json` with each article's original English Wikipedia title, permanent revision URL, revision timestamp, retrieval timestamp and SHA-256. `geography/source/countries.jsonl` is the fixed input identity list.
+The [articles/](articles/) directory contains 194 cleaned English Wikipedia articles in Markdown, one per ISO country code. The fixed country list is in [../source/](../source/). The [manifest](manifest.json) records the article title, exact revision URL, retrieval date and SHA-256.
 
-**Readers:** the knowledge is already in Git. Do **not** download Wikipedia or run any source-generation script. Run the root `scripts/prepare_data.py` to derive Base/CPT, SFT, DPO and evaluation splits.
+The source HTML was converted to Markdown, omitting navigation, some tables/footnotes and images. These files provide the knowledge from which CPT, SFT, DPO and evaluation examples were constructed.
 
-**Copyright and attribution:** English Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); each `manifest.json` article permalink identifies its original revision and contributor history. We transformed the source HTML into cleaned Markdown, omitting navigation, some tables/footnotes and images. The adapted article text remains separately licensed from the repo's Apache-2.0 program code. The index is Wikidata CC0. 
+The snapshot is already committed; readers do not need to download Wikipedia. See [dataset preparation](../dataset/README.md).
 
-**Maintainers:** see [../../geography_generation/README.md](../../geography_generation/README.md) for the optional one-time article-refresh workflow. Editing article bytes without updating `manifest.json` invalidates the snapshot.
+English Wikipedia contributors: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The revision links in the manifest provide attribution and contributor history. Wikidata structured data is CC0; original repository code is MIT. Preserve source files and manifests together.

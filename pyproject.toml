@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "A small, explicit, end-to-end teaching implementation of the LLM lifecycle"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "Apache-2.0"
+license = "MIT"
 dependencies = [
   "torch==2.12.0",
   "transformers==5.12.1",
@@ -23,7 +23,6 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest==9.1.1"]
-wiki = ["beautifulsoup4>=4.12,<5"]
 
 [tool.setuptools]
 packages = ["src"]

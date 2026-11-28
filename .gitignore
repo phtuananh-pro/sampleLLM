@@ -9,7 +9,7 @@ tokenizer/
 checkpoints/*
 checkpoints-qwen3-0.6b-*/
 !checkpoints/.gitkeep
-# reports/
+reports/
 artifacts/
 .trainer-*/
 **/.trainer-*/

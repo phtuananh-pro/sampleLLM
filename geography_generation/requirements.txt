@@ -1,3 +1,0 @@
-# Used only by the one-time Wikipedia knowledge downloader.
-# Readers preparing datasets need requirements.txt, not this file.
-beautifulsoup4>=4.12,<5
