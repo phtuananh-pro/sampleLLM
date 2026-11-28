@@ -1,4 +1,4 @@
-# sampleLLM — Funny Geography Chatbot
+# sampleLLM - Funny Geography Chatbot
 
 A practical companion to [Frontier Models guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/). The goal is to go through the main model-training stages of Part V: reuse a pretrained base model, then perform continued pretraining (CPT), supervised fine-tuning (SFT) and direct preference optimization (DPO).
 
@@ -26,33 +26,28 @@ While [sampleGPT](https://github.com/phtuananh-pro/sampleGPT) and [sampleJokesGP
 
 | FMg Part V | What this repository illustrates |
 |---|---|
-| V.1 — The LLM pipeline | Training stages, objectives and checkpoint lineage |
-| V.2–V.4 — Training data | Wikipedia source collection, dataset preparation and validation |
-| V.5 — Pretraining | Reuse existing pretrained weights, then adapt to geography through CPT |
-| V.6 — Post-training | SFT on desired answers; DPO on chosen/rejected answers |
-| V.6 — PEFT / LoRA | Update low-rank adapters while keeping the base weights frozen |
-| V.7 — Evaluation | Compare factual responses, preferences and natural termination |
-| V.8–V.9 — Inference and artifacts | Generate with fixed weights and reusable cumulative adapters |
+| V.1 - The LLM pipeline | Training stages, objectives and checkpoint lineage |
+| V.2–V.4 - Training data | Wikipedia source collection, dataset preparation and validation |
+| V.5 - Pretraining | Reuse existing pretrained weights, then adapt to geography through CPT |
+| V.6 - Post-training | SFT on desired answers; DPO on chosen/rejected answers |
+| V.6 - PEFT / LoRA | Update low-rank adapters while keeping the base weights frozen |
+| V.7 - Evaluation | Compare factual responses, preferences and natural termination |
+| V.8–V.9 - Inference and artifacts | Generate with fixed weights and reusable cumulative adapters |
 
 Each stage produces a checkpoint that can be inspected independently with the matching frozen base. One country is sufficient to demonstrate the complete training lifecycle. All 194 countries are available for larger experiments.
 
 ## 1. Installation
 
-Requires Python 3.11 or later and a compatible Python/PyTorch environment. Clone the repository and run the following from its root. On Linux/macOS, `python` must refer to your Python 3 installation.
+Requires Python 3.11 or later and a compatible Python/PyTorch environment. Clone the repository and run the following from its root. 
 
 ```bash
 python -m venv .venv
-```
 
-Activate the environment:
+- PowerShell: 
+.\.venv\Scripts\Activate.ps1
+- Bash: 
+source .venv/bin/activate
 
-- PowerShell: ` .\.venv\Scripts\Activate.ps1`
-- Bash: `source .venv/bin/activate`
-
-Install dependencies:
-
-```bash
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
@@ -76,7 +71,7 @@ The downloader stores the model under `checkpoints/00_pretrained/` and records i
 
 Other supported pretrained models can be selected for new training experiments (see `python -m src.download_pretrained --help`). They require their own CPT, SFT and DPO training before specialized chatbot inference. The shipped France adapter is not interchangeable with a different model. Use a fresh checkpoint directory or separate clone when changing models.
 
-## 3. Inference — no training required
+## 3. Inference - no training required
 
 The repository includes a trained France DPO adapter in [trained_models/03_dpo_FR](trained_models/03_dpo_FR/). It was trained on Qwen3.5-2B-Base with the CPT → SFT → DPO pipeline.
 
@@ -113,6 +108,8 @@ This is an educational model, not a reliable geography reference. The France pil
 ## 4. Train the full pipeline for one country (recommended)
 
 Start with France (`FR`) instead of all countries. Its curated datasets are already committed; see [dataset structure](geography/dataset/README.md). No Wikipedia download, external API or dataset generation is needed.
+
+To train another country, replace `FR` with its ISO code (for example `VN` or `US`)
 
 ### 4.1 Prepare data
 
@@ -174,9 +171,9 @@ Measured France runs with Qwen3.5-2B-Base, RTX 3060 12 GB, BF16 LoRA rank 16, co
 
 | Stage | Train / validation | Epochs | Elapsed | Peak reserved VRAM |
 |---|---:|---:|---:|---:|
-| CPT | 39 / 4 packed sequences | 1 | 3m 18s | 5.61 GiB |
-| SFT | 1,240 / 85 | 3 | 3h 28m 49s | 5.59 GiB |
-| DPO | 243 / 17 pairs | 1 | 18m 37s | 6.88 GiB |
+| CPT | 39 / 4 packed sequences | 1 | 3m | 5.6 GiB |
+| SFT | 1,240 / 85 | 3 | 3h 30m | 5.6 GiB |
+| DPO | 243 / 17 pairs | 1 | 20m | 6.9 GiB |
 
 These are individual measured runs, not a benchmark of the one-epoch command above. SFT selected epoch 1 by validation loss in the recorded three-epoch run. VRAM is the PyTorch allocator high-water mark, not total device usage. The 0.8B alternative has not been benchmarked here.
 
@@ -283,7 +280,7 @@ This is a multi-license repository:
 
 | Component | License |
 |---|---|
-| Original source code and documentation | MIT — [LICENSE](LICENSE) |
+| Original source code and documentation | MIT - [LICENSE](LICENSE) |
 | Qwen3.5 Base models and bundled tokenizer assets | Apache-2.0 (upstream) |
 | Distributed France LoRA adapter | [Apache-2.0](trained_models/03_dpo_FR/LICENSE), to the extent of the project author's rights |
 | Wikipedia text and copyrightable adaptations | CC BY-SA 4.0 |
