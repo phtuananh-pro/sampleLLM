@@ -1,0 +1,6 @@
+# Preserve exact bytes of frozen data and provenance manifests.
+# Their SHA-256 / Git blob fingerprints must survive checkout on every OS.
+geography/** -text
+
+# Preserve distributed checkpoint files and tokenizer fingerprints.
+trained_models/** -text
