@@ -15,6 +15,7 @@ KNOWLEDGE = ROOT / "geography/knowledge"
 MANIFEST = KNOWLEDGE / "manifest.json"
 
 
+# FMg V.2 (provenance): hash the exact stored bytes of a source artifact, including line endings.
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -23,6 +24,7 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+# Load the fixed country index and reject duplicate ISO identities.
 def countries(path: Path = COUNTRIES) -> list[dict]:
     if not path.is_file():
         raise FileNotFoundError(f"Country index missing: {path}")
@@ -33,6 +35,7 @@ def countries(path: Path = COUNTRIES) -> list[dict]:
     return result
 
 
+# FMg V.2, V.3: validate country coverage, revision identity, source and article hashes before accepting the committed Markdown snapshot.
 def load_snapshot(root: Path = KNOWLEDGE, source: Path = COUNTRIES) -> tuple[list[dict], dict]:
     """Verify completeness, file hashes, and country-index lineage before use."""
     expected = countries(source)

@@ -19,6 +19,7 @@ from .model import load_checkpoint, training_dtype
 STAGES = (("PRETRAINED", "00_pretrained"), ("CPT", "01_cpt"), ("SFT", "02_sft"), ("DPO", "03_dpo"))
 
 
+# Configure the output stream for Unicode country names and generated text, including on Windows.
 def configure_stdout_utf8(stream=None):
     """Keep Unicode country names and generated emoji printable on Windows."""
     target = stream if stream is not None else sys.stdout
@@ -27,6 +28,7 @@ def configure_stdout_utf8(stream=None):
         reconfigure(encoding="utf-8", errors="replace")
 
 
+# FMg V.7: compute a simple expected-word overlap signal; it is not a factual correctness or semantic equivalence metric.
 def point_coverage(text: str, points: list[str]) -> str:
     """Return a deliberately simple, non-authoritative word-overlap diagnostic."""
 
@@ -39,6 +41,7 @@ def point_coverage(text: str, points: list[str]) -> str:
     return f"{covered}/{len(points)} required-point phrases (word-overlap diagnostic only)"
 
 
+# FMg V.7: generate answers for shared prompts from the valid checkpoint lineage under comparable decoding settings and inspect differences between stages.
 def run_comparison(
     checkpoint_paths: list[str | Path],
     eval_data: str | Path,
@@ -97,6 +100,7 @@ def run_comparison(
     return results
 
 
+# Expose checkpoint paths, evaluation data and decoding limits for the stage comparison CLI.
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Compare sampleLLM's learned stages")
     parser.add_argument("--pretrained", default="checkpoints/00_pretrained")
@@ -110,6 +114,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# Parse options, configure Unicode output and launch checkpoint comparison.
 def main() -> None:
     configure_stdout_utf8()
     args = build_parser().parse_args()

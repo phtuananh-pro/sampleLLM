@@ -24,6 +24,7 @@ INFERENCE_MODES = {"auto", "completion", "chat"}
 STAGE_TO_MODE = {"pretrained": "completion", "cpt": "completion", "sft": "chat", "dpo": "chat"}
 
 
+# FMg V.6, V.8: identify valid EOS and Qwen assistant end-of-turn token IDs so generation can stop naturally.
 def termination_token_ids(tokenizer: Any) -> list[int]:
     """Return both the tokenizer EOS and Qwen3's assistant-turn terminator."""
     values = [getattr(tokenizer, "eos_token_id", None)]
@@ -42,6 +43,7 @@ def termination_token_ids(tokenizer: Any) -> list[int]:
     return result
 
 
+# Select CPU or CUDA according to availability and the explicit request; reject unavailable CUDA rather than silently switching devices.
 def choose_device(requested: str) -> torch.device:
     """Choose a serving device without changing model state semantics."""
 
@@ -52,6 +54,7 @@ def choose_device(requested: str) -> torch.device:
     return torch.device("cpu")
 
 
+# FMg V.1, V.6: use raw completion for base-like stages and conversational prompting for assistant stages when mode is automatic.
 def resolve_inference_mode(requested: str, checkpoint_stage: str) -> str:
     """Resolve explicit/automatic mode without changing checkpoint state."""
 
@@ -62,6 +65,7 @@ def resolve_inference_mode(requested: str, checkpoint_stage: str) -> str:
     return STAGE_TO_MODE[checkpoint_stage] if requested == "auto" else requested
 
 
+# FMg V.8 (direct decoding): format a raw completion prompt or apply the native chat template to structured messages before tokenization.
 def format_input(
     tokenizer: Any,
     prompt: str | list[dict[str, str]],
@@ -97,6 +101,7 @@ def format_input(
     )
 
 
+# FMg V.8 (frozen weights, changing state): construct request-time messages from the system prompt, optional explicit history and current user input; no training or retrieval occurs.
 def build_chat_turn(
     system_prompt: str,
     user_text: str,
@@ -130,6 +135,7 @@ def build_chat_turn(
 
 
 @dataclass(frozen=True)
+# FMg V.8: hold the rendered request, tensor inputs and context-budget accounting together so generation can inspect the exact model input.
 class PreparedInput:
     rendered_text: str
     model_input_text: str
@@ -140,6 +146,7 @@ class PreparedInput:
     was_truncated: bool
 
 
+# FMg V.8: tokenize the formatted request and enforce the model's context budget while reserving capacity for generated tokens.
 def prepare_input(
     model: Any,
     tokenizer: Any,
@@ -183,6 +190,7 @@ def prepare_input(
     )
 
 
+# FMg V.8 (direct decoding): run fixed-weight autoregressive generation with the chosen decoding parameters and termination criteria; report token and timing statistics.
 def generate_text(
     model: Any,
     tokenizer: Any,
@@ -251,6 +259,7 @@ def generate_text(
     return answer, stats
 
 
+# FMg V.8: format messages, invoke the common generation path and retain request-context information for inspection.
 def generate_reply(
     model: Any,
     tokenizer: Any,
@@ -282,6 +291,7 @@ def generate_reply(
     return answer, stats
 
 
+# Display the actual request context and model input for debugging, not internal hidden reasoning.
 def print_context_debug(stats: dict[str, Any]) -> None:
     """Print the exact prepared request-time model input, never hidden reasoning."""
 
@@ -298,6 +308,7 @@ def print_context_debug(stats: dict[str, Any]) -> None:
     print(f"Token IDs: {stats.get('model_input_ids', [])}")
 
 
+# FMg V.9: validate and load the requested stage's frozen model and matching tokenizer on the selected device.
 def load_for_inference(checkpoint: str | Path, device: str = "auto", *, runtime_validation: bool = False):
     """Load any frozen learned stage and its unchanged tokenizer.
 
@@ -326,12 +337,14 @@ def load_for_inference(checkpoint: str | Path, device: str = "auto", *, runtime_
     return model, tokenizer, manifest
 
 
+# Apply terminal color to the speaker label while leaving message content untouched.
 def colored_label(label: str, color: str, enabled: bool) -> str:
     """Color the speaker label only; prompt and generated answer stay unstyled."""
     text = f"{label} > "
     return f"\033[{color}m{text}\033[0m" if enabled else text
 
 
+# Expose checkpoint, device, prompt format, decoding budget and interactive chat options.
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Run fixed-weight inference from any sampleLLM conceptual checkpoint"
@@ -363,6 +376,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# FMg V.8: load one frozen checkpoint and run a single request or interactive local generation loop; weights remain unchanged.
 def main() -> None:
     args = build_parser().parse_args()
     use_color = not args.no_color and "NO_COLOR" not in os.environ and sys.stdout.isatty()
@@ -389,6 +403,7 @@ def main() -> None:
             "gradient_updates": "none",
         },
     )
+    # Execute one user request in raw completion or chat mode and print the generated response; retain history only when requested.
     def answer(user_text: str) -> None:
         if mode == "completion":
             # Raw continuation intentionally has no chat roles. Each prompt is

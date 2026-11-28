@@ -22,6 +22,7 @@ MANIFEST_NAME = "stage_manifest.json"
 LINEAGE = {"pretrained": None, "cpt": "pretrained", "sft": "cpt", "dpo": "sft"}
 
 
+# Recursively convert paths, collections and training configuration/metric values into JSON-serializable representations.
 def _json_safe(value: Any) -> Any:
     """Convert Trainer metrics/config values into portable JSON primitives."""
 
@@ -38,6 +39,7 @@ def _json_safe(value: Any) -> Any:
     return str(value)
 
 
+# FMg V.9 (artifact integrity): stream the file bytes into SHA-256 without retaining the whole file in memory.
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -46,6 +48,7 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+# FMg V.2, V.5: identify prepared training inputs using path and available content/manifest hashes.
 def dataset_provenance(dataset: str | Path) -> dict[str, Any]:
     """Record a cheap, stable identity for the prepared training input."""
 
@@ -63,6 +66,7 @@ def dataset_provenance(dataset: str | Path) -> dict[str, Any]:
     return result
 
 
+# FMg V.9: record installed library versions relevant to interpreting and loading an artifact.
 def library_versions() -> dict[str, str]:
     """Record the small set of libraries that defines checkpoint compatibility."""
 
@@ -86,6 +90,7 @@ def library_versions() -> dict[str, str]:
     return versions
 
 
+# FMg V.5, V.9: fingerprint token IDs, special-token configuration and chat syntax so identical tokenizers can be recognized across separate checkpoint directories.
 def tokenizer_identity(tokenizer_or_path: Any) -> dict[str, Any]:
     """Build a stable identity from token IDs, special tokens, and chat syntax.
 
@@ -115,6 +120,7 @@ def tokenizer_identity(tokenizer_or_path: Any) -> dict[str, Any]:
     }
 
 
+# Read the stage metadata that identifies a checkpoint's learned state and dependencies.
 def read_manifest(checkpoint: str | Path) -> dict[str, Any]:
     """Read a stage manifest and fail clearly when the checkpoint is incomplete."""
 
@@ -130,6 +136,7 @@ def read_manifest(checkpoint: str | Path) -> dict[str, Any]:
     return manifest
 
 
+# FMg V.1, V.6 (checkpoint graph): require the preceding stage before starting a training transition.
 def validate_input_checkpoint(checkpoint: str | Path, expected_stage: str) -> dict[str, Any]:
     """Ensure a trainer receives the exact preceding conceptual stage."""
 
@@ -141,6 +148,7 @@ def validate_input_checkpoint(checkpoint: str | Path, expected_stage: str) -> di
     return manifest
 
 
+# FMg V.6: distinguish explicit continuation of learned SFT weights from a fresh SFT transition.
 def validate_sft_continuation_checkpoint(checkpoint: str | Path) -> dict[str, Any]:
     """Require a valid learned SFT adapter for explicit SFT weight continuation."""
     manifest = validate_checkpoint(checkpoint)
@@ -149,6 +157,7 @@ def validate_sft_continuation_checkpoint(checkpoint: str | Path) -> dict[str, An
     return manifest
 
 
+# FMg V.5, V.9: verify a local checkpoint's metadata and required artifacts before loading; allow inference from any valid stage.
 def validate_checkpoint(checkpoint: str | Path, *, check_context: bool = True) -> dict[str, Any]:
     """Validate any conceptual checkpoint without requiring a specific stage.
 
@@ -176,6 +185,7 @@ def validate_checkpoint(checkpoint: str | Path, *, check_context: bool = True) -
     return manifest
 
 
+# FMg V.5: enforce compatible vocabulary and message encoding across stages by comparing semantic tokenizer fingerprints.
 def assert_same_tokenizer(first: str | Path, second: str | Path) -> None:
     """Enforce the invariant that token IDs never change after pretraining starts."""
 
@@ -185,6 +195,7 @@ def assert_same_tokenizer(first: str | Path, second: str | Path) -> None:
         raise ValueError(f"Tokenizer identity differs between {first} and {second}")
 
 
+# Express the parent checkpoint as a relative path so a copied lineage does not depend on the original machine's absolute directory.
 def relative_parent(output: str | Path, parent: str | Path | None) -> str | None:
     """Represent lineage portably, e.g. ../01_base instead of a machine path."""
 
@@ -193,6 +204,7 @@ def relative_parent(output: str | Path, parent: str | Path | None) -> str | None
     return Path(os.path.relpath(Path(parent).resolve(), Path(output).resolve())).as_posix()
 
 
+# FMg V.1, V.5-V.6, V.9: serialize a learned stage's parent/base links, dataset provenance, configuration, metrics and artifact identity.
 def write_manifest(
     output: str | Path,
     *,
@@ -250,6 +262,7 @@ def write_manifest(
     return manifest
 
 
+# FMg V.1, V.6: verify the ordered pretrained/CPT/SFT/DPO checkpoint graph and shared tokenizer/base; optionally accept a prefix ending at SFT.
 def validate_lineage(checkpoints: list[str | Path], *, allow_prefix: bool = False) -> None:
     """Validate stage parent links and shared base; optionally allow pre-DPO evaluation."""
     if len(checkpoints) != 4 and not (allow_prefix and len(checkpoints) == 3):
@@ -274,6 +287,7 @@ def validate_lineage(checkpoints: list[str | Path], *, allow_prefix: bool = Fals
         raise ValueError("Model architecture differs between stages")
 
 
+# FMg V.5, V.9: record the resolved upstream model revision, architecture and tokenizer identity before adaptation starts.
 def write_pretrained_manifest(
     output: str | Path, *, model_id: str, revision: str, tokenizer: Any, config: Any
 ) -> dict[str, Any]:

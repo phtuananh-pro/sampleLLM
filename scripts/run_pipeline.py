@@ -33,6 +33,7 @@ STAGE_OUTPUTS={"cpt":ROOT/"checkpoints/01_cpt",
                "dpo":ROOT/"checkpoints/03_dpo"}
 
 
+# Format an elapsed duration as hours, minutes and seconds for the run report.
 def elapsed(seconds:float)->str:
     seconds=max(0,int(seconds))
     h,rem=divmod(seconds,3600)
@@ -40,6 +41,7 @@ def elapsed(seconds:float)->str:
     return f"{h:02d}:{m:02d}:{s:02d}"
 
 
+# Identify the CPU, available CUDA devices and Python version for reproducibility of runtime measurements.
 def hardware()->dict:
     try:
         import torch
@@ -49,6 +51,7 @@ def hardware()->dict:
     return {"cpu":platform.processor() or platform.machine(),"gpu":gpu,"python":sys.version.split()[0]}
 
 
+# Execute a pipeline stage in a child process using the active Python interpreter and record the command in the run report.
 def run_command(args:list[str],commands:list[str]) -> None:
     cmd=[sys.executable,*args]
     commands.append(subprocess.list2cmdline(cmd) if os.name=="nt" else " ".join(cmd))
@@ -56,6 +59,7 @@ def run_command(args:list[str],commands:list[str]) -> None:
     subprocess.run(cmd,cwd=ROOT,check=True)
 
 
+# FMg V.1, V.7: record the selected stages, hardware, commands, elapsed times and success or failure of the pipeline.
 def write_report(
     started:dt.datetime,seconds:float,chosen:tuple[str,...],
     records:list[dict],commands:list[str],status:str,error:str|None=None
@@ -107,6 +111,7 @@ def write_report(
     return filename
 
 
+# FMg V.1, V.5 (checkpoint graph): reject output conflicts before starting training; only explicitly selected stages may be overwritten.
 def preflight_outputs(stages: tuple[str, ...], *, overwrite: bool = False) -> None:
     """Refuse conflicts BEFORE training any selected stage.
 
@@ -125,6 +130,7 @@ def preflight_outputs(stages: tuple[str, ...], *, overwrite: bool = False) -> No
             raise ValueError(f"Cannot replace non-directory/symlink checkpoint: {output}")
 
 
+# Expose model, stage, country, dataset profile and training recipe choices through one reproducible CLI.
 def build_parser()->argparse.ArgumentParser:
     ap=argparse.ArgumentParser(description="Qwen3.5 pretrained -> CPT -> SFT -> DPO")
     ap.add_argument("--stages",choices=tuple(SEQUENCES),default="all")
@@ -145,6 +151,7 @@ def build_parser()->argparse.ArgumentParser:
     return ap
 
 
+# FMg V.1, V.5-V.7: coordinate pretrained model retrieval, data preparation, CPT/SFT/DPO checkpoint transitions and optional evaluation; report failures as well as completed stages.
 def main()->None:
     args=build_parser().parse_args()
     started=dt.datetime.now().astimezone()

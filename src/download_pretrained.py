@@ -16,6 +16,7 @@ from .model import MODEL_ID, MODEL_IDS
 DEFAULT_OUTPUT=Path("checkpoints/00_pretrained")
 
 
+# FMg V.1, V.5, V.9: resolve and pin the supported Qwen Base revision, download its artifacts and record provenance; reuse an existing compatible base instead of downloading it again.
 def download(model_id: str = MODEL_ID, output: str | Path = DEFAULT_OUTPUT, revision: str = "main") -> Path:
     if model_id not in MODEL_IDS.values():
         raise ValueError(f"Unsupported pretrained model: {model_id}")
@@ -48,6 +49,7 @@ def download(model_id: str = MODEL_ID, output: str | Path = DEFAULT_OUTPUT, revi
     return destination
 
 
+# Expose the model-size, upstream revision and destination options for retrieving the base model.
 def main() -> None:
     ap=argparse.ArgumentParser(description="Fetch and pin a Qwen3.5 Base model")
     ap.add_argument("--model", choices=tuple(MODEL_IDS), default="2B", help="Qwen3.5 Base size (default: 2B)")

@@ -19,6 +19,7 @@ from src.data import validate_dpo_record, validate_sft_record
 from scripts.wikipedia_knowledge import load_snapshot, KNOWLEDGE, sha256 as wiki_sha256
 from scripts.world_datasets import resolve_countries, world_scope, load_stage
 
+# Require an expected input file and fail early with a preparation hint.
 def need(path):
     if not path.is_file():
         raise FileNotFoundError(
@@ -27,6 +28,7 @@ def need(path):
     return path
 
 
+# Read a nonempty JSONL dataset strictly; reject blank lines rather than silently dropping malformed records.
 def load(path):
     rows = []
     for index, line in enumerate(need(path).read_text(encoding="utf-8").splitlines(), 1):
@@ -38,31 +40,37 @@ def load(path):
     return rows
 
 
+# FMg V.2: compute the exact SHA-256 fingerprint of a required input file.
 def digest(path):
     return hashlib.sha256(need(path).read_bytes()).hexdigest()
 
 
+# Read the generated manifest that describes one stage's dataset.
 def manifest(stage):
     return json.loads(need(ROOT / f"data/{stage}/dataset_manifest.json").read_text(encoding="utf-8"))
 
 
+# FMg V.2 (rights and provenance): validate the country index structure and verify its recorded content hash.
 def check_source():
     n, hashval = validate_source(DEFAULT_SOURCE)
     validate_provenance(DEFAULT_PROVENANCE, hashval)
     return n, hashval
 
 
+# Resolve the exact committed reference records for the selected country scope and training stage.
 def _selected_rows(stage, selected):
     """Load the committed curated split rows for an exact provenance check."""
     return load_stage(ROOT / "geography/dataset", stage, selected)
 
 
+# Reject missing or unexpected countries in a prepared dataset.
 def _check_country_scope(rows, selected, where):
     actual = {row.get("country_code") for row in rows}
     if actual != set(selected):
         raise ValueError(f"{where}: country scope mismatch; expected={sorted(selected)}, actual={sorted(actual)}")
 
 
+# FMg V.3-V.5: verify the CPT corpus, source/manifest hashes and country/split consistency before causal language-model training.
 def validate_cpt(selected):
     _, source_hash = check_source()
     load_snapshot()
@@ -101,15 +109,18 @@ def validate_cpt(selected):
     print(f"OK CPT: {len(train)} train / {len(validation)} validation Wikipedia passages")
 
 
+# Serialize the full structured prompt deterministically for equality and leakage checks.
 def normalized_prompt(row):
     return json.dumps(row.get("prompt"),ensure_ascii=False,sort_keys=True,separators=(",",":"))
 
 
+# FMg V.3 (deduplication): normalize Unicode, case and punctuation to compare question text across splits.
 def normalized_question(row):
     text = row["prompt"][-1]["content"]
     return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold()))
 
 
+# FMg V.3, V.6: validate France answer anchors, humor style and fact-group separation without treating structural checks as proof of semantic quality.
 def validate_france_factual_sft(rows_train, rows_val):
     """Validate France v3/v4 factual anchors, style contract and fact-group holdout."""
     train = [r for r in rows_train if r["country_code"] == "FR"]
@@ -139,6 +150,7 @@ def validate_france_factual_sft(rows_train, rows_val):
             raise ValueError(f"FR SFT: invalid factual anchor or style: {row['id']}")
 
 
+# FMg V.6 (preference data): verify France chosen/rejected structure, factual anchors and split isolation.
 def validate_france_dpo(rows_train, rows_val):
     """Check preference structure and split isolation; semantic judgments remain human."""
     train = [r for r in rows_train if r["country_code"] == "FR"]
@@ -169,6 +181,7 @@ def validate_france_dpo(rows_train, rows_val):
             raise ValueError(f"FR DPO: invalid preference structure: {row['id']}")
 
 
+# FMg V.5-V.6: test the actual tokenizer/chat template against SFT/DPO examples, checking supervision, context length and termination tokens.
 def validate_training_format(stage, records, tokenizer, context_length=512):
     if stage == "sft":
         from src.data import validate_sft_tokenization
@@ -204,6 +217,7 @@ def validate_training_format(stage, records, tokenizer, context_length=512):
                 raise ValueError(f"{stage}:{index}: no recognized termination token in completion")
 
 
+# FMg V.3, V.6-V.7: validate stage metadata, record schema, provenance, splits and optional tokenization against the frozen dataset.
 def validate_stage(stage, selected, tokenizer, context_length=512):
     _, source_hash = check_source()
     load_snapshot()
@@ -271,6 +285,7 @@ def validate_stage(stage, selected, tokenizer, context_length=512):
     print(f"OK {stage}: {len(rows_train)} train, {len(rows_val)} validation")
 
 
+# FMg V.7 (trustworthy evidence): check evaluation questions, source lineage and isolation from supervised training records.
 def validate_eval(selected):
     _, source_hash = check_source()
     load_snapshot()
@@ -323,9 +338,11 @@ def validate_eval(selected):
     print(f"OK eval: {len(records)} held-out questions")
 
 
+# FMg V.3, V.7: check whether SFT training facts leak into DPO validation or vice versa for the complete-country corpus.
 def validate_cross_stage(selected):
     if not world_scope(selected):
         return
+    # Collect country/fact identifiers from one stage and split for set-intersection leakage checks.
     def facts(stage, split):
         return {(r["country_code"], r["fact_id"]) for r in load(ROOT / f"data/{stage}/{split}.jsonl")}
     if facts("sft", "train") & facts("dpo", "validation") or facts("dpo", "train") & facts("sft", "validation"):
@@ -333,6 +350,7 @@ def validate_cross_stage(selected):
     print("OK cross-stage SFT/DPO fact isolation")
 
 
+# Run requested validation gates; load the local pretrained tokenizer when available to check actual training sequences.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage",choices=("cpt","sft","dpo","eval","all"))

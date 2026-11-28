@@ -20,6 +20,7 @@ STAGES = ("cpt", "sft", "dpo", "eval")
 FOLDERS = {"cpt": "cpt", "sft": "sft", "dpo": "dpo/geography", "eval": "eval"}
 
 
+# FMg V.4 (mixture scope): expand all or validate explicit ISO codes, preserving deterministic selection order.
 def resolve_countries(values, source=COUNTRIES):
     """Accept 'all' alone or explicit ISO codes; preserve deterministic index order."""
     vals = tuple(str(x).strip().upper() for x in values)
@@ -34,26 +35,32 @@ def resolve_countries(values, source=COUNTRIES):
     return vals
 
 
+# FMg V.2 (provenance): compare Git blob identities, accepting either original bytes or their LF-normalized representation for checkout portability.
 def git_blob_matches(path, expected):
     raw = Path(path).read_bytes()
+    # Compute a Git blob SHA-1 including the object header and byte length, not just the content digest.
     def identity(data):
         return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
     return expected in (identity(raw), identity(raw.replace(b"\r\n", b"\n")))
 
 
+# Choose complete-country bundles when the requested scope extends beyond the individual pilot files.
 def world_scope(selected):
     return bool(set(selected) - set(PILOT_CODES))
 
 
+# FMg V.3: canonicalize Unicode, casing and word boundaries for duplicate/evidence comparisons.
 def norm(s):
     return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", s).casefold()))
 
 
+# Normalize whitespace around punctuation in a source extract without rewriting its factual wording.
 def clean(s):
     return re.sub(r"\s+([,.!?;:])", r"\1", " ".join(s.split())).strip()
 
 
 @lru_cache(maxsize=2)
+# FMg V.2-V.3: cache verified compact shards; check source identity, shard hashes and complete country coverage before expansion.
 def load_world(raw: Path):
     """Read all frozen shards and fail closed for incomplete/changed corpus."""
     folder = raw / "world_v1"
@@ -97,6 +104,7 @@ def load_world(raw: Path):
 
 
 @lru_cache(maxsize=200)
+# FMg V.2-V.4, V.6: expand one country's frozen records into CPT passages, SFT completions, DPO pairs and evaluation examples while preserving source evidence and split integrity.
 def load_country(raw: Path, code: str, *, world=False):
     """Return stage rows for one country; pilot FR always remains untouched."""
     if code == "FR" or not world:
@@ -119,11 +127,13 @@ def load_country(raw: Path, code: str, *, world=False):
     base = {"country_code": code, "knowledge_file": f"geography/knowledge/articles/{code}.md",
             "wikipedia_revision_id": b["revision_id"], "wikipedia_permalink": b["permalink"],
             "knowledge_article_sha256": b["article_sha256"], "license": "CC-BY-SA-4.0"}
+    # Validate evidence line bounds and extract the corresponding text from the pinned article.
     def check_span(ev):
         a, z = ev.get("line_start"), ev.get("line_end")
         if not isinstance(a, int) or not isinstance(z, int) or not 1 <= a <= z <= len(lines):
             raise ValueError(f"{code}: invalid evidence line span {a}-{z}")
         return clean(" ".join(lines[a-1:z]))
+    # FMg V.2: verify the fact against the canonical country index or the referenced article span and attach the source revision.
     def provenance(f):
         ev = f["ev"]
         if "source_file" in ev:
@@ -145,6 +155,7 @@ def load_country(raw: Path, code: str, *, world=False):
             if f["id"].startswith(("detail-", "overview-")) and norm(f["answer"]) not in norm(passage):
                 raise ValueError(f"{code}: factual answer absent from source span: {f['id']}")
         return {**base, **ev}
+    # Create shared metadata and structured user prompt for a source-grounded fact.
     def fact_fields(f):
         return {"country_code":code, "section":f["section"], "subsection":f.get("subsection",""),
                 "topic":f["topic"], "fact_id":f"{code}:world-v1:{f['id']}",
@@ -152,6 +163,7 @@ def load_country(raw: Path, code: str, *, world=False):
                 "factual_answer":f["answer"], "evidence":provenance(f),
                 "review_status":"automatic_source_grounded_requires_human_review",
                 "source_revision_id":b["revision_id"], "source_permalink":b["permalink"]}
+    # Wrap response text as an assistant message for the post-training datasets.
     def msg(text):
         return [{"role":"assistant","content":text}]
     cpt, sft, dpo, evaluation = [], [], [], []
@@ -210,6 +222,7 @@ def load_country(raw: Path, code: str, *, world=False):
     if len(set(questions)) != len(questions):
         raise ValueError(f"{code}: normalized question overlap")
     # Group isolation includes the entire source paragraph, not just fact IDs.
+    # FMg V.3, V.7: collect source paragraph anchors to detect overlap across supervised splits.
     def anchors(rows):
         return {r["evidence"]["line_start"] for r in rows if "line_start" in r["evidence"]}
     tr = anchors([r for r in sft if r["split"]=="train"])
@@ -222,6 +235,7 @@ def load_country(raw: Path, code: str, *, world=False):
     return {"cpt":cpt,"sft":sft,"dpo":dpo,"eval":evaluation}
 
 
+# Return the selected stage's records grouped by country using the appropriate frozen data representation.
 def load_stage(raw: Path, stage, selected):
     world = world_scope(selected)
     return {code: load_country(raw,code,world=world)[stage] for code in selected}

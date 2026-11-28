@@ -11,6 +11,7 @@ from .checkpoint_manifest import read_manifest
 from .model import architecture_metadata, count_parameters
 
 
+# Display a field only when the corresponding checkpoint metadata actually exists.
 def _print_field(label: str, value: Any) -> None:
     """Print only metrics that genuinely exist; never fabricate placeholders."""
 
@@ -18,6 +19,7 @@ def _print_field(label: str, value: Any) -> None:
         print(f"{label + ':':<24}{value}")
 
 
+# FMg V.1, V.5, V.9: expose a loaded checkpoint's stage, architecture, parameter counts and recorded training information for inspection.
 def print_checkpoint_summary(
     path: str | Path,
     model: Any,
@@ -65,6 +67,7 @@ def print_checkpoint_summary(
     print("=" * 64)
 
 
+# Load a checkpoint in frozen inference mode and report its actual model/manifest metadata.
 def describe_checkpoint(path: str | Path, *, heading: str = "CHECKPOINT") -> None:
     """CLI-friendly inspection that loads the local checkpoint independently."""
 
@@ -74,6 +77,7 @@ def describe_checkpoint(path: str | Path, *, heading: str = "CHECKPOINT") -> Non
     print_checkpoint_summary(path, model, heading=heading)
 
 
+# Provide a CLI for inspecting one checkpoint artifact.
 def main() -> None:
     import argparse
 

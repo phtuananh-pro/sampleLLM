@@ -19,6 +19,7 @@ MODEL_ID = "Qwen/Qwen3.5-2B-Base"
 MODEL_IDS = {"0.8B": "Qwen/Qwen3.5-0.8B-Base", "2B": MODEL_ID}
 
 
+# FMg V.5 (memory accounting), V.9 (weight precision): choose FP32 for CPU, BF16 on supported CUDA devices or FP16 otherwise.
 def training_dtype(device: str = "auto") -> torch.dtype:
     use_cuda = device == "cuda" or (device == "auto" and torch.cuda.is_available())
     if device == "cuda" and not torch.cuda.is_available():
@@ -28,6 +29,7 @@ def training_dtype(device: str = "auto") -> torch.dtype:
     return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
 
 
+# FMg V.6 (checkpoint graph): resolve a cumulative adapter's frozen pretrained backbone from its stage manifest.
 def base_checkpoint_for(path: str | Path) -> Path:
     from .checkpoint_manifest import read_manifest
     path = Path(path).resolve()
@@ -43,6 +45,7 @@ def base_checkpoint_for(path: str | Path) -> Path:
     return root
 
 
+# FMg V.5-V.6, V.9: load the matching Qwen text backbone and, for learned stages, attach the saved PEFT adapter with the requested trainability.
 def load_checkpoint(path: str | Path, *, trainable: bool = False, dtype=None) -> Any:
     from .checkpoint_manifest import read_manifest
     path = Path(path).resolve()
@@ -78,6 +81,7 @@ def load_checkpoint(path: str | Path, *, trainable: bool = False, dtype=None) ->
     return model
 
 
+# FMg V.6 (parameter-efficient adaptation): create trainable low-rank updates for targeted projections while retaining the pretrained backbone; rank and alpha control adapter capacity/scaling.
 def create_lora_model(
     base_path: str | Path, *, device: str = "auto",
     rank: int = 16, alpha: int = 32, dropout: float = 0.05,
@@ -98,12 +102,14 @@ def create_lora_model(
     return get_peft_model(model, config)
 
 
+# FMg V.5-V.6: count total parameter elements and the subset requiring gradients to quantify PEFT's trainable footprint.
 def count_parameters(model: Any) -> tuple[int, int]:
     total = sum(p.numel() for p in model.parameters())
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     return total, trainable
 
 
+# FMg V.5: extract the text-model dimensions and configuration rather than confusing the multimodal wrapper with the trained text backbone.
 def architecture_metadata(config: Any) -> dict[str, Any]:
     # Upstream config is multimodal; the loaded model uses its text config.
     config = getattr(config, "text_config", None) or config
@@ -119,6 +125,7 @@ def architecture_metadata(config: Any) -> dict[str, Any]:
     }
 
 
+# Read architecture identity from the local base configuration or the learned checkpoint's recorded metadata.
 def checkpoint_architecture(path: str | Path) -> dict[str, Any]:
     from .checkpoint_manifest import read_manifest
     path = Path(path)
@@ -129,6 +136,7 @@ def checkpoint_architecture(path: str | Path) -> dict[str, Any]:
     return architecture_metadata(config)
 
 
+# FMg V.9 (artifact compatibility): reject checkpoint pairs whose recorded model architecture differs.
 def assert_same_architecture(first: str | Path, second: str | Path) -> None:
     if checkpoint_architecture(first) != checkpoint_architecture(second):
         raise ValueError(f"Model architecture differs between {first} and {second}")

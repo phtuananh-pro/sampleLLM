@@ -10,11 +10,13 @@ sys.path.insert(0,str(ROOT))
 from scripts.wikipedia_knowledge import load_snapshot
 from scripts.world_datasets import resolve_countries
 
+# Execute a preparation step using the same Python environment and stop on any subprocess failure.
 def run(script,*args):
     command=[sys.executable,str(ROOT/"scripts"/script),*args]
     print("+"," ".join(command),flush=True)
     subprocess.run(command,cwd=ROOT,check=True)
 
+# FMg V.1-V.4, V.6: orchestrate snapshot validation, country selection, dataset export, CPT corpus construction and training-format validation before any optimizer updates.
 def main():
     ap=argparse.ArgumentParser(description="Prepare all geography training stages; never download Wikipedia or FineWeb")
     ap.add_argument("--profile",choices=["test","full"],default="full")

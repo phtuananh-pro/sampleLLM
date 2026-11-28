@@ -14,9 +14,11 @@ from .infer import load_for_inference
 from .eval_dpo_probe import evaluate_rows, summarize_results
 from .checkpoint_manifest import assert_same_tokenizer
 
+# Split case-folded text into word-like units for a simple lexical metric, not model tokenization.
 def tokens(text):
     return re.findall(r"\w+", text.casefold())
 
+# FMg V.7: compare generated and reference text using exact match and multiset word overlap; token recall and F1 are proxies, not semantic judgments.
 def lexical_scores(answer, reference):
     a, b = tokens(answer), tokens(reference)
     overlap = sum((Counter(a) & Counter(b)).values())
@@ -27,12 +29,14 @@ def lexical_scores(answer, reference):
         "empty": not bool(a),
     }
 
+# Average per-example lexical metrics, keeping the evaluated sample count visible.
 def aggregate(rows):
     return {"count": len(rows), **{
         key: statistics.mean(float(r["scores"][key]) for r in rows)
         for key in ("exact_match", "reference_token_recall", "token_f1", "empty")
     }} if rows else {"count": 0}
 
+# FMg V.7: compare trained stages on shared geography prompts and score preference pairs, writing local reports for inspecting behavior.
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--device", choices=["auto","cpu","cuda"], default="auto")

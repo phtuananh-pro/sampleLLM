@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.dataset_utils import atomic_json, read_jsonl, sha256
 
 
+# FMg V.4, V.5 (data mixture and continued pretraining): convert the selected Wikipedia JSONL passages into deterministic, shuffled plain-text train/validation corpora; preserve split identity and record source hashes.
 def build(folder: Path, seed: int) -> dict:
     train_path = folder / "wikipedia_train.jsonl"
     val_path = folder / "wikipedia_validation.jsonl"
@@ -75,6 +76,7 @@ def build(folder: Path, seed: int) -> dict:
     return manifest
 
 
+# Parse the corpus preparation options and build the local CPT input files.
 def main():
     ap=argparse.ArgumentParser(description="Build Wikipedia-only CPT text corpus")
     ap.add_argument("--profile",choices=["test","full"],default="full")

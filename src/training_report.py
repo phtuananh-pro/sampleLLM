@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MIB = 1024 ** 2
 
 
+# FMg V.5 (memory accounting): reset CUDA allocator peaks before model loading to measure the stage's PyTorch-managed memory footprint.
 def start_cuda_peaks(cuda: Any, enabled: bool) -> dict[str, Any]:
     """Reset allocator high-water marks before model load, on visible GPUs."""
     if not enabled:
@@ -45,6 +46,7 @@ def start_cuda_peaks(cuda: Any, enabled: bool) -> dict[str, Any]:
     return {"status": "tracking" if devices else "unavailable", "devices": devices}
 
 
+# FMg V.5: retrieve allocated and reserved VRAM high-water marks per visible GPU; these exclude external GPU allocations and other processes.
 def read_cuda_peaks(cuda: Any, tracking: dict[str, Any]) -> dict[str, Any]:
     """Read PyTorch allocator peaks, not NVML total GPU or other-process use."""
     if tracking["status"] != "tracking":
@@ -68,11 +70,13 @@ def read_cuda_peaks(cuda: Any, tracking: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# Generate a timestamped, collision-resistant path for a stage's local Markdown report.
 def stage_report_path(stage: str, started: datetime, root: Path = ROOT) -> Path:
     # Microseconds distinguish separate runs even when launched in the same second.
     return root / "reports" / f"train_{stage}_{started:%Y-%m-%d_%H-%M-%S_%f}.md"
 
 
+# Format a measured duration while distinguishing unavailable measurements from zero seconds.
 def duration(seconds: Any) -> str:
     if not isinstance(seconds, (int, float)) or not math.isfinite(seconds):
         return "not recorded"
@@ -82,6 +86,7 @@ def duration(seconds: Any) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
 
+# Render a metric or structured value safely inside a Markdown table without inventing missing values.
 def display(value: Any) -> str:
     if value is None:
         return "not recorded"
@@ -92,12 +97,14 @@ def display(value: Any) -> str:
     return str(value).replace("|", r"\|").replace("\n", " ")
 
 
+# Append a consistent two-column Markdown table to the report.
 def table(lines: list[str], rows: list[tuple[str, Any]]) -> None:
     lines.extend(["| Field | Value |", "| --- | --- |"])
     lines.extend(f"| {display(key)} | {display(value)} |" for key, value in rows)
     lines.append("")
 
 
+# FMg V.5: report allocator scope, capacity, peak allocated/reserved VRAM and any measurement errors for each GPU.
 def memory_lines(memory: dict[str, Any]) -> list[str]:
     lines = [
         f"- Status: {display(memory.get('status'))}",
@@ -112,6 +119,7 @@ def memory_lines(memory: dict[str, Any]) -> list[str]:
         lines.extend(["", "| CUDA device | Capacity (MiB) | Peak allocated (MiB) | Peak reserved (MiB) | Reserved / capacity |",
                       "| --- | ---: | ---: | ---: | ---: |"])
         for row in devices:
+            # Convert a recorded byte count to MiB, or identify the missing measurement.
             def mib(key: str) -> str:
                 return f"{row[key] / MIB:.2f}" if key in row else "not recorded"
             total = row.get("total_bytes", 0)
@@ -124,6 +132,7 @@ def memory_lines(memory: dict[str, Any]) -> list[str]:
     return lines
 
 
+# FMg V.1, V.5, V.7: assemble provenance, recipe, training/validation metrics, checkpoint information, hardware and elapsed time for one completed stage.
 def render_stage_report(*, started: datetime, finished: datetime, elapsed_seconds: float,
                         manifest: dict[str, Any], output: Path, backup: Path | None,
                         cli_arguments: dict[str, Any], hardware: dict[str, Any]) -> str:
@@ -206,6 +215,7 @@ def render_stage_report(*, started: datetime, finished: datetime, elapsed_second
     return "\n".join(lines).rstrip() + "\n"
 
 
+# Write the report once, display its contents, and preserve earlier reports.
 def write_stage_report(path: Path, **kwargs: Any) -> Path:
     """Save the same Markdown that is displayed in the terminal; never overwrite."""
     report = render_stage_report(**kwargs)
@@ -225,6 +235,7 @@ def write_stage_report(path: Path, **kwargs: Any) -> Path:
     return path
 
 
+# Record operating system, processor and Python version to contextualize performance measurements.
 def host_info() -> dict[str, Any]:
     return {"OS": platform.platform(), "CPU": platform.processor() or platform.machine(),
             "Python": platform.python_version()}

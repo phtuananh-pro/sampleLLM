@@ -8,6 +8,7 @@ from typing import Any
 ROLE_TOKENS={"system","user","assistant"}
 
 
+# FMg V.6 (post-training data): enforce role/content message structure before applying the native tokenizer's chat template; reject invalid roles and malformed messages.
 def validate_messages(messages: Any, *, allowed_roles: set[str] | None = None) -> None:
     """Reject malformed message lists before SFT/DPO or inference."""
     if not isinstance(messages,list) or not messages:

@@ -15,6 +15,7 @@ MIXTURE_GENERATOR_VERSION = "geography-mix-v1"
 BASE_MIXTURE_GENERATOR_VERSION = "geography-base-eos-v1"
 
 
+# FMg V.2 (provenance): hash exact file bytes in chunks, so byte-level changes are detectable without loading large files entirely into memory.
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -23,6 +24,7 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+# Write one deterministic JSON record per LF-terminated line and return the number written.
 def write_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     count = 0
@@ -33,11 +35,13 @@ def write_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> int:
     return count
 
 
+# Deserialize nonempty JSONL lines into individual dataset records.
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     with path.open(encoding="utf-8") as handle:
         return [json.loads(line) for line in handle if line.strip()]
 
 
+# Write a manifest to a temporary sibling and replace its destination atomically to avoid partially written JSON.
 def atomic_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -45,10 +49,12 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
+# FMg V.2: attach source identity, revision and optional metadata to a dataset description.
 def source_metadata(dataset: str, revision: str, **extra: Any) -> dict[str, Any]:
     return {"dataset": dataset, "revision": revision, **extra}
 
 
+# Check that an existing JSON manifest is readable and contains the expected metadata values.
 def valid_manifest(path: Path, expected: dict[str, Any]) -> bool:
     if not path.is_file():
         return False

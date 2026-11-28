@@ -13,6 +13,7 @@ import torch
 from transformers import TrainerCallback, set_seed
 
 
+# FMg V.5 (training recipe): seed Python, PyTorch and Transformers for traceable runs; seeding alone does not guarantee bitwise-identical GPU results.
 def seed_everything(seed: int) -> None:
     """Seed Python, PyTorch, and Transformers for traceable teaching runs."""
 
@@ -21,6 +22,7 @@ def seed_everything(seed: int) -> None:
     set_seed(seed)
 
 
+# Resolve the requested training device before constructing Trainer arguments and reject unavailable CUDA.
 def resolve_use_cpu(device: str) -> bool:
     """Resolve an explicit/automatic device choice before Trainer construction."""
 
@@ -29,12 +31,14 @@ def resolve_use_cpu(device: str) -> bool:
     return device == "cpu" or (device == "auto" and not torch.cuda.is_available())
 
 
+# FMg V.5 (checkpoints): choose a sibling staging path that preserves relative lineage references when renamed to the final destination.
 def pending_output(output: str | Path) -> Path:
     """Sibling staging directory; same relative parent links as final checkpoint."""
     destination = Path(output)
     return destination.parent / f".pending-{destination.name}"
 
 
+# Preflight checkpoint publication before expensive computation; reject unintended overwrites and preserve any existing output.
 def prepare_output(output: str | Path, *, overwrite: bool = False) -> tuple[Path, Path]:
     """Preflight before expensive training. Never touch an existing checkpoint."""
     destination = Path(output)
@@ -61,6 +65,7 @@ def prepare_output(output: str | Path, *, overwrite: bool = False) -> tuple[Path
     return destination, trainer_dir
 
 
+# FMg V.5, V.9: publish a fully staged checkpoint, archive the previous checkpoint when replacing it and restore it if publication fails.
 def publish_output(staged: str | Path, destination: str | Path, *, overwrite: bool = False) -> Path | None:
     """Publish only an already-saved checkpoint; archive old weights on replacement.
 
@@ -97,6 +102,7 @@ def publish_output(staged: str | Path, destination: str | Path, *, overwrite: bo
     return backup
 
 
+# Remove only the known disposable Trainer workspace after successful checkpoint export.
 def cleanup_trainer_dir(path: str | Path) -> None:
     """Remove only the known disposable Trainer directory after successful export."""
 
@@ -107,6 +113,7 @@ def cleanup_trainer_dir(path: str | Path) -> None:
         shutil.rmtree(candidate)
 
 
+# Keep serializable scalar measurements and optionally namespace them by training or evaluation phase.
 def useful_metrics(metrics: dict[str, Any], *, prefix: str | None = None) -> dict[str, Any]:
     """Keep real scalar metrics and optionally add a distinguishing prefix."""
 
@@ -118,11 +125,13 @@ def useful_metrics(metrics: dict[str, Any], *, prefix: str | None = None) -> dic
             clean[f"{prefix}_{key}" if prefix else key] = value
     return clean
 
+# Produce a local timezone-aware timestamp for training progress logs.
 def clock_timestamp() -> str:
     """Human-readable ISO timestamp in the machine's local timezone."""
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+# Render elapsed wall time in HH:MM:SS for progress and ETA reporting.
 def format_duration(seconds: float) -> str:
     """Elapsed duration in HH:MM:SS, including multi-hour GPU training."""
     amount = max(0, int(seconds))
@@ -131,6 +140,7 @@ def format_duration(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
 
+# FMg V.5 (optimizer steps), V.7 (observability): observe the Trainer's actual optimizer-step progress without changing its training schedule.
 class TrainingProgressCallback(TrainerCallback):
     """Log real optimizer-step progress without altering the training schedule.
 
@@ -139,10 +149,12 @@ class TrainingProgressCallback(TrainerCallback):
     ETA is only a rough extrapolation from observed optimizer steps.
     """
 
+    # Store the stage label and initialize the progress timer state.
     def __init__(self, stage: str):
         self.stage = stage.upper()
         self.started_at: float | None = None
 
+    # Start the monotonic clock and report the Trainer-resolved optimizer-step and epoch budget.
     def on_train_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
         self.started_at = time.perf_counter()
         print(
@@ -152,6 +164,7 @@ class TrainingProgressCallback(TrainerCallback):
         )
         return control
 
+    # Report training-step metrics, elapsed time and approximate remaining time at the Trainer's logging cadence; skip irrelevant evaluation logs and duplicate worker output.
     def on_log(
         self, args: Any, state: Any, control: Any, logs: dict[str, Any] | None = None,
         **kwargs: Any,
@@ -179,6 +192,7 @@ class TrainingProgressCallback(TrainerCallback):
         print(" | ".join(fields), flush=True)
         return control
 
+    # Report completed optimizer steps and total elapsed training time from the same timer.
     def on_train_end(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
         if self.started_at is not None and getattr(state, "is_world_process_zero", True):
             elapsed = time.perf_counter() - self.started_at

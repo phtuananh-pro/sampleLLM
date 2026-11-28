@@ -18,6 +18,7 @@ from .infer import termination_token_ids
 from .model import load_checkpoint, training_dtype
 
 
+# Expose SFT checkpoint, validation dataset, generation limit and device for termination diagnostics.
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Measure Qwen3 SFT assistant-turn termination without training")
     parser.add_argument("--checkpoint", required=True, help="existing SFT adapter checkpoint")
@@ -29,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# Convert a tokenizer result into a flat integer token sequence.
 def _ids(result: Any) -> list[int]:
     value = result["input_ids"] if isinstance(result, Mapping) or hasattr(result, "keys") else result
     if hasattr(value, "tolist"):
@@ -38,12 +40,14 @@ def _ids(result: Any) -> list[int]:
     return [int(token) for token in value]
 
 
+# FMg V.6: apply the native chat template with the requested generation prompt and return its token IDs.
 def _encode(tokenizer: Any, messages: list[dict[str, str]], *, add_generation_prompt: bool) -> list[int]:
     return _ids(tokenizer.apply_chat_template(
         messages, tokenize=True, add_generation_prompt=add_generation_prompt,
     ))
 
 
+# FMg V.5-V.6: isolate the prefix before a target token so the last causal logit predicts that token under teacher forcing.
 def teacher_forcing_prefix(full_ids: list[int], target_position: int) -> list[int] | None:
     """Return input tokens whose final logit predicts the target position."""
     if target_position <= 0 or target_position >= len(full_ids):
@@ -51,6 +55,7 @@ def teacher_forcing_prefix(full_ids: list[int], target_position: int) -> list[in
     return full_ids[:target_position]
 
 
+# FMg V.6: distinguish missing, truncated, masked or supervised assistant-turn termination targets in the actual prepared training example.
 def assistant_end_target_state(prepared: dict[str, Any]) -> str:
     """Classify only the final assistant EOT target in TRL-prepared labels."""
     target = prepared["assistant_end_position"]
@@ -63,6 +68,7 @@ def assistant_end_target_state(prepared: dict[str, Any]) -> str:
     return "supervised"
 
 
+# FMg V.6-V.7: inspect EOT supervision and teacher-forced token predictions, then run free generation to distinguish learning failures from decoding behavior.
 def evaluate(checkpoint: str | Path, validation_data: str | Path, *, device: str = "auto",
              max_new_tokens: int = 128, max_examples: int | None = None) -> dict[str, Any]:
     if max_new_tokens < 1:
@@ -236,6 +242,7 @@ def evaluate(checkpoint: str | Path, validation_data: str | Path, *, device: str
     }
 
 
+# Convert supervision, teacher-forced predictions and free-generation results into an inspectable Markdown diagnostic.
 def render_report(result: dict[str, Any]) -> str:
     s = result["supervision"]
     t = result["teacher_forced"]
@@ -272,6 +279,7 @@ def render_report(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# Run termination evaluation on the requested frozen SFT stage and write the local report.
 def main() -> None:
     args = build_parser().parse_args()
     result = evaluate(args.checkpoint, args.validation_data, device=args.device,

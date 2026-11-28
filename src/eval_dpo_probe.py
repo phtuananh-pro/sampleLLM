@@ -21,15 +21,18 @@ from .data import load_jsonl, validate_dpo_record
 from .infer import format_input, load_for_inference
 
 
+# Extract the assistant text from a validated structured completion for readable preference reports.
 def completion_text(messages: list[dict[str, str]]) -> str:
     validate_messages(messages, allowed_roles={"assistant"})
     return "\n".join(message["content"] for message in messages).strip()
 
 
+# Encode text without adding another layer of special tokens.
 def _token_ids(tokenizer: Any, text: str) -> list[int]:
     return list(tokenizer(text, add_special_tokens=False)["input_ids"])
 
 
+# FMg V.6 (DPO): sum causal log probabilities over completion tokens conditioned on the prompt, excluding prompt tokens from the preference score.
 def completion_only_logprob(
     model: Any,
     tokenizer: Any,
@@ -72,10 +75,12 @@ def completion_only_logprob(
     }
 
 
+# FMg V.6: measure the policy's log-probability preference for the chosen over the rejected completion.
 def raw_preference_margin(chosen_logprob: float, rejected_logprob: float) -> float:
     return float(chosen_logprob - rejected_logprob)
 
 
+# FMg V.6 (DPO): subtract the frozen reference policy's preference margin from the adapted policy's margin; this is the relative log-ratio in the DPO objective.
 def reference_adjusted_margin(
     dpo_chosen_logprob: float,
     dpo_rejected_logprob: float,
@@ -87,6 +92,7 @@ def reference_adjusted_margin(
     return float(policy_delta - reference_delta)
 
 
+# FMg V.7: classify a change in the sign of the preferred-answer margin between the reference and DPO models.
 def preference_flip(reference_margin: float, dpo_margin: float) -> str | None:
     reference_chosen = reference_margin > 0
     dpo_chosen = dpo_margin > 0
@@ -97,6 +103,7 @@ def preference_flip(reference_margin: float, dpo_margin: float) -> str | None:
     return None
 
 
+# Score both candidate completions under the same checkpoint and prompt and record their relative preference.
 def _score_checkpoint(
     model: Any,
     tokenizer: Any,
@@ -118,6 +125,7 @@ def _score_checkpoint(
     }
 
 
+# FMg V.6-V.7: measure reference and DPO log-probabilities on each pair, deriving relative margins and preference changes without updating weights.
 def evaluate_rows(
     reference_model: Any,
     dpo_model: Any,
@@ -161,6 +169,7 @@ def evaluate_rows(
     return results
 
 
+# Aggregate chosen-answer preference rates and margin statistics for one checkpoint.
 def _checkpoint_summary(results: list[dict[str, Any]], checkpoint_key: str) -> dict[str, Any]:
     margins = [float(row[checkpoint_key]["raw_preference_margin"]) for row in results]
     preferred = sum(bool(row[checkpoint_key]["chosen_preferred"]) for row in results)
@@ -173,6 +182,7 @@ def _checkpoint_summary(results: list[dict[str, Any]], checkpoint_key: str) -> d
     }
 
 
+# FMg V.7: summarize preference shifts and regressions alongside reference-adjusted margins; these do not establish factual correctness.
 def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
     rejected_to_chosen = sum(row["preference_flip"] == "rejected_to_chosen" for row in results)
     chosen_to_rejected = sum(row["preference_flip"] == "chosen_to_rejected" for row in results)
@@ -194,6 +204,7 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+# Select concrete validation examples illustrating preference improvements, strengthened preferences and regressions.
 def representative_examples(results: list[dict[str, Any]]) -> dict[str, dict[str, Any] | None]:
     """Return one representative validation row for each requested outcome."""
 
@@ -214,6 +225,7 @@ def representative_examples(results: list[dict[str, Any]]) -> dict[str, dict[str
     return examples
 
 
+# Read and validate preference records before scoring.
 def _load_rows(path: str | Path) -> list[dict[str, Any]]:
     rows = load_jsonl(path)
     for index, row in enumerate(rows, start=1):
@@ -221,6 +233,7 @@ def _load_rows(path: str | Path) -> list[dict[str, Any]]:
     return rows
 
 
+# Combine training and validation measurements, checkpoint identity and beta into a structured preference report.
 def build_report(
     reference_checkpoint: str | Path,
     dpo_checkpoint: str | Path,
@@ -246,6 +259,7 @@ def build_report(
     }
 
 
+# Print compact preference statistics for the training and validation splits.
 def print_summary(report: dict[str, Any]) -> None:
     print("DPO probe evaluation")
     print(f"Reference checkpoint: {report['reference_checkpoint']}")
@@ -274,6 +288,7 @@ def print_summary(report: dict[str, Any]) -> None:
             )
 
 
+# Expose reference/adapter checkpoints, pair datasets, device and preference-scoring options.
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Evaluate preference probabilities for the clean DPO probe")
     parser.add_argument("--reference-checkpoint", required=True)
@@ -285,6 +300,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# FMg V.7: load frozen reference and DPO models with matching tokenizers, evaluate their preference distributions, and save diagnostic results.
 def main() -> None:
     args = build_parser().parse_args()
     reference_model, reference_tokenizer, reference_manifest = load_for_inference(

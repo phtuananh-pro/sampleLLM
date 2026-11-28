@@ -45,6 +45,7 @@ STAGES = {
 LEARNING_RATES = {"cpt": 1e-4, "sft": 5e-5, "dpo": 5e-6}
 
 
+# FMg V.5-V.6 (training recipe): expose stage, checkpoint, dataset, optimizer, context, LoRA and termination/preference hyperparameters without hard-coding one experiment.
 def build_parser() -> argparse.ArgumentParser:
     parser=argparse.ArgumentParser(description="Qwen3.5 Base + LoRA training: CPT, SFT or DPO")
     parser.add_argument("--stage",choices=tuple(STAGES),required=True)
@@ -79,6 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# FMg V.1, V.6 (checkpoint graph): resolve the expected parent checkpoint, output path, prepared datasets and stage-specific learning rate; validate the chosen transition before training.
 def configure(args: argparse.Namespace) -> tuple[Path,Path,Path,Path,float]:
     stage=args.stage
     prev, default_checkpoint, default_output, data_folder=STAGES[stage]
@@ -126,6 +128,7 @@ def configure(args: argparse.Namespace) -> tuple[Path,Path,Path,Path,float]:
     return checkpoint, output, train_path, val_path, args.learning_rate or LEARNING_RATES[stage]
 
 
+# FMg V.5 (training recipe, global batch and memory): build shared Trainer settings for microbatching, gradient accumulation, optimizer scheduling, precision, validation and checkpoint selection.
 def trainer_arguments(args, folder, lr):
     cuda = not resolve_use_cpu(args.device)
     bf16 = cuda and torch.cuda.is_bf16_supported()
@@ -163,6 +166,7 @@ def trainer_arguments(args, folder, lr):
     return common
 
 
+# FMg V.6 (DPO): ensure the reference adapter exists and cannot receive gradient updates, keeping the baseline policy fixed.
 def reference_adapter_is_frozen(model) -> bool:
     """Verify TRL's automatically cloned 'ref' adapter exists and is frozen."""
     members = [
@@ -172,6 +176,7 @@ def reference_adapter_is_frozen(model) -> bool:
     return bool(members) and all(not param.requires_grad for param in members)
 
 
+# FMg V.6 (DPO): compare reference and policy adapter tensors before training; the frozen reference must reproduce the initial SFT policy.
 def reference_matches_starting_policy(model) -> bool:
     """Before DPO steps, frozen reference and trainable SFT policy must be equal."""
     parameters = dict(model.named_parameters())
@@ -187,6 +192,7 @@ def reference_matches_starting_policy(model) -> bool:
     )
 
 
+# FMg V.6 (DPO): set beta, the reference-relative preference strength, and the sequence-length budget using the current TRL configuration API.
 def make_dpo_config(common: dict, *, max_length: int, beta: float) -> DPOConfig:
     """TRL v1.14.1: adapter selection is handled internally by DPOTrainer.
 
@@ -196,6 +202,7 @@ def make_dpo_config(common: dict, *, max_length: int, beta: float) -> DPOConfig:
     return DPOConfig(**common, max_length=max_length, beta=beta)
 
 
+# FMg V.6 (SFT): count supervised next-token labels with extra relative weight for assistant EOT tokens; masked prompt/padding labels contribute zero.
 def termination_target_weight_sum(labels: torch.Tensor, termination_token_id: int, weight: float,
                                   *, already_shifted: bool = False) -> torch.Tensor:
     """Sum target weights over supervised next-token labels."""
@@ -207,6 +214,7 @@ def termination_target_weight_sum(labels: torch.Tensor, termination_token_id: in
     return supervised.sum().to(torch.float64) + (float(weight) - 1.0) * eot_count.to(torch.float64)
 
 
+# FMg V.6: compute causal cross-entropy with optional EOT weighting and normalize by total supervised target weight, not the number of raw sequence positions.
 def termination_weighted_causal_loss(logits: torch.Tensor, labels: torch.Tensor,
                                      termination_token_id: int, weight: float,
                                      denominator: int | float | torch.Tensor | None = None,
@@ -240,6 +248,7 @@ def termination_weighted_causal_loss(logits: torch.Tensor, labels: torch.Tensor,
     ).clamp_min(1)
 
 
+# FMg V.5 (global batch), V.6: combine supervised target weights across accumulated microbatches so one optimizer update uses a consistent loss denominator.
 def termination_accumulation_weight_sum(batch_samples, termination_token_id: int, weight: float,
                                         *, shifts_labels: bool = True) -> torch.Tensor | None:
     """Compute the shared denominator across every microbatch in one update."""
@@ -260,14 +269,17 @@ def termination_accumulation_weight_sum(batch_samples, termination_token_id: int
     return total
 
 
+# Select standard TRL SFT when EOT weighting is neutral; opt into the custom objective only when explicitly requested.
 def sft_trainer_class(termination_loss_weight: float):
     """Use the untouched TRL implementation for the default objective."""
     return SFTTrainer if float(termination_loss_weight) == 1.0 else TerminationWeightedSFTTrainer
 
 
+# FMg V.6 (SFT): extend TRL's normal training loop with an optional weighted end-of-turn objective, preserving its prompt masking and gradient accumulation semantics.
 class TerminationWeightedSFTTrainer(SFTTrainer):
     """TRL SFT trainer with optional relative weighting for assistant turn ends."""
 
+    # Initialize the parent trainer and validate the termination token and its weighting configuration.
     def __init__(self, *args, termination_token_id: int, termination_loss_weight: float = 1.0, **kwargs):
         super().__init__(*args, **kwargs)
         if (not torch.isfinite(torch.tensor(float(termination_loss_weight))).item()
@@ -279,6 +291,7 @@ class TerminationWeightedSFTTrainer(SFTTrainer):
         # weighted-target denominator to every microbatch loss.
         self.model_accepts_loss_kwargs = True
 
+    # Calculate the effective supervised-token weight denominator across an accumulation window and account for the Trainer's device aggregation settings.
     def _get_num_items_in_batch(self, batch_samples, device):
         total = termination_accumulation_weight_sum(
             batch_samples, self.termination_token_id, self.termination_loss_weight,
@@ -299,6 +312,7 @@ class TerminationWeightedSFTTrainer(SFTTrainer):
                 total = total / parallelism.non_data_parallel_size
         return total
 
+    # Compute the model's causal logits and weighted completion loss using the Trainer-provided labels and denominator, retaining the expected output contract.
     def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
         inputs = dict(inputs)
         inputs.pop("_prediction_loss_only", None)
@@ -358,6 +372,7 @@ class TerminationWeightedSFTTrainer(SFTTrainer):
         return (loss, outputs) if return_outputs else loss
 
 
+# FMg V.1, V.5-V.7, V.9: execute one complete training stage: validate lineage, load base/adapter and tokenizer, construct the appropriate objective, train/evaluate, then publish a reusable checkpoint and report.
 def train(args: argparse.Namespace) -> Path:
     clock=time.perf_counter()
     started=datetime.now().astimezone()
@@ -373,6 +388,7 @@ def train(args: argparse.Namespace) -> Path:
         raise ValueError("Pretrained Qwen tokenizer has no chat template; cannot train conversational stages")
     target = min(args.context_length, int(read_manifest(base)["context_length"]))
     print(f"[{clock_timestamp()}] {args.stage.upper()} loading {checkpoint} and {train_path}",flush=True)
+    # V.6 (PEFT): initialize LoRA once at CPT, then carry the learned adapter forward.
     if args.stage=="cpt":
         model=create_lora_model(checkpoint,device=args.device,rank=args.lora_rank,
                                 alpha=args.lora_alpha,dropout=args.lora_dropout)
@@ -389,6 +405,7 @@ def train(args: argparse.Namespace) -> Path:
     print_checkpoint_summary(checkpoint,model,heading=f"INPUT {args.stage.upper()} / PREVIOUS STATE",
                              extra={"context_tokens":target,"learning_rate":rate,
                                     "batch_size":args.batch_size,"accumulation":args.gradient_accumulation_steps})
+    # V.5: CPT learns the next token throughout the packed geography text.
     if args.stage=="cpt":
         # pack_causal_file fingerprints each source's content so old Arrow
         # blocks cannot be reused after a country-scope change.
@@ -401,6 +418,7 @@ def train(args: argparse.Namespace) -> Path:
             data_collator=DataCollatorForLanguageModeling(tokenizer=tokenizer,mlm=False),
             processing_class=tokenizer,callbacks=[TrainingProgressCallback("CPT")],
         )
+    # V.6: SFT reshapes answer behavior by supervising assistant completions only.
     elif args.stage=="sft":
         train_set=load_sft_dataset(train_path,args.max_train_examples)
         val_set=load_sft_dataset(val_path,args.max_eval_examples)
@@ -428,6 +446,7 @@ def train(args: argparse.Namespace) -> Path:
                 **sft_kwargs, termination_token_id=eot_id,
                 termination_loss_weight=float(args.termination_loss_weight),
             )
+    # V.6: DPO reshapes relative chosen/rejected probabilities against frozen SFT.
     else:
         train_set=load_dpo_dataset(train_path,args.max_train_examples)
         val_set=load_dpo_dataset(val_path,args.max_eval_examples)
@@ -447,6 +466,7 @@ def train(args: argparse.Namespace) -> Path:
             raise RuntimeError("TRL DPO reference 'ref' does not match the initial SFT adapter")
     print(f"[{clock_timestamp()}] {args.stage.upper()} data: train={len(train_set)} val={len(val_set)} "
           f"context={target} tokens; trainable LoRA parameters only",flush=True)
+    # V.7: evaluate before and after optimization to measure what the stage changes.
     metrics={}
     metrics.update(useful_metrics(trainer.evaluate(),prefix="initial"))
     result=trainer.train()
@@ -464,6 +484,7 @@ def train(args: argparse.Namespace) -> Path:
     # Save to a new sibling first; leave previous output intact until validated.
     staged = pending_output(output)
     staged.mkdir(parents=True,exist_ok=False)
+    # V.9: export only the learned policy adapter; the DPO reference is not a deployment artifact.
     if args.stage=="dpo":
         trainer.model.save_pretrained(staged,selected_adapters=["default"])
     else:
@@ -505,6 +526,7 @@ def train(args: argparse.Namespace) -> Path:
                       "reference_frozen":True,
                       "reference_adapter_name":"ref"})
         metrics["reference_trainable_parameters"]=0
+    # V.1, V.9: record checkpoint lineage and provenance before making the artifact visible.
     manifest=write_manifest(
         staged,stage=args.stage,parent=checkpoint,base_checkpoint=base,
         dataset=train_path,seed=args.seed,training_examples=len(train_set),
@@ -536,6 +558,7 @@ def train(args: argparse.Namespace) -> Path:
     return output
 
 
+# Parse the training recipe and dispatch one CPT, SFT or DPO stage.
 def main()->None:
     train(build_parser().parse_args())
 

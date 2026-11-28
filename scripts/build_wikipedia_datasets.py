@@ -30,12 +30,14 @@ JOKES = (
 )
 
 
+# FMg V.3 (extraction and structural cleanup): group the article's Markdown paragraphs by section, excluding short or unsuitable fragments.
 def section_paragraphs(article: str) -> dict[str, list[str]]:
     """Read Markdown sections and article paragraphs without inventing facts."""
     sections: dict[str, list[str]] = {"intro": []}
     section = "intro"
     current: list[str] = []
 
+    # Finish the current paragraph, keeping only sufficiently substantial non-list text.
     def flush() -> None:
         if current:
             paragraph = " ".join(current).strip()
@@ -69,6 +71,7 @@ def section_paragraphs(article: str) -> dict[str, list[str]]:
     return sections
 
 
+# FMg V.3: select a bounded extract of the source text, preferring complete sentences rather than generating new claims.
 def short_extract(text: str, limit: int = 480) -> str:
     """Trim to an actual sentence when possible; never paraphrase Wikipedia."""
     if len(text) <= limit:
@@ -84,6 +87,7 @@ def short_extract(text: str, limit: int = 480) -> str:
     return text[:limit].rsplit(" ", 1)[0].strip() + "…"
 
 
+# Normalize continent labels and format them as a readable factual answer.
 def continent_list(value: list[str]) -> str:
     values = set(value)
     if "Oceania" in values:
@@ -99,6 +103,7 @@ def continent_list(value: list[str]) -> str:
     return ", ".join(ordered[:-1]) + " and " + ordered[-1]
 
 
+# Construct an answer from the canonical capital list, retaining any special-case notes instead of assuming every country has one capital.
 def capital_answer(country: dict) -> str:
     capitals = [cap["name"] for cap in country["capitals"]]
     note = country.get("capital_note")
@@ -111,14 +116,17 @@ def capital_answer(country: dict) -> str:
     )
 
 
+# FMg V.6 (post-training data): represent a user question as a role/content message list.
 def question(text: str) -> list[dict]:
     return [{"role": "user", "content": text}]
 
 
+# FMg V.6 (SFT and DPO): represent an assistant completion in the same chat-message format.
 def answer(text: str) -> list[dict]:
     return [{"role": "assistant", "content": text}]
 
 
+# FMg V.2-V.4, V.6: construct deterministic source-grounded example rows from a Wikipedia snapshot, with separate CPT, SFT, DPO and evaluation outputs. This helper also supports small test fixtures.
 def build_rows(
     rows: list[dict], root: Path, profile: str, seed: int, source_hash: str
 ) -> dict[str, list[dict]]:
@@ -251,6 +259,7 @@ STAGE_FILES = {
 
 
 
+# FMg V.3-V.4: assemble frozen country examples without regenerating their content; check split, coverage and ID constraints before seeded shuffling or test-profile subsampling.
 def curated_rows(raw: Path, profile: str, seed: int, countries: tuple[str, ...] = PILOT_CODES) -> dict[str, list[dict]]:
     """Read reviewed-source candidates; never regenerate or mix other countries."""
     from collections import Counter
@@ -291,6 +300,7 @@ def curated_rows(raw: Path, profile: str, seed: int, countries: tuple[str, ...] 
     return outputs
 
 
+# FMg V.1, V.2-V.4: verify the source snapshot, load selected country records, write each stage's trainer-facing files and preserve provenance in dataset manifests.
 def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed: int, *, raw: Path | None = None, countries: tuple[str, ...] = PILOT_CODES) -> dict:
     countries = resolve_countries(countries, source)
     rows, kb = load_snapshot(root, source)
@@ -343,6 +353,7 @@ def generate(root: Path, source: Path, out: Path, stage: str, profile: str, seed
     return result
 
 
+# Expose the dataset-generation entry point; select stages, countries, profile and random seed.
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate CPT/SFT/DPO/eval datasets from committed Wikipedia snapshot")
     ap.add_argument("--stage", choices=["cpt", "sft", "dpo", "eval", "all"], default="all")
