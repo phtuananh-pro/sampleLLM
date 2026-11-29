@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = ROOT / "geography/source/countries.jsonl"
 DEFAULT_PROVENANCE = ROOT / "geography/source/provenance.json"
 QID = re.compile(r"Q[1-9][0-9]*\Z")
