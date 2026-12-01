@@ -112,7 +112,7 @@ The released checkpoints are cumulative LoRA adapters trained on all 194 entries
 
 Both use the same frozen Qwen3.5-2B-Base backbone and native tokenizer. Each has 16,819,200 learned LoRA parameters (approximately 0.89% of the SFT runtime parameter count), rank 16, alpha 32, dropout 0.05, BF16 training and a training context of 512 tokens. The 64.21 MiB size is for the adapter weights alone, excluding tokenizer and manifest files. The DPO reference is frozen during training and is not part of the exported policy adapter.
 
-The all-country pipeline completed on December 1, 2026, on an RTX 3060 12 GB, with one epoch per stage.
+The all-country pipeline completed on a mid-range NVIDIA GPU with 12 GB of VRAM, with one epoch per stage.
 
 | Metric | CPT | SFT | DPO |
 |---|---:|---:|---:|
@@ -225,7 +225,7 @@ Use `--help` for individual scripts. The pipeline also accepts `--stages cpt`, `
 
 ## 6. Training time and hardware
 
-Measured runs with Qwen3.5-2B-Base on a single NVIDIA RTX 3060 12 GB (Windows 11), BF16 LoRA rank 16, context length 512, microbatch size 1 and gradient accumulation 8 (effective batch size 8).
+Measured runs with Qwen3.5-2B-Base on a single mid-range NVIDIA GPU with 12 GB of VRAM (Windows 11), BF16 LoRA rank 16, context length 512, microbatch size 1 and gradient accumulation 8 (effective batch size 8).
 
 ### 6.1 One country: France pilot
 
@@ -240,7 +240,7 @@ These were individual measured France pilot runs, not an end-to-end benchmark of
 
 ### 6.2 All 194 countries
 
-The complete pipeline ran from November 28 to December 1, 2026, with one epoch per stage.
+The complete pipeline ran with one epoch per stage.
 
 | Stage | Train / validation | Epochs | Elapsed | Peak allocated | Peak reserved |
 |---|---:|---:|---:|---:|---:|
@@ -251,7 +251,7 @@ The complete pipeline ran from November 28 to December 1, 2026, with one epoch p
 
 Total elapsed includes data preparation and other pipeline overhead. The final checkpoint comparison was skipped, but initial and final validation ran for every training stage. SFT and DPO together account for approximately 88% of the total runtime.
 
-**Memory measurement:** allocated and reserved are PyTorch CUDA allocator high-water marks, not whole-device physical VRAM measurements. The SFT and DPO reserved peaks exceed the RTX 3060's physical 12 GiB capacity. Windows shared-memory fallback or allocator accounting may explain this, but the reports do not establish the cause or its impact on runtime. Do not interpret the reserved peaks as a minimum physical VRAM requirement.
+**Memory measurement:** allocated and reserved are PyTorch CUDA allocator high-water marks, not whole-device physical VRAM measurements. The SFT and DPO reserved peaks exceed the GPU's physical 12 GiB capacity. Windows shared-memory fallback or allocator accounting may explain this, but the reports do not establish the cause or its impact on runtime. Do not interpret the reserved peaks as a minimum physical VRAM requirement.
 
 For 2B inference, plan for around 8 GiB VRAM or 16 GiB system RAM on CPU. These are estimates, not measured minima. The 0.8B alternative has not been benchmarked here.
 
@@ -267,7 +267,7 @@ The committed [geography dataset](geography/dataset/README.md) covers all 194 en
 
 There are also 1,209 evaluation prompts. Most non-France examples were generated deterministically from the committed sources; their quality and diversity are not equivalent to the curated France pilot. See [dataset documentation](geography/dataset/README.md).
 
-Full-world training completed successfully in **57h 32m** on the RTX 3060 12 GB; see Section 6 for measured time and memory and Section 3 for the resulting SFT and DPO checkpoints. Retraining is optional.
+Full-world training completed successfully in **57h 32m** on a mid-range NVIDIA GPU with 12 GB of VRAM; see Section 6 for measured time and memory and Section 3 for the resulting SFT and DPO checkpoints. Retraining is optional.
 
 ### Cost illustration
 
