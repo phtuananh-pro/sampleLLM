@@ -1,5 +1,7 @@
 # sampleLLM - Funny Geography Chatbot
 
+**[Try FunnyGeography on Hugging Face](https://huggingface.co/spaces/phtuananh-pro/FunnyGeography)** — no local installation or training required. Ask in English: *What is the capital of Vietnam?* or *Which countries border France?* This is an educational model; answers may be inaccurate.
+
 A practical companion to [Frontier Models guide (FMg), Part V: LLMs in Reality](https://frontiermodels.guide/en/part_V_intro). The goal is to go through the main model-training stages of Part V: reuse a pretrained base model, then perform continued pretraining (CPT), supervised fine-tuning (SFT) and direct preference optimization (DPO).
 
 We build a specialized English-language geography chatbot that gives factual answers about countries with relevant humor. Geography provides a concrete knowledge domain for CPT; question-answer demonstrations teach assistant behavior during SFT; DPO teaches preferences for factual and appropriately humorous answers.
@@ -10,7 +12,30 @@ This project focuses on training the model itself, not retrieval, tool calling, 
 
 ## Deployment
 
-Run the released Funny Geography Chatbot locally or on Hugging Face ZeroGPU without retraining. See [deployment/README.md](deployment/README.md) for the isolated inference environment, immutable asset packaging, Gradio app and publication commands.
+The [FunnyGeography Space](https://huggingface.co/spaces/phtuananh-pro/FunnyGeography) serves the released all-country DPO checkpoint using Gradio and Hugging Face ZeroGPU. It is an example of deploying a trained LLM, not just training one.
+
+| Component | Role |
+|---|---|
+| This GitHub repository | Source of truth for training, inference, datasets and deployment code |
+| [Qwen3.5-2B-Base](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | Frozen base weights downloaded from an immutable Hub revision |
+| Hugging Face model repository | Cumulative DPO LoRA adapter, original tokenizer, chat template, provenance and release checksums |
+| [FunnyGeography Space](https://huggingface.co/spaces/phtuananh-pro/FunnyGeography) | Gradio application, runtime dependencies and inference code |
+| ZeroGPU | Shared GPU allocated on demand for the generation function |
+
+```text
+sampleLLM (GitHub)
+    |-- package verified DPO adapter --> Hub model repository
+    |-- publish serving code ---------> FunnyGeography Space
+                                           |-- load pinned Qwen base
+                                           |-- verify and load DPO adapter + tokenizer
+                                           |-- generate answers on ZeroGPU
+```
+
+The publication script uploads the adapter separately from the Space source, pins the model-repository commit and release receipt hash, and configures the Space. Hugging Face builds the application using its README metadata and requirements.txt. At startup, the runtime verifies the assets, loads the BF16 base and attaches the cumulative LoRA adapter using PEFT. Adapter weights are initially read on CPU for ZeroGPU compatibility. The GPU-decorated request handler performs inference when compute is allocated.
+
+No earlier training checkpoints, training datasets, merged model, quantization or RAG are required for deployment. Questions are independent, with the original chat template and decoding settings. A public model repository can be downloaded without a runtime token; private repositories require scoped read credentials. The intended release makes both the model and Space public, with the licenses and attribution described below.
+
+For local Gradio, packaging, initial deployment, public release and code-only updates, see [deployment/README.md](deployment/README.md).
 
 ## Repository map and configuration
 

@@ -2,14 +2,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 from getpass import getpass
 from pathlib import Path
 import shutil
 import tempfile
 
-from huggingface_hub import HfApi, SpaceHardware
+from huggingface_hub import HfApi, SpaceHardware, hf_hub_download
 
-from deployment.assets import ROOT, FILES, verify, digest
+from deployment.assets import ROOT, FILES, verify, digest, read
 
 RUNTIME = ("__init__.py", "infer.py", "model.py", "chat_template.py",
            "checkpoint_info.py", "checkpoint_manifest.py")
@@ -30,27 +31,54 @@ def build_bundle(destination):
     return destination
 
 
+def public_bundle(source, destination):
+    """Prepare a portable public release without changing the original assets."""
+    receipt = verify(source)
+    destination.mkdir()
+    for name in FILES:
+        shutil.copyfile(source / name, destination / name)
+    config = read(destination / "adapter_config.json")
+    config["base_model_name_or_path"] = receipt["base_model"]
+    config["revision"] = receipt["base_revision"]
+    (destination / "adapter_config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    stage = read(destination / "stage_manifest.json")
+    # Keep training lineage and metrics, omit the machine-specific report path.
+    stage.get("metrics", {}).pop("stage_report", None)
+    (destination / "stage_manifest.json").write_text(json.dumps(stage, indent=2) + "\n", encoding="utf-8")
+    receipt["files"] = {name: digest(destination / name) for name in FILES}
+    (destination / "release.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    verify(destination)
+    card = (ROOT / "deployment/model_card.md").read_text(encoding="utf-8")
+    (destination / "README.md").write_text(card.replace("BASE_REVISION_PLACEHOLDER", receipt["base_revision"]), encoding="utf-8")
+    shutil.copyfile(ROOT / "THIRD_PARTY_LICENSES.md", destination / "THIRD_PARTY_LICENSES.md")
+    license_file = hf_hub_download(receipt["base_model"], "LICENSE",
+                                  revision=receipt["base_revision"], token=False)
+    shutil.copyfile(license_file, destination / "LICENSE")
+    return destination
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--space", required=True, help="namespace/Space")
-    parser.add_argument("--asset-repo", help="namespace/private-model-repository")
+    parser.add_argument("--asset-repo", help="namespace/model-repository")
     parser.add_argument("--assets", type=Path)
     parser.add_argument("--code-only", action="store_true")
+    parser.add_argument("--prepare-public", action="store_true",
+                        help="Prepare portable model card and artifacts in an already deployed repository; keep its visibility unchanged")
     args = parser.parse_args()
     if args.code_only:
-        if args.assets or args.asset_repo:
+        if args.assets or args.asset_repo or args.prepare_public:
             parser.error("--code-only cannot be combined with asset arguments")
     elif not args.asset_repo or not args.assets:
         parser.error("--assets and --asset-repo are required for initial deployment")
 
     api = HfApi()
     space = api.repo_info(args.space, repo_type="space")
-    if not space.private:
-        raise RuntimeError("Initial testing requires a private Space")
+    # Existing public Spaces may receive code updates; never change visibility here.
     runtime = api.get_space_runtime(args.space)
     if (runtime.requested_hardware or runtime.hardware) != SpaceHardware.ZERO_A10G:
         raise RuntimeError("Select ZeroGPU in Space settings")
-    if input(f"Deploy to private Space {args.space}? [y/N] ").strip().lower() != "y":
+    if input(f"Deploy to Space {args.space}? [y/N] ").strip().lower() != "y":
         return
 
     with tempfile.TemporaryDirectory(prefix="geography-space-") as tmp:
@@ -59,25 +87,35 @@ def main():
             assets = args.assets.resolve()
             receipt = verify(assets)
             receipt_hash = digest(assets / "release.json")
-            api.create_repo(args.asset_repo, repo_type="model", private=True, exist_ok=True)
-            if not api.repo_info(args.asset_repo, repo_type="model").private:
-                raise RuntimeError("Refusing to upload to a public asset repository")
+            if not args.prepare_public:
+                api.create_repo(args.asset_repo, repo_type="model", private=True, exist_ok=True)
+            model_info = api.repo_info(args.asset_repo, repo_type="model")
+            if args.prepare_public or not model_info.private:
+                assets = public_bundle(assets, Path(tmp) / "public-assets")
+                receipt = verify(assets)
+                receipt_hash = digest(assets / "release.json")
+            patterns = [*FILES, "release.json"]
+            if (assets / "README.md").is_file() and (args.prepare_public or not model_info.private):
+                patterns += ["README.md", "LICENSE", "THIRD_PARTY_LICENSES.md"]
             commit = api.upload_folder(
                 repo_id=args.asset_repo, repo_type="model", folder_path=assets,
-                allow_patterns=[*FILES, "release.json"],
+                allow_patterns=patterns,
                 commit_message="Pin released geography DPO adapter",
             )
             print(f"Asset revision: {commit.oid}")
             print(f"Pinned base: {receipt['base_model']}@{receipt['base_revision']}")
-            print("Create a fine-grained read-only token for the new private asset repo.")
-            token = getpass("Space read-only token: ").strip()
-            if not token:
-                raise RuntimeError("Read-only token required")
-            reader = HfApi(token=token)
-            remote = reader.repo_info(args.asset_repo, repo_type="model", revision=commit.oid)
-            if not remote.private or remote.sha != commit.oid:
-                raise RuntimeError("Cannot read the approved private revision")
-            api.add_space_secret(args.space, "HF_TOKEN", token)
+            if model_info.private and not args.prepare_public:
+                print("Create a fine-grained read-only token for the new private asset repo.")
+                token = getpass("Space read-only token: ").strip()
+                if not token:
+                    raise RuntimeError("Read-only token required")
+                reader = HfApi(token=token)
+                remote = reader.repo_info(args.asset_repo, repo_type="model", revision=commit.oid)
+                if not remote.private or remote.sha != commit.oid:
+                    raise RuntimeError("Cannot read the approved private revision")
+                api.add_space_secret(args.space, "HF_TOKEN", token)
+            elif model_info.private:
+                print("Retaining existing Space secret until you make the model public.")
             for key, value in {
                 "GEO_ASSET_REPO": args.asset_repo,
                 "GEO_ASSET_REVISION": commit.oid,

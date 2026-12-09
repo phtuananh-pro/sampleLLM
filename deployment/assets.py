@@ -102,12 +102,12 @@ def resolve(on_space):
     repo = os.environ["GEO_ASSET_REPO"]
     revision = check_revision(os.environ["GEO_ASSET_REVISION"])
     expected = os.environ["GEO_RECEIPT_SHA256"]
-    token = os.environ["HF_TOKEN"]
+    token = os.environ.get("HF_TOKEN") or False
 
     def download(name):
         return Path(hf_hub_download(repo, name, revision=revision, token=token, repo_type="model"))
 
-    root = Path(tempfile.mkdtemp(prefix="geography-private-"))
+    root = Path(tempfile.mkdtemp(prefix="geography-assets-"))
     try:
         receipt = download("release.json")
         if digest(receipt) != expected:
