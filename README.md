@@ -8,6 +8,10 @@ This project focuses on training the model itself, not retrieval, tool calling, 
 
 **Hardware:** an NVIDIA GPU with CUDA is strongly recommended for training, which can take much longer on a CPU-only PC. A CPU-only PC with sufficient RAM can run inference using the distributed SFT or DPO checkpoint without retraining.
 
+## Deployment
+
+Run the released Funny Geography Chatbot locally or on Hugging Face ZeroGPU without retraining. See [deployment/README.md](deployment/README.md) for the isolated inference environment, immutable asset packaging, Gradio app and publication commands.
+
 ## Repository map and configuration
 
 | Path | Purpose |
@@ -15,11 +19,12 @@ This project focuses on training the model itself, not retrieval, tool calling, 
 | `geography/` | Committed source snapshot, canonical datasets and audits |
 | `scripts/` | Dataset preparation, validation and training pipeline |
 | `src/` | Model loading, LoRA training, inference and evaluation |
-| `learned_models/` | Distributed all-country SFT and DPO adapter checkpoints |
+| `trained_models/` | Distributed all-country SFT and DPO adapter checkpoints |
 | `checkpoints/` | Local pretrained model and trained stages (Git-ignored) |
 | `data/` | Generated trainer-facing datasets (Git-ignored) |
 | `reports/` | Locally generated training and evaluation reports (Git-ignored) |
 | `tests/` | Automated tests |
+| `deployment/` | Gradio / ZeroGPU deployment, documentation and tests |
 
 Common training options:
 
@@ -101,14 +106,14 @@ Other supported pretrained models can be selected for new training experiments (
 
 ## 3. Inference - no training required
 
-The released checkpoints are cumulative LoRA adapters trained on all 194 entries in the country index using Qwen3.5-2B-Base. They are stored under `learned_models/`.
+The released checkpoints are cumulative LoRA adapters trained on all 194 entries in the country index using Qwen3.5-2B-Base. They are stored under `trained_models/`.
 
 ### 3.1 Released checkpoints
 
 | Checkpoint | Training lineage | Saved adapter weights |
 |---|---|---:|
-| [SFT](learned_models/02_sft/) | Pretrained → CPT → SFT | 64.21 MiB |
-| [DPO](learned_models/03_dpo/) | Pretrained → CPT → SFT → DPO | 64.21 MiB |
+| [SFT](trained_models/02_sft/) | Pretrained → CPT → SFT | 64.21 MiB |
+| [DPO](trained_models/03_dpo/) | Pretrained → CPT → SFT → DPO | 64.21 MiB |
 
 Both use the same frozen Qwen3.5-2B-Base backbone and native tokenizer. Each has 16,819,200 learned LoRA parameters (approximately 0.89% of the SFT runtime parameter count), rank 16, alpha 32, dropout 0.05, BF16 training and a training context of 512 tokens. The 64.21 MiB size is for the adapter weights alone, excluding tokenizer and manifest files. The DPO reference is frozen during training and is not part of the exported policy adapter.
 
@@ -134,7 +139,7 @@ Download the matching 2B base as shown in Section 2. For exact reproduction, use
 Each adapter expects the base at `../00_pretrained` relative to itself. Copy the released adapters beside the downloaded base once (PowerShell or Bash, with unused destination names):
 
 ```bash
-python -c "import shutil; shutil.copytree('learned_models/02_sft', 'checkpoints/02_sft_world'); shutil.copytree('learned_models/03_dpo', 'checkpoints/03_dpo_world')"
+python -c "import shutil; shutil.copytree('trained_models/02_sft', 'checkpoints/02_sft_world'); shutil.copytree('trained_models/03_dpo', 'checkpoints/03_dpo_world')"
 ```
 
 Start the DPO chatbot:
@@ -199,7 +204,7 @@ For a new 0.8B lineage, use `--model 0.8B` instead. The pipeline reuses the matc
 python -m src.infer --checkpoint checkpoints/03_dpo --system= --no-repeat-ngram-size 0
 ```
 
-For a different country, prepare the new country scope and start a fresh CPT/SFT/DPO lineage. Archive existing training checkpoints first; the pipeline refuses to overwrite them by default. The released all-country adapters under `learned_models/` remain unchanged.
+For a different country, prepare the new country scope and start a fresh CPT/SFT/DPO lineage. Archive existing training checkpoints first; the pipeline refuses to overwrite them by default. The released all-country adapters under `trained_models/` remain unchanged.
 
 ## 5. Study each training stage separately
 
